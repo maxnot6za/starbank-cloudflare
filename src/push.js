@@ -237,11 +237,18 @@ export async function notifySanta(env, nowMs) {
   const { results: subs } = await env.DB.prepare('SELECT p.*, m.family_id AS fam FROM PushSubs p JOIN Members m ON m.member_id = p.member_id').all();
   if (!subs.length) return 0;
   const { results: tot } = await env.DB.prepare("SELECT family_id, SUM(socks) AS n FROM SocksPlays WHERE season = ? AND day = ? AND status = 'done' GROUP BY family_id").bind(season, today).all();
-  const has = new Set(tot.filter(r => r.n > 0).map(r => String(r.family_id)));
+  // "มีถุงรอเปิด" ต้องถึงขั้นถุงเล็กจริง (คู่ต่อคน × จำนวนสมาชิก · เหมือน socksTiers_ ใน core.js) และยังไม่ได้เปิดถุงของวันนี้
+  const small = Number(((Array.isArray(c.tiers) && c.tiers.length) ? c.tiers : [15])[0]) || 15;
+  const { results: mem } = await env.DB.prepare('SELECT family_id, COUNT(*) AS n FROM Members GROUP BY family_id').all();
+  const k = Number(c.tierPeople) || 0;   // เหมือน socksPeople_ ใน core.js: ไม่เกินจำนวนสมาชิกจริง
+  const members = new Map(mem.map(r => { const n = Number(r.n) || 1; return [String(r.family_id), k > 0 ? Math.min(n, k) : n]; }));
+  const { results: opened } = await env.DB.prepare("SELECT family_id FROM SocksBags WHERE season = ? AND day = ? AND kind = 'bag'").bind(season, today).all();
+  const done = new Set(opened.map(r => String(r.family_id)));
+  const has = new Set(tot.filter(r => r.n >= small * (members.get(String(r.family_id)) || 1) && !done.has(String(r.family_id))).map(r => String(r.family_id)));
   const by = { yes: [], no: [] };
   subs.forEach(s => (has.has(String(s.fam)) ? by.yes : by.no).push(s));
   const origin = c.origin || 'mailto:noreply@starbank.invalid';
-  if (by.yes.length) await deliver(env, by.yes, { title: '🎅 ซานต้ามาแล้ว!', body: 'มารับถุงเท้าของบ้าน · ลูกเปิดถุงของขวัญได้แล้ว', tag: 'santa-' + today, url: '/', kind: 'gift' }, origin);
-  if (by.no.length) await deliver(env, by.no, { title: '🎅 ซานต้ามาแล้ว!', body: 'ยังเก็บถุงเท้าได้ถึงเที่ยงคืน · เล่นวันละ 1 รอบ', tag: 'santa-' + today, url: '/', kind: 'gift' }, origin);
+  if (by.yes.length) await deliver(env, by.yes, { title: '🎅 ซานต้ามาแล้ว!', body: 'มารับถุงเท้าของบ้าน · ลูกเปิดถุงของขวัญได้แล้ว', tag: 'santa-' + today, url: '/', kind: 'santa_bag' }, origin);
+  if (by.no.length) await deliver(env, by.no, { title: '🎅 ซานต้ามาแล้ว!', body: 'ยังเก็บถุงเท้าได้ถึงเที่ยงคืน · เล่นวันละ 1 รอบ', tag: 'santa-' + today, url: '/', kind: 'santa' }, origin);
   return subs.length;
 }

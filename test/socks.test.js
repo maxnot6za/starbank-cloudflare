@@ -18,6 +18,14 @@ const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toI
   await setCfg(base);
   r = await call(mf, 'getParentDashboard', P1);
   ok(r.value.socks && r.value.socks.on && r.value.socks.canPlay && r.value.socks.tiers.join() === '45,90,135', 'เปิดแล้ว: เล่นได้ · ขั้นคิดตามจำนวนคน', r.value.socks && r.value.socks.tiers);
+  // KC 30 พ.ย.: คิดขั้นจากผู้เล่นขั้นต่ำ 2 คน (ลูก + ผู้ปกครอง 1) ไม่ใช่สมาชิกทั้งบ้าน → tierPeople: 2
+  await setCfg(Object.assign({}, base, { tierPeople: 2 }));
+  let s2 = (await call(mf, 'getParentDashboard', P1)).value.socks;
+  ok(s2.tiers.join() === '30,60,90' && s2.big.target === 200, 'tierPeople 2 → ขั้น 30/60/90 · ยักษ์ 2×100', [s2.tiers, s2.big.target]);
+  await setCfg(Object.assign({}, base, { tierPeople: 5 }));
+  s2 = (await call(mf, 'getParentDashboard', P1)).value.socks;
+  ok(s2.tiers.join() === '45,90,135', 'tierPeople มากกว่าสมาชิก → ใช้จำนวนสมาชิกจริง (3)', s2.tiers);
+  await setCfg(base);
   r = await call(mf, 'socksStart', P1); ok(r.ok, 'พ่อเริ่มเล่น');
   r = await call(mf, 'socksStart', P1); ok(!r.ok && /เล่นไปแล้ว/.test(r.error), 'วันละครั้ง');
   const back = (m) => db.prepare("UPDATE SocksPlays SET started_at = ? WHERE member_id = ? AND status = 'playing'").bind(new Date(Date.now() - 40000).toISOString(), m).run();
@@ -71,6 +79,28 @@ const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toI
   const w = await mf.getWorker(); await w.scheduled({ cron: '0 11 * * *' });
   await new Promise(x => setTimeout(x, 500));
   ok(pushes.includes('/kid'), 'cron 18:00 → แจ้งเตือนซานต้ามา');
+  // ข้อความ 18:00 ต้องตรงกับว่ามีถุงจริงไหม: ถุงเท้าวันนี้ยังไม่ถึงขั้นถุงเล็ก (45) → ห้ามบอกว่าเปิดถุงได้
+  const santaKind = async () => {
+    await db.prepare('DELETE FROM PushLog').run();
+    await w.scheduled({ cron: '0 11 * * *' }); await new Promise(x => setTimeout(x, 400));
+    const row = await db.prepare("SELECT kind FROM PushLog WHERE endpoint = 'https://push.example/kid'").first();
+    return row && row.kind;
+  };
+  await db.prepare("DELETE FROM SocksPlays WHERE family_id = ?").bind(FAM).run();
+  await db.prepare("DELETE FROM SocksBags WHERE family_id = ?").bind(FAM).run();
+  await db.prepare("INSERT INTO SocksPlays (play_id,family_id,member_id,season,play_date,day,status,socks,started_at) VALUES (?,?,?,?,?,?,?,?,?)")
+    .bind(C + '|' + today, FAM, C, 'T', today, today, 'done', 10, new Date().toISOString()).run();
+  let k = await santaKind();
+  ok(k === 'santa', 'ถุงเท้าไม่ถึงขั้นถุง → แจ้งเตือนแบบยังไม่มีถุง (ไม่บอกว่าเปิดถุงได้)', k);
+  await db.prepare("UPDATE SocksPlays SET socks = 50 WHERE play_id = ?").bind(C + '|' + today).run();
+  k = await santaKind();
+  ok(k === 'santa_bag', 'ถึงขั้นถุงเล็ก → แจ้งเตือนว่าลูกเปิดถุงได้แล้ว', k);
+  // tierPeople 2 → ขั้นถุงเล็ก 30: 35 คู่ = มีถุง (ถ้าคิด 3 คน = 45 จะไม่มี)
+  await setCfg(Object.assign({}, base, { tierPeople: 2 }));
+  await db.prepare("UPDATE SocksPlays SET socks = 35 WHERE play_id = ?").bind(C + '|' + today).run();
+  k = await santaKind();
+  ok(k === 'santa_bag', 'แจ้งเตือน 18:00 ใช้ขั้นเดียวกับ tierPeople', k);
+  await setCfg(base);
   await setCfg(Object.assign({}, base, { enabled: false })); pushes.length = 0;
   await w.scheduled({ cron: '0 11 * * *' }); await new Promise(x => setTimeout(x, 300));
   ok(!pushes.length, 'ปิดกิจกรรม → ไม่แจ้งเตือน');

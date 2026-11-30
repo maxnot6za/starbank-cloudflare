@@ -2575,6 +2575,7 @@ export function createCore(S) {
   // ==========================================
   var SOCKS_DEF = {
     enabled: false, season: '2026', start: '2026-12-01', end: '2026-12-25', santaHour: 18, teaseDays: 14, bigEnd: '',   // bigEnd = เส้นตายถุงเท้ายักษ์ 100% (ว่าง = end)
+    tierPeople: 0,                  // คิดขั้นถุง/ถุงเท้ายักษ์จากกี่คน (0 = สมาชิกทั้งบ้าน) · ใช้ไม่เกินจำนวนสมาชิกจริง · KC 30 พ.ย.: 2 (ลูก + ผู้ปกครอง 1)
     tiers: [15, 30, 45],            // ถุงเล็ก/กลาง/ใหญ่: คู่ต่อสมาชิก 1 คน
     bigPerPerson: 650,              // ถุงเท้ายักษ์: คู่ต่อสมาชิก 1 คน ทั้งเทศกาล
     maxSocks: 160, maxPerSec: 4,    // กันโกง: ต่อรอบ / ต่อวินาทีที่เล่นจริง
@@ -2600,7 +2601,8 @@ export function createCore(S) {
   function socksPlays_(c, familyId) { return getAllRows_('SocksPlays').filter(function(p) { return String(p.family_id) === String(familyId) && String(p.season) === String(c.season); }); }
   function socksBags_(c, familyId) { return getAllRows_('SocksBags').filter(function(b) { return String(b.family_id) === String(familyId) && String(b.season) === String(c.season); }); }
   function socksDone_(c, p) { return p.status === 'done' || (p.status === 'playing' && nowMs_() - Date.parse(p.started_at) > c.abandonMs); }
-  function socksTiers_(c, familyId) { var n = Math.max(1, getFamilyMembers_(familyId).length); return c.tiers.map(function(t) { return t * n; }); }
+  function socksPeople_(c, familyId) { var n = Math.max(1, getFamilyMembers_(familyId).length), k = Number(c.tierPeople) || 0; return k > 0 ? Math.min(n, k) : n; }
+  function socksTiers_(c, familyId) { var n = socksPeople_(c, familyId); return c.tiers.map(function(t) { return t * n; }); }
   function socksTierOf_(total, tiers) { return total >= tiers[2] ? 'l' : total >= tiers[1] ? 'm' : total >= tiers[0] ? 's' : ''; }
   function socksDayTotal_(c, familyId, day) {
     return socksPlays_(c, familyId).filter(function(p) { return p.status === 'done' && p.day === day; }).reduce(function(a, p) { return a + Number(p.socks || 0); }, 0);
@@ -2619,7 +2621,7 @@ export function createCore(S) {
   }
   function socksBig_(c, familyId) {
     var total = socksPlays_(c, familyId).filter(function(p) { return p.status === 'done'; }).reduce(function(a, p) { return a + Number(p.socks || 0); }, 0);
-    var target = c.bigPerPerson * Math.max(1, getFamilyMembers_(familyId).length), got = socksBags_(c, familyId).filter(function(b) { return b.kind === 'milestone'; });
+    var target = c.bigPerPerson * socksPeople_(c, familyId), got = socksBags_(c, familyId).filter(function(b) { return b.kind === 'milestone'; });
     return { total: total, target: target, pct: Math.min(100, Math.floor(total * 100 / target)),
       milestones: c.milestones.map(function(ms) { var g = got.find(function(b) { return b.tier === 'm' + ms[0]; }); return { pct: ms[0], item: prizeView1_(ms[1]), got: !!g, at: g ? g.opened_at : '' }; }) };
   }

@@ -257,7 +257,10 @@
   // ---------- ป๊อปอัปลูก (เห็นรอบหน้าได้) ----------
   window.socksPop = function (d) {
     var s = d && d.socks; if (!s || !s.canOpen || !s.pending || !s.pending.length || currentMember.role !== 'child') return;
-    var key = s.today + ':' + s.pending.length; if (SX.popped === key || popBusy() || !popLater()) return; SX.popped = key;
+    var key = s.today + ':' + s.pending.length; if (SX.popped === key) return;
+    // มีหน้าต่างอื่นเปิดอยู่ (ของขวัญ/ดาวม่วง/ภารกิจประจำวัน ...) → รอแล้วลองใหม่ ไม่ทิ้งไปทั้งรอบ (เหมือน maybeQuestPopup)
+    if (popBusy()) { if (!SX.wait) { SX.wait = true; setTimeout(function () { SX.wait = false; if (dashboardData) socksPop(dashboardData); }, 1500); } return; }
+    if (!popLater()) return; SX.popped = key;
     openModal('<div style="text-align:center"><img src="' + img('santa-wave') + '" alt="" style="height:150px"><h2 style="margin:6px 0">🎅 ซานต้ามาแล้ว!</h2><p>ทิ้ง' + TIER[s.pending[0].tier] + 'ไว้ให้บ้านเรา' + (s.pending.length > 1 ? ' (รออยู่ ' + s.pending.length + ' ถุง)' : '') + '</p>' +
       '<div style="display:flex;gap:8px;margin-top:12px"><button class="sx-btn sx-d" onclick="closeModal()">ไว้ก่อน</button><button class="sx-btn sx-g" onclick="closeModal();setTimeout(socksBag,300)">🎁 เปิดเลย</button></div></div>');
   };
