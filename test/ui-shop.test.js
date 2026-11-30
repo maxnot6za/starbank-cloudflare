@@ -61,6 +61,11 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   await kid.screenshot({ path: OUT + 's7-shop-kid.png' });
   const w = await db.prepare('SELECT COUNT(*) AS n FROM Wishes WHERE family_id = ?').bind(FAM).first();
   ok(w.n === 1, 'บันทึก "อยากได้"');
+  // หลอดเป้าหมายหัวร้าน ต้องสูงพอแสดงข้อความครบ (เคยโดน .pp-bar ของการ์ด "กำลังจัดเตรียม" บีบเหลือ 8px)
+  await kid.reload(); await kid.waitForSelector('#cnav-shop'); await kid.click('#cnav-shop');
+  await kid.waitForSelector('#screen-child-shop .pp-bar'); await kid.waitForTimeout(600);
+  const gb = await kid.$eval('#screen-child-shop .pp-bar', b => ({ h: b.clientHeight, sh: b.scrollHeight, t: b.textContent }));
+  ok(gb.h >= 28 && gb.sh <= gb.h + 1 && /อยากได้|อีก/.test(gb.t), 'หลอดเป้าหมายหัวร้านไม่ถูกบีบ ข้อความไม่ล้น', gb);
   ok(!errors.length, 'ไม่มี JS error', errors);
   await browser.close(); await mf.dispose();
   console.log('ภาพอยู่ที่', OUT);

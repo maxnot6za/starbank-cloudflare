@@ -802,7 +802,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 @keyframes ppSt{0%{opacity:0;transform:translateY(8px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-16px) scale(1.1) rotate(90deg)}}
 .pp-tx{flex:1;min-width:0}.pp-tx small{display:block;color:#C2185B;font-weight:800;font-size:.8rem}
 .pp-tx b{display:block;font-size:1.15rem;line-height:1.25;color:#1F3B35;margin:2px 0}
-.pp-bar{height:8px;border-radius:9px;background:#ffffffaa;overflow:hidden;margin-top:6px}.pp-bar i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#FF8FB1,#FF5C8A);animation:ppBar 1.8s ease-in-out infinite}
+.prep-bar{height:8px;border-radius:9px;background:#ffffffaa;overflow:hidden;margin-top:6px}.prep-bar i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#FF8FB1,#FF5C8A);animation:ppBar 1.8s ease-in-out infinite}
 @keyframes ppBar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 .pp-tx .w{font-size:.8rem;color:#7A5563;margin-top:5px}
 .gt-pop{text-align:center;position:relative}.gt-stage{position:relative;height:150px}
@@ -818,7 +818,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 @keyframes gtIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .rd-give{flex:none;border:0;border-radius:99px;padding:8px 12px;background:var(--success);color:#fff;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
 .redemption-item{display:flex;align-items:center;gap:10px}
-@media (prefers-reduced-motion:reduce){.pp-card,.pp-box,.pp-lid,.pp-peek,.pp-st,.pp-bar i,.gt-ray{animation:none}.pp-peek{opacity:1;transform:none}.gt-box{display:none}.gt-item,.gt-h,.gt-t,.gt-s{animation:none;opacity:1;transform:translateX(-50%)}.gt-h,.gt-t,.gt-s{transform:none}}
+@media (prefers-reduced-motion:reduce){.pp-card,.pp-box,.pp-lid,.pp-peek,.pp-st,.prep-bar i,.gt-ray{animation:none}.pp-peek{opacity:1;transform:none}.gt-box{display:none}.gt-item,.gt-h,.gt-t,.gt-s{animation:none;opacity:1;transform:translateX(-50%)}.gt-h,.gt-t,.gt-s{transform:none}}
 </style>
   <style>
     /* === ภารกิจประจำวัน + ดาวม่วง + ร้านค้า + ตัวละครเดินด้านล่าง === */
@@ -4154,11 +4154,11 @@ function kidPrepCards(d) {
   if (box.querySelector('.pp-card.out')) return;
   if (rs.length > 2) {
     box.innerHTML = '<div class="pp-card" data-ids="' + rs.map(function (r) { return r.redemption_id; }).join(',') + '">' + ppScene(rs[0].icon) +
-      '<div class="pp-tx"><small>🎁 กำลังจัดเตรียมของรางวัล ' + rs.length + ' อย่าง</small><b>' + rs.map(function (r) { return esc(r.title); }).join(' · ') + '</b><div class="pp-bar"><i></i></div><div class="w">พ่อแม่กำลังเตรียมให้ · ได้แล้วจะบอกนะ</div></div></div>';
+      '<div class="pp-tx"><small>🎁 กำลังจัดเตรียมของรางวัล ' + rs.length + ' อย่าง</small><b>' + rs.map(function (r) { return esc(r.title); }).join(' · ') + '</b><div class="prep-bar"><i></i></div><div class="w">พ่อแม่กำลังเตรียมให้ · ได้แล้วจะบอกนะ</div></div></div>';
   } else {
     box.innerHTML = rs.map(function (r) {
       return '<div class="pp-card" data-ids="' + r.redemption_id + '">' + ppScene(r.icon) +
-        '<div class="pp-tx"><small>🎁 กำลังจัดเตรียมของรางวัล</small><b>' + esc(r.title) + '</b><div class="pp-bar"><i></i></div><div class="w">พ่อแม่กำลังเตรียมให้ · ได้แล้วจะบอกนะ</div></div></div>';
+        '<div class="pp-tx"><small>🎁 กำลังจัดเตรียมของรางวัล</small><b>' + esc(r.title) + '</b><div class="prep-bar"><i></i></div><div class="w">พ่อแม่กำลังเตรียมให้ · ได้แล้วจะบอกนะ</div></div></div>';
     }).join('');
   }
 }

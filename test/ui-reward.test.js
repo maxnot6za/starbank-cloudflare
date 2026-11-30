@@ -21,6 +21,8 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   const kid = await open(C);
   await kid.waitForSelector('.pp-card', { timeout: 15000 }); await kid.waitForTimeout(800);
   ok(await kid.locator('.pp-card').count() === 2 && /บัตร Roblox 200 บาท/.test(await kid.textContent('#k2-prep')) && /กำลังจัดเตรียม/.test(await kid.textContent('#k2-prep')), 'การ์ดกำลังจัดเตรียม 2 ใบ (แยกใบ)');
+  const pb = await kid.$eval('#k2-prep .prep-bar', b => ({ h: b.clientHeight, i: b.firstElementChild.clientHeight }));
+  ok(pb.h === 8 && pb.i === 8, 'การ์ดกำลังจัดเตรียม: หลอดวิ่งสูง 8px ตามเดิม', pb);
   const par = await open(P1);
   await par.waitForSelector('.rd-give', { timeout: 15000 }); await par.waitForTimeout(800);
   ok(await par.locator('.rd-give').count() === 2, 'ผู้ปกครอง: ปุ่ม ✓ ให้แล้ว แยกทีละรางวัล');
