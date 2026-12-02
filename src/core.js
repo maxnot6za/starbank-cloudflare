@@ -2263,8 +2263,12 @@ export function createCore(S) {
     var floor = shopItem_(st.floor), wall = shopItem_(st.wall);
     return { floor: floor && floor.kind === 'floor' && owns_(familyId, floor) ? floor.id : DEFAULT_FLOOR,
       wall: wall && wall.kind === 'wall' && owns_(familyId, wall) ? wall.id : DEFAULT_WALL,
-      decor: cleanRoom_(familyId, st.decor), pets: cleanPets_(familyId, st.pets), nest: cleanNest_(st.nest, familyId) };
+      decor: cleanRoom_(familyId, st.decor), pets: cleanPets_(familyId, st.pets), nest: cleanNest_(st.nest, familyId),
+      by: st.by && st.by.id ? { id: String(st.by.id), at: String(st.by.at || '') } : null };
   }
+  // ทุกคนในบ้าน (รวมลูก) จัดห้องได้ · จำว่าใครจัดล่าสุด (KC 2 ธ.ค. 2026)
+  function stageEditor_(memberId) { var m = getMember_(memberId); if (!m) throw new Error('ไม่พบสมาชิก'); return m; }
+  function stageBy_(st, m) { st.by = { id: String(m.member_id), at: msIso_(nowMs_()) }; }
   // ฐานไข่: ย้ายซ้าย-ขวาได้ (x 0–1) ปรับขนาด/ลบไม่ได้ · skin = แบบฐาน (ตอนนี้มีแค่ default · อนาคต: ซื้อในร้าน / แบบหายากจากไข่หายาก)
   var NEST_DEFAULT = 'nest_straw', NEST_X_DEFAULT = 0.09;
   function cleanNest_(n, familyId) {
@@ -2275,10 +2279,10 @@ export function createCore(S) {
   }
   function nestView_(nest) { var it = shopItem_(nest.skin) || shopItem_(NEST_DEFAULT); return { x: nest.x, skin: it.id, art: it.art, rim: it.rim || 0, fx: it.fx || '' }; }
   function setNest(memberId, itemId) {
-    var parent = requireParent_(memberId), item = shopItem_(itemId);
+    var parent = stageEditor_(memberId), item = shopItem_(itemId);
     if (!item || item.kind !== 'nest') throw new Error('ไม่พบฐานไข่นี้');
     if (!owns_(parent.family_id, item)) throw new Error('ยังไม่ได้ซื้อฐานไข่นี้');
-    var st = stageRaw_(parent.family_id); st.nest = cleanNest_(Object.assign({}, st.nest, { skin: item.id }), parent.family_id); saveStage_(parent.family_id, st);
+    var st = stageRaw_(parent.family_id); st.nest = cleanNest_(Object.assign({}, st.nest, { skin: item.id }), parent.family_id); stageBy_(st, parent); saveStage_(parent.family_id, st);
     return { stage: familyStage_(parent.family_id), shop: getShop(memberId) };
   }
   function cleanPets_(familyId, list) {
@@ -2300,43 +2304,44 @@ export function createCore(S) {
     return out;
   }
   function familyStage_(familyId) {
-    var st = stageRaw_(familyId), f = shopItem_(st.floor), w = shopItem_(st.wall);
+    var st = stageRaw_(familyId), f = shopItem_(st.floor), w = shopItem_(st.wall), byM = st.by ? getMember_(st.by.id) : null;
     return { floor: { id: f.id, art: f.art }, wall: { id: w.id, art: w.art }, max: ROOM_MAX, scaleMin: SCALE_MIN, scaleMax: SCALE_MAX,
       decor: st.decor.map(function(d) { var it = shopItem_(d.id); return { id: it.id, art: it.art, name: it.name, h: it.h, fx: it.fx, x: d.x, s: d.s }; }),
-      petMax: PET_MAX, pets: st.pets.map(function(id) { var it = shopItem_(id); return { id: it.id, sprite: it.sprite, name: it.name }; }), nest: nestView_(st.nest) };
+      petMax: PET_MAX, pets: st.pets.map(function(id) { var it = shopItem_(id); return { id: it.id, sprite: it.sprite, name: it.name }; }), nest: nestView_(st.nest),
+      by: byM && String(byM.family_id) === String(familyId) ? { member_id: byM.member_id, name: byM.name, at: st.by.at } : null };
   }
   function saveStage_(familyId, st) { updateRow_('Families', 'family_id', familyId, { stage: JSON.stringify(st) }); }
 
   function setStageBase_(memberId, itemId, kind, label) {
-    var parent = requireParent_(memberId), item = shopItem_(itemId);
+    var parent = stageEditor_(memberId), item = shopItem_(itemId);
     if (!item || item.kind !== kind) throw new Error('ไม่พบ' + label + 'นี้');
     if (!owns_(parent.family_id, item)) throw new Error('ยังไม่ได้ซื้อ' + label + 'นี้');
-    var st = stageRaw_(parent.family_id); st[kind] = item.id; saveStage_(parent.family_id, st);
+    var st = stageRaw_(parent.family_id); st[kind] = item.id; stageBy_(st, parent); saveStage_(parent.family_id, st);
     return { stage: familyStage_(parent.family_id), shop: getShop(memberId) };
   }
   function setFloor(memberId, itemId) { return setStageBase_(memberId, itemId, 'floor', 'พื้น'); }
   function setWall(memberId, itemId) { return setStageBase_(memberId, itemId, 'wall', 'ผนัง'); }
-  // บันทึกการจัดห้องทั้งห้อง (ผู้ปกครอง) · list = [{id, x, s}] เรียงหลัง→หน้า
+  // บันทึกการจัดห้องทั้งห้อง (ทุกคนในบ้าน) · list = [{id, x, s}] เรียงหลัง→หน้า
   function saveRoom(memberId, list, nest) {
-    var parent = requireParent_(memberId);
+    var parent = stageEditor_(memberId);
     if (typeof list === 'string') { try { list = JSON.parse(list); } catch (e) { list = null; } }
     if (!Array.isArray(list)) throw new Error('ข้อมูลห้องไม่ถูกต้อง');
     if (list.length > ROOM_MAX) throw new Error('วางได้สูงสุด ' + ROOM_MAX + ' ชิ้น');
     list.forEach(function(d) { var it = d && shopItem_(d.id); if (!it || it.kind !== 'decor') throw new Error('ไม่พบของตกแต่งนี้'); if (!owns_(parent.family_id, it)) throw new Error('ยังไม่มี' + it.name); });
     var st = stageRaw_(parent.family_id); st.decor = cleanRoom_(parent.family_id, list);
     if (nest) { if (typeof nest === 'string') { try { nest = JSON.parse(nest); } catch (e) { nest = null; } } if (nest) st.nest = cleanNest_(Object.assign({}, st.nest, { x: nest.x }, nest.skin ? { skin: nest.skin } : {}), parent.family_id); }
-    saveStage_(parent.family_id, st);
+    stageBy_(st, parent); saveStage_(parent.family_id, st);
     return { stage: familyStage_(parent.family_id), shop: getShop(memberId) };
   }
 
-  // สัตว์เลี้ยงในห้อง (ผู้ปกครอง) · list = [item_id] ไม่เกิน PET_MAX
+  // สัตว์เลี้ยงในห้อง (ทุกคนในบ้าน) · list = [item_id] ไม่เกิน PET_MAX
   function setPets(memberId, list) {
-    var parent = requireParent_(memberId);
+    var parent = stageEditor_(memberId);
     if (typeof list === 'string') { try { list = JSON.parse(list); } catch (e) { list = null; } }
     if (!Array.isArray(list)) throw new Error('ข้อมูลไม่ถูกต้อง');
     if (list.length > PET_MAX) throw new Error('สัตว์เลี้ยงอยู่ในห้องได้สูงสุด ' + PET_MAX + ' ตัว');
     list.forEach(function(id) { var it = shopItem_(id); if (!it || it.kind !== 'pet') throw new Error('ไม่พบสัตว์เลี้ยงนี้'); if (!owns_(parent.family_id, it)) throw new Error('ยังไม่มี' + it.name); });
-    var st = stageRaw_(parent.family_id); st.pets = cleanPets_(parent.family_id, list); saveStage_(parent.family_id, st);
+    var st = stageRaw_(parent.family_id); st.pets = cleanPets_(parent.family_id, list); stageBy_(st, parent); saveStage_(parent.family_id, st);
     return { stage: familyStage_(parent.family_id), shop: getShop(memberId) };
   }
 
@@ -2476,7 +2481,7 @@ export function createCore(S) {
     return {
       stage: familyStage_(familyId),
       coupons: familyCoupons_(familyId),
-      canBuy: m.role === 'parent', firstDiscount: first, discountPct: Math.round(FIRST_DISCOUNT * 100),
+      canBuy: m.role === 'parent', canDecor: true, firstDiscount: first, discountPct: Math.round(FIRST_DISCOUNT * 100),
       wallet: { purple: Number(fam.purple || 0), gold: Number(fam.gold || 0) },
       members: members.map(function(x) { return { member_id: x.member_id, name: x.name, avatar: x.avatar, role: x.role }; }),
       items: SHOP_ITEMS.filter(function(it) { return !it.event || inv.some(function(r) { return r.item_id === it.id; }); }).map(function(it) {
@@ -2540,11 +2545,23 @@ export function createCore(S) {
     return { bought: item.id, paid: price, shop: getShop(memberId) };
   }
 
+  // ผู้ปกครอง: ให้ใครก็ได้ · ลูก: ใช้ได้เฉพาะตัวที่ว่าง — ตัวเด็กใส่ให้ตัวเอง ตัวผู้ปกครองใส่ให้พ่อแม่ · ถอดได้เฉพาะตัวที่ตัวเองใส่ (KC 2 ธ.ค. 2026)
   function assignAvatar(memberId, itemId, assignTo) {
-    var parent = requireParent_(memberId);
+    var parent = getMember_(memberId);
+    if (!parent) throw new Error('ไม่พบสมาชิก');
     var item = shopItem_(itemId);
     var inv = item && item.kind === 'avatar' && familyInv_(parent.family_id).find(function(r) { return r.item_id === item.id; });
     if (!inv) throw new Error('ยังไม่ได้ซื้อตัวละครนี้');
+    if (parent.role !== 'parent') {
+      var me = String(parent.member_id), cur = String(inv.assigned_to || '');
+      if (!assignTo) { if (cur !== me) throw new Error('ถอดได้เฉพาะตัวละครที่ตัวเองใส่'); }
+      else {
+        if (cur && cur !== me) throw new Error('ตัวละครนี้มีคนใส่อยู่แล้ว');
+        var t = getMember_(assignTo);
+        if (item.type === 'kid' && String(assignTo) !== me) throw new Error('ตัวละครเด็กใส่ให้ตัวเองได้เท่านั้น');
+        if (item.type !== 'kid' && (!t || t.role !== 'parent')) throw new Error('ตัวละครนี้ใช้ได้กับผู้ปกครองเท่านั้น');
+      }
+    }
     assignTo_(parent.family_id, inv, item, assignTo || '');
     return { shop: getShop(memberId) };
   }

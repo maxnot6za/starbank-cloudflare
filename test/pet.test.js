@@ -20,7 +20,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   ok(r.ok && r.value.paid === 10, 'ซื้อชิ้นแรกลด 50% → 10', r.value && r.value.paid);
   let st = (await call(mf, 'getShop', P1)).value.stage;
   ok(st.pets.length === 1 && st.pets[0].sprite === 'petdino' && st.petMax === 2, 'ซื้อแล้วเข้าห้องเอง', st.pets);
-  r = await call(mf, 'setPets', C, '[]'); ok(!r.ok, 'เด็กพาออกไม่ได้');
+  r = await call(mf, 'setPets', C, '[]'); ok(r.ok && !r.value.stage.pets.length && r.value.stage.by.member_id === C, 'เด็กพาสัตว์เลี้ยงออกจากห้องได้ (จำว่าใครจัด)');
   r = await call(mf, 'setPets', P1, '[]'); ok(r.ok && !r.value.stage.pets.length, 'ผู้ปกครองพาออกได้');
   r = await call(mf, 'setPets', P1, '["pet_dino","pet_dino","pet_dino"]'); ok(!r.ok, 'เกิน 2 ตัวไม่ได้');
   r = await call(mf, 'setPets', P1, '["dino_kid"]'); ok(!r.ok, 'ใส่ของที่ไม่ใช่สัตว์เลี้ยงไม่ได้');

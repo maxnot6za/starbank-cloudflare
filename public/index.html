@@ -909,6 +909,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     .inv-row .inv-t { flex:1; min-width:0; font-weight:700; text-align:left; } .inv-row .inv-t small { display:block; font-weight:400; color:var(--text-muted); font-size:.75rem; }
     .inv-btn { border:0; border-radius:99px; padding:6px 12px; font:inherit; font-size:.78rem; font-weight:700; background:var(--mint); color:#fff; cursor:pointer; white-space:nowrap; }
     .inv-btn.g { background:#EEF2F0; color:var(--text-muted); }
+    .st-by { display:flex; align-items:center; gap:6px; background:#FFF7E0; border-radius:12px; padding:6px 10px; margin:8px 0 2px; font-size:.78rem; text-align:left; }
     .inv-prev { position:relative; height:96px; border-radius:14px; overflow:hidden; margin-top:10px; background:linear-gradient(#E9F5F0,#F6FBF8); }
     .inv-prev .stage-floor { position:absolute; left:0; right:0; bottom:0; }
     .inv-slot { position:absolute; bottom:22px; width:40px; height:40px; margin-left:-20px; border:2px dashed var(--mint); border-radius:10px; display:grid; place-items:center; background:rgba(255,255,255,.7); color:var(--mint-dark); font-weight:700; cursor:pointer; padding:0; font:inherit; }
@@ -5469,7 +5470,7 @@ function renderShop() {
   root.innerHTML = (dashboardData && dashboardData.daily ? '<div style="margin-bottom:6px">' + ppGoalBar(dashboardData.daily.goal) + '</div>' : '') + '<div class="shop-top"><h2>🛍️ ร้านค้า</h2><span class="wallet-pill">' + COIN + ' ' + d.wallet.gold + '</span><span class="wallet-pill">' + PSTAR + ' ' + d.wallet.purple + '</span></div>' +
     (d.coupons && d.coupons.length ? '<div class="cp-bar"><b>🎟️ คูปองของครอบครัว</b><br>' + couponPills(d.coupons) + (d.canBuy ? '' : '<div style="font-size:.75rem;color:var(--text-muted);margin-top:4px">ผู้ปกครองใช้ตอนซื้อของ</div>') + '</div>' : '') +
     (d.firstDiscount ? '<div class="shop-sale">🎉 ซื้อชิ้นแรกของครอบครัว ลด ' + d.discountPct + '% · เลือกได้ทุกอย่างในร้าน</div>' : '') +
-    '<button type="button" class="inv-card" onclick="openInventory()"><span style="font-size:1.6rem">🎒</span><span style="flex:1"><b>ของของครอบครัว</b><small>ตัวละคร ' + cnt('avatar') + ' · สัตว์เลี้ยง ' + cnt('pet') + ' · ผนัง ' + cnt('wall') + ' · พื้น ' + cnt('floor') + ' · ตกแต่ง ' + cnt('decor') + ' · ฐานไข่ ' + cnt('nest') + '</small></span><span class="inv-go">' + (d.canBuy ? 'จัดการ ›' : 'ดู ›') + '</span></button>' +
+    '<button type="button" class="inv-card" onclick="openInventory()"><span style="font-size:1.6rem">🎒</span><span style="flex:1"><b>ของของครอบครัว</b><small>ตัวละคร ' + cnt('avatar') + ' · สัตว์เลี้ยง ' + cnt('pet') + ' · ผนัง ' + cnt('wall') + ' · พื้น ' + cnt('floor') + ' · ตกแต่ง ' + cnt('decor') + ' · ฐานไข่ ' + cnt('nest') + '</small></span><span class="inv-go">' + (d.canBuy ? 'จัดการ ›' : d.canDecor ? 'จัดห้อง ›' : 'ดู ›') + '</span></button>' +
     '<div class="shop-tabs">' + tabs.map(function (t) { return '<button class="' + (SHOP.tab === t[0] ? 'on' : '') + '" onclick="shopTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>' +
     '<div class="shop-grid">' + items.map(function (it) {
       var tag = it.assigned_to ? '<span class="shop-tag">' + esc(it.assigned_to.name) + ' ใช้อยู่</span>' : it.inUse === true ? '<span class="shop-tag">' + (it.kind === 'decor' || it.kind === 'pet' ? 'อยู่ในห้อง' : 'ใช้อยู่') + '</span>' : it.owned ? '<span class="shop-tag">' + (it.free ? 'ฟรี' : 'มีแล้ว') + '</span>' : it.egg ? '<span class="shop-tag" style="background:' + (it.tier === 'rare' ? 'linear-gradient(90deg,#B98CFF,#FFC24B);color:#fff' : '#FFC24B;color:#1F3B35') + '">🥚 ' + (it.tier === 'rare' ? 'ไข่หายาก' : 'จากไข่') + '</span>' : '';
@@ -5510,7 +5511,7 @@ function openShopItem(id) {
   var lack = !it.owned && d.wallet.purple < pay0 ? pay0 - d.wallet.purple : 0;
   var actions;
   if (!d.canBuy) {
-    actions = it.owned ? '<button class="dq-btn g" onclick="closeModal()">ปิด</button>'
+    actions = it.owned ? '<button class="dq-btn g" onclick="closeModal()">ปิด</button>' + kidAvatarBtns(it, true)
       : '<button class="dq-btn g" onclick="closeModal()">ปิด</button><button class="dq-btn p" style="flex:1.6" onclick="shopWish(this,\'' + it.id + '\')">' + (it.iWish ? '💔 ยกเลิกอยากได้' : '💜 อยากได้!') + '</button>';
   } else if (it.owned) {
     actions = '<button class="dq-btn g" onclick="closeModal()">ปิด</button><button class="dq-btn p" style="flex:1.6" onclick="shopAssign(this,\'' + it.id + '\')">บันทึก</button>';
@@ -5540,7 +5541,7 @@ function openStageItem(it) {
   }
   var d = SHOP.data, cpHtml = couponOptsHtml(it), pay0 = cpHtml ? couponPrice(it.price, d.coupons[0].pct) : it.pay;
   var lack = !it.owned && d.wallet.purple < pay0 ? pay0 - d.wallet.purple : 0, actions;
-  if (!d.canBuy) actions = '<button class="dq-btn g" onclick="closeModal()">ปิด</button>' + (it.owned ? '' : '<button class="dq-btn p" style="flex:1.6" onclick="shopWish(this,\'' + it.id + '\')">' + (it.iWish ? '💔 ยกเลิกอยากได้' : '💜 อยากได้!') + '</button>');
+  if (!d.canBuy && !(it.owned && d.canDecor)) actions = '<button class="dq-btn g" onclick="closeModal()">ปิด</button>' + (it.owned ? '' : '<button class="dq-btn p" style="flex:1.6" onclick="shopWish(this,\'' + it.id + '\')">' + (it.iWish ? '💔 ยกเลิกอยากได้' : '💜 อยากได้!') + '</button>');
   else if (it.owned && it.kind === 'pet') actions = '<button class="dq-btn g" onclick="closeModal()">ปิด</button><button class="dq-btn p" style="flex:1.6" onclick="petToggle(this,\'' + it.id + '\')">' + (it.inUse ? 'พาออกจากห้อง' : 'พาเข้าห้อง') + '</button>';
   else if (it.owned) actions = '<button class="dq-btn g" onclick="closeModal()">ปิด</button>' + (it.kind === 'floor' || it.kind === 'wall' || it.kind === 'nest' ? (it.inUse === true ? '' : '<button class="dq-btn p" style="flex:1.6" onclick="useFloor(this,\'' + it.id + '\',\'' + it.kind + '\')">ใช้' + (it.kind === 'wall' ? 'ผนัง' : it.kind === 'nest' ? 'ฐาน' : 'พื้น') + 'นี้</button>') : '<button class="dq-btn p" style="flex:1.6" onclick="closeModal();openInventory(\'decor\')">ไปจัดห้อง</button>');
   else actions = '<button class="dq-btn g" onclick="closeModal()">ยกเลิก</button><button class="dq-btn p" style="flex:1.6" ' + (lack ? 'disabled style="flex:1.6;opacity:.5"' : '') + ' id="shop-buy" onclick="shopBuy(this,\'' + it.id + '\')">ซื้อ ' + pay0 + ' ดาวม่วง</button>' + '</div><div style="text-align:center;margin-top:8px"><button type="button" class="u-chip' + (it.iWish ? ' on' : '') + '" onclick="shopWish(this,\'' + it.id + '\')">' + (it.iWish ? '🎯 เป็นเป้าหมายอยู่ · ยกเลิก' : '🎯 ตั้งเป็นเป้าหมายของบ้าน') + '</button>';
@@ -5577,7 +5578,7 @@ function useFloor(btn, id, kind) {
   if (kind === 'nest') run.setNest(currentMember.memberId, id); else if (kind === 'wall') run.setWall(currentMember.memberId, id); else run.setFloor(currentMember.memberId, id);
 }
 
-// ---------- ของของครอบครัว: จัดการตัวละคร / พื้น / ของตกแต่ง (ผู้ปกครองแก้ได้ · เด็กดูอย่างเดียว) ----------
+// ---------- ของของครอบครัว: จัดการตัวละคร / พื้น / ของตกแต่ง (ทุกคนจัดห้องได้ · ตัวละคร: ลูกใช้ได้เฉพาะตัวที่ว่าง) ----------
 var INV = { open: false };
 function openInventory(tab) {
   if (tab) SHOP.inv = tab;
@@ -5586,14 +5587,16 @@ function openInventory(tab) {
 }
 function invTab(t) { SHOP.inv = t; renderInventory(); }
 function renderInventory() {
-  var d = SHOP.data, k = SHOP.inv, edit = d.canBuy;
+  var d = SHOP.data, k = SHOP.inv, edit = d.canBuy || d.canDecor;
   var mine = d.items.filter(function (i) { return i.owned && i.kind === k; }), body;
   if (k === 'avatar') {
     body = mine.length ? mine.map(function (it) {
-      return '<div class="inv-row"><div class="inv-ic" data-sprite="' + it.sprite + '"></div><div class="inv-t">' + esc(it.name) +
-        '<small' + (it.assigned_to ? '>อวาตาร์ของ ' + esc(it.assigned_to.name) : ' style="color:var(--danger)">ยังไม่ได้ให้ใคร') + '</small></div>' +
-        (edit ? '<button class="inv-btn' + (it.assigned_to ? ' g' : '') + '" onclick="INV.open=false;window.__invBack=true;openShopItem(\'' + it.id + '\')">' + (it.assigned_to ? 'เปลี่ยนคน' : 'ให้ใครดี?') + '</button>' : '') + '</div>';
-    }).join('') : '<div class="shop-soon" style="box-shadow:none">ยังไม่มีตัวละคร · ซื้อได้ที่ร้านค้า</div>';
+      var taken = !d.canBuy && it.assigned_to && String(it.assigned_to.member_id) !== String(currentMember.memberId);   // ลูก: ตัวที่คนอื่นใส่อยู่ = จาง
+      return '<div class="inv-row"' + (taken ? ' style="opacity:.6"' : '') + '><div class="inv-ic" data-sprite="' + it.sprite + '"></div><div class="inv-t">' + esc(it.name) +
+        (d.canBuy ? '<small' + (it.assigned_to ? '>อวาตาร์ของ ' + esc(it.assigned_to.name) : ' style="color:var(--danger)">ยังไม่ได้ให้ใคร') + '</small>' : kidAvatarNote(it)) + '</div>' +
+        (d.canBuy ? '<button class="inv-btn' + (it.assigned_to ? ' g' : '') + '" onclick="INV.open=false;window.__invBack=true;openShopItem(\'' + it.id + '\')">' + (it.assigned_to ? 'เปลี่ยนคน' : 'ให้ใครดี?') + '</button>' : kidAvatarBtns(it)) + '</div>';
+    }).join('') + (d.canBuy ? '' : '<div style="font-size:.78rem;color:var(--text-muted);margin-top:6px">เลือกได้เฉพาะตัวที่ยังไม่มีใครใส่ · ตัวละครเด็กใส่ให้ตัวเอง · ตัวละครผู้ปกครองใส่ให้พ่อแม่ได้</div>')
+      : '<div class="shop-soon" style="box-shadow:none">ยังไม่มีตัวละคร · ซื้อได้ที่ร้านค้า</div>';
   } else if (k === 'floor' || k === 'wall') {
     body = mine.map(function (it) {
       return '<div class="inv-row"><div class="inv-ic stage-floor" style="--fl:url(' + (k === 'wall' ? wallUrl(it.art) : floorUrl(it.art)) + ');height:46px"></div><div class="inv-t">' + esc(it.name) + '<small>' + (it.inUse === true ? 'ใช้อยู่' : it.free ? 'ฟรี' : 'มีแล้ว') + '</small></div>' +
@@ -5615,7 +5618,7 @@ function renderInventory() {
     body = roomEditorHtml(d, mine, edit) + (edit ? roomNestPick() : '');
   }
   openModal('<h2>🎒 ของของครอบครัว</h2><div class="shop-tabs">' + SHOP_KINDS.map(function (t) { return '<button class="' + (k === t[0] ? 'on' : '') + '" onclick="invTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>' +
-    '<div>' + body + '</div>' + (k !== 'decor' ? stagePreview(d.stage) : '') +
+    (k !== 'avatar' ? stageByHtml(d.stage) : '') + '<div>' + body + '</div>' + (k !== 'decor' ? stagePreview(d.stage) : '') +
     (edit ? '' : '<div style="font-size:.8rem;color:var(--text-muted);text-align:center;margin-top:10px">ผู้ปกครองเป็นคนจัดการ · ดูได้อย่างเดียว</div>') +
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="dq-btn g" onclick="INV.open=false;closeModal()">ปิด</button>' +
     (k === 'decor' && edit ? '<button class="dq-btn p" style="flex:1.6" onclick="roomSave(this)">💾 บันทึกห้อง</button>' : '') + '</div>');
@@ -5776,7 +5779,7 @@ function roomZ(d) { var i = ROOM.sel, it = ROOM.list[i]; if (!it) return; ROOM.l
 function roomDel() { ROOM.list.splice(ROOM.sel, 1); ROOM.sel = -1; ROOM.dirty = true; roomRender(); }
 function roomSave(btn) {
   btn.disabled = true;
-  google.script.run.withSuccessHandler(function (res) { SHOP.data = res.shop; ROOM.dirty = false; btn.disabled = false; toast('✅ บันทึกห้องแล้ว · ทุกคนในบ้านเห็นแล้ว'); Live.request(); renderShop(); })
+  google.script.run.withSuccessHandler(function (res) { SHOP.data = res.shop; ROOM.dirty = false; btn.disabled = false; stageByRefresh(res.shop.stage); toast('✅ บันทึกห้องแล้ว · ทุกคนในบ้านเห็นแล้ว'); Live.request(); renderShop(); })
     .withFailureHandler(function (e) { btn.disabled = false; toast(e.message || 'บันทึกไม่สำเร็จ'); })
     .saveRoom(currentMember.memberId, JSON.stringify(ROOM.list.map(function (x) { return { id: x.id, x: x.x, s: x.s }; })), JSON.stringify({ x: ROOM.nest.x, skin: ROOM.nest.skin }));
 }
@@ -5815,6 +5818,44 @@ function shopBuy(btn, id) {
   google.script.run.withSuccessHandler(function (res) { confetti(); shopDone(res, res.bought && res.bought.indexOf('dino') === 0 ? '🎉 ได้ตัวละครใหม่แล้ว!' : '🎉 ได้ของใหม่แล้ว!'); })
     .withFailureHandler(function (e) { btn.disabled = false; toast(e.message || 'ซื้อไม่สำเร็จ'); })
     .buyItem(currentMember.memberId, id, window.__shopPick || '', window.__shopCoupon || '');
+}
+// ---------- ลูกจัดห้อง/เลือกตัวละครเอง (KC 2 ธ.ค. 2026) ----------
+// ตัวละคร: ใช้ได้เฉพาะตัวที่ว่าง · ตัวเด็ก = ใส่ให้ตัวเอง · ตัวผู้ปกครอง = ใส่ให้พ่อแม่ · ถอดได้เฉพาะตัวที่ตัวเองใส่ (server ตรวจซ้ำ)
+function kidAvatarNote(it) {
+  var me = String(currentMember.memberId), who = it.assigned_to;
+  if (who && String(who.member_id) === me) return '<small style="color:var(--mint);font-weight:700">⭐ หนูใส่อยู่</small>';
+  if (who) return '<small>' + esc(who.name) + 'ใส่อยู่</small>';
+  return '<small>ว่าง' + (it.type === 'kid' ? '' : ' · ตัวละครผู้ปกครอง') + '</small>';
+}
+function kidAvatarBtns(it, big) {
+  var d = SHOP.data; if (!d || !d.canDecor || !it.owned) return '';
+  var me = String(currentMember.memberId), who = it.assigned_to, cls = big ? 'dq-btn p' : 'inv-btn', st = big ? ' style="flex:1.6"' : '';
+  var b = function (to, label, g) { return '<button class="' + cls + (g ? (big ? '" style="flex:1.6;background:#EEF2F0;color:var(--text-muted)' : ' g') : '') + '"' + (g ? '' : st) + ' onclick="kidAvatar(this,\'' + it.id + '\',\'' + to + '\')">' + label + '</button>'; };
+  if (who && String(who.member_id) === me) return b('', 'ถอดออก', true);
+  if (who) return '';
+  if (it.type === 'kid') return b(me, 'ใส่ให้หนู');
+  var ps = d.members.filter(function (m) { return m.role === 'parent'; });
+  return '<span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end' + (big ? ';flex:1.6' : '') + '">' + ps.map(function (m) { return b(m.member_id, 'ให้' + esc(m.name)); }).join('') + '</span>';
+}
+function kidAvatar(btn, id, to) {
+  btn.disabled = true;
+  google.script.run.withSuccessHandler(function (res) {
+    SHOP.data = res.shop; renderShop(); Live.request();
+    if (INV.open) renderInventory(); else closeModal();
+    toast(to ? '✨ เปลี่ยนตัวละครแล้ว' : 'ถอดตัวละครแล้ว');
+  }).withFailureHandler(function (e) { btn.disabled = false; toast(e.message || 'ไม่สำเร็จ'); })
+    .assignAvatar(currentMember.memberId, id, to);
+}
+// ใครจัดห้องล่าสุด (เห็นทุกคน)
+function stageByRefresh(st) {
+  var mc = document.getElementById('modal-content'); if (!mc) return;
+  var old = mc.querySelector('.st-by'), h = stageByHtml(st);
+  if (old) old.outerHTML = h; else { var tabs = mc.querySelector('.shop-tabs'); if (tabs && h) tabs.insertAdjacentHTML('afterend', h); }
+}
+function stageByHtml(st) {
+  if (!st || !st.by) return '';
+  var me = String(st.by.member_id) === String(currentMember.memberId);
+  return '<div class="st-by">🖌️ <span>จัดห้องล่าสุดโดย <b>' + (me ? 'เรา' : esc(st.by.name)) + '</b>' + (st.by.at ? ' · ' + timeAgo(st.by.at) : '') + '</span></div>';
 }
 function shopAssign(btn, id) {
   btn.disabled = true;

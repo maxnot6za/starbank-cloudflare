@@ -210,14 +210,14 @@ LINE webhook URL ใน LINE Developers ต้องชี้มาที่ `/l
 - ตั้งค่าผู้ปกครองมีการ์ด "🎨 ธีมของครอบครัว" · ยังเหลือ logo + ไอคอน Fluent ที่ starbank-assets (ไม่ผูกธีม)
 
 ### 8.8 ผนัง + พื้น + ของตกแต่ง + หน้า "ของของครอบครัว" (migration 0013) — ดู `public/stage/README.md`
-- `SHOP_ITEMS` มี `kind` (avatar/floor/decor) · `floor_wood` + `wall_cream` ฟรีเป็นค่าเริ่มต้น · `Families.stage` JSON · `setFloor`/`setWall`/`saveRoom` เฉพาะผู้ปกครอง · ของที่ไม่รู้จัก → ค่าเริ่มต้น
-- ร้านแยกแท็บตามประเภท + การ์ด "🎒 ของของครอบครัว" → `openInventory()` (modal) จัดการตัวละคร/พื้น/จัดห้อง · เด็กดูอย่างเดียว
+- `SHOP_ITEMS` มี `kind` (avatar/floor/decor) · `floor_wood` + `wall_cream` ฟรีเป็นค่าเริ่มต้น · `Families.stage` JSON · `setFloor`/`setWall`/`saveRoom`/`setPets`/`setNest` ทุกคนในบ้าน (ดู 8.19) · ของที่ไม่รู้จัก → ค่าเริ่มต้น
+- ร้านแยกแท็บตามประเภท + การ์ด "🎒 ของของครอบครัว" → `openInventory()` (modal) จัดการตัวละคร/พื้น/จัดห้อง · ลูกจัดห้องได้ + เลือกตัวละครที่ว่าง (8.19)
 - แถบล่าง `stripUpdate(avatars, stage)` วาดผนัง + พื้น + ของตกแต่ง ตัวละครยืน `ground:16` · มีแถบ → `.xmas-scene` สั้นลง (พื้นหลังธีมยกขึ้น)
 - ~~ค้าง: ยังไม่มีพื้น/ผนังขาย~~ → มีชุดไดโนแล้ว (ดู 8.9)
 
 ### 8.9 ไข่ปริศนา + ของตกแต่ง 18 ชิ้น + จัดห้องอิสระ (migration 0014)
 - ของตกแต่ง `decor_<art>` ภาพที่ `public/stage/decor/` · ชุด xmas 6 ชิ้นขาย 10 ดาวม่วง (ใช้ส่วนลด 50% ชิ้นแรก) · ชุด room/toys 12 ชิ้น `egg:true` ได้จากไข่เท่านั้น
-- ห้อง `Families.stage.decor = [{id,x,s}]` (x 0–1, s 0.6–1.6, ลำดับ = หลัง→หน้า, สูงสุด 8) · `saveRoom(memberId, json)` ผู้ปกครองเท่านั้น · หน้าจอ `roomEditorHtml/roomRender/roomSave` ในแท็บตกแต่งของ "ของของครอบครัว"
+- ห้อง `Families.stage.decor = [{id,x,s}]` (x 0–1, s 0.6–1.6, ลำดับ = หลัง→หน้า, สูงสุด 8) · `saveRoom(memberId, json)` ทุกคนในบ้าน (8.19) · หน้าจอ `roomEditorHtml/roomRender/roomSave` ในแท็บตกแต่งของ "ของของครอบครัว"
 - **ชุดครอบครัวไดโนเสาร์ (20 พ.ย., branch feat/dino-room):** `floor_dino` พื้นหินรอยเท้าไดโน + `wall_dino` ผนังป่าดึกดำบรรพ์ (อย่างละ 20 ดาวม่วง) · ของตกแต่ง set `dino` ชิ้นละ 10: `decor_dvolcano` โคมไฟภูเขาไฟ · `dpalm` ต้นปาล์ม · `dskeleton` โมเดลโครงกระดูก · `dplush` ตุ๊กตาไดโนคอยาว · `dfossil` หินฟอสซิล · ภาพจาก Google Flow (flow-mcp) ต้นฉบับ `sprites/stage-src/dino/` · ผนังตัดด้วย `tile.py dino/wall.jpg dino 199 767 walls 160 560 583` พื้น `tile.py dino/floor.jpg dino 262 507` · ของตกแต่ง `decor.py` (เลือกชิ้นจาก 2 ชีต) · **เจนภาพ stage ต้องแนบภาพเดิมของแอปเป็น reference** (ผนังครีม/พื้นไม้/ของตกแต่ง) ไม่งั้นลายเส้นไม่เข้าชุด · เทสต์ `test/dinoroom.test.js`
 - ท่าขยับของตกแต่ง = CSS class `fx` (sway/rock/breathe/hover/bounce/beat/wiggle/hop/slide + lamp/fire/twinkle) จาก `SHOP_ITEMS` ไม่ต้องมีเฟรม
 - ตัวละครเดินผ่านของได้แต่ไม่หยุดยืนทับ: `SpriteScene` รับ `cfg.blocked()` (แก้ใน `sprites/scene.js` แล้วคัดลอกไป `public/sprites/`)
@@ -358,6 +358,13 @@ node run.js           # ทั้งหมด ~2 นาที
 
 ---
 
+### 8.19 ลูกจัดห้อง/เลือกตัวละครเอง (2 ธ.ค. 2026)
+- KC: ลูกจัดห้องเองได้ไม่ต้องรอผู้ปกครอง · ห้องยังเป็นห้องเดียวของทั้งบ้าน · ใครบันทึกทีหลังได้ · ไม่ประกาศใน "มีอะไรใหม่" ไม่ทำทัวร์
+- ห้อง: `saveRoom`/`setFloor`/`setWall`/`setNest`/`setPets` ใช้ `stageEditor_` (สมาชิกในบ้านคนไหนก็ได้ · ใช้ได้เฉพาะของที่บ้านมี) · บันทึก `Families.stage.by = {id, at}` (`stageBy_`) → `familyStage_().by = {member_id, name, at}` · หน้า "ของของครอบครัว" มีแถบ `.st-by` "🖌️ จัดห้องล่าสุดโดย …" (`stageByHtml`/`stageByRefresh`)
+- ตัวละคร (`assignAvatar` ฝั่งลูก): ใช้ได้เฉพาะตัวที่ว่าง · ตัวเด็กใส่ให้ตัวเองเท่านั้น · ตัวผู้ปกครองใส่ให้พ่อ/แม่ได้ (ตัวเดิมของพ่อแม่กลับไปว่าง) · ถอดได้เฉพาะตัวที่ตัวเองใส่ · แตะตัวของพี่น้อง/พ่อแม่ไม่ได้ · ผู้ปกครองทำได้ทุกอย่างเหมือนเดิม
+- `getShop().canDecor` = true ทุกคน (ซื้อยังเป็น `canBuy` ผู้ปกครอง) · หน้าจอลูก: การ์ดหัวร้าน "จัดห้อง ›" · แท็บตัวละครใช้ `kidAvatarNote`/`kidAvatarBtns`/`kidAvatar` · ป๊อปอัปของในร้านที่บ้านมีแล้ว ลูกกด "ใช้พื้นนี้/พาเข้าห้อง/ไปจัดห้อง" ได้
+- ทดสอบ: `kidroom.test.js` (กติกา server) · `ui-kidroom.test.js` (หน้าจอลูก + ผู้ปกครองเห็นชื่อ)
+
 ## 10. Deploy และตรวจสอบ production
 
 - **หน้าเก่าโหลดใหม่เองหลัง deploy:** ตอน WebSocket ต่อสำเร็จ (deploy ทำให้หลุดแล้วต่อใหม่) หน้าเว็บเช็ก `/version` ถ้า id ไม่ตรงกับ `<meta app-version data-id>` → รอจนไม่มีหน้าต่าง/ป๊อปอัปเปิด ไม่ได้พิมพ์ และแอปเปิดอยู่ แล้ว `location.reload()` (`Live` → `checkNewVersion`/`maybeReload` · เทสต์ `ui-reload.test.js`) · **ถ้าเปลี่ยน/ลบ API ที่หน้าเก่าเรียก ยังต้องระวังช่วงก่อนหน้าเก่าโหลดใหม่**
@@ -367,6 +374,9 @@ node run.js           # ทั้งหมด ~2 นาที
 - หน้าเว็บแจ้งเตือนผู้ใช้เมื่อมีเวอร์ชันใหม่ (เทียบ meta version)
 - Cloudflare MCP ที่เคยใช้: `d1_database_query`, `workers_get_worker_code` (MCP ตัวเก่า deprecated แล้ว แนะนำ https://mcp.cloudflare.com/mcp)
 - git push ใช้ GitHub ผ่าน proxy ของ session (`add_repo` แบบ push)
+
+- **build ของ branch อื่นที่ไม่ใช่ `main` ขึ้นแดงเสมอ (ปกติ ไม่ต้องตกใจ):** Cloudflare รัน `npx wrangler preview` กับ branch อื่น ซึ่งต้องมีบล็อก `previews` ใน `wrangler.jsonc` (D1 แยกสำหรับ preview) แต่โปรเจกต์ยังไม่มี · ไม่กระทบ production · ตอนเช็ก deploy ให้ดู check-run ของ commit บน `main` เท่านั้น (commit เดียวกันที่ push ทั้ง branch และ main จะมี check-run 2 อัน ดู `started_at` ล่าสุด)
+- **`git fetch` ใน container:** ถ้า `git config --get-all remote.origin.fetch` ว่าง ให้ตั้ง `+refs/heads/*:refs/remotes/origin/*` ก่อน ไม่งั้น `origin/main` ไม่อัปเดต
 
 ### 10.1 เช็กว่ามีคนใช้แอปอยู่ไหม ก่อน deploy (ทำทุกครั้งก่อนถาม KC ว่า "ขึ้นเลยไหม")
 deploy ทำให้ทุกหน้าจอหลุดแล้วต่อใหม่เอง (~1–3 วิ) แต่ถ้ามีคนกำลังทำอะไรอยู่ เช่น ผู้ปกครองกำลังอนุมัติ หรือเด็กกำลังหมุนวงล้อ อาจสะดุดได้ → เลี่ยงช่วงที่มีคนออนไลน์

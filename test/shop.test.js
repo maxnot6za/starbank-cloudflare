@@ -111,7 +111,7 @@ const thaiToday = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0
   ok(av.length === 2 && av.some(a => a.sprite === 'dino' && a.member_id === C) && av.some(a => a.sprite === 'dad' && a.member_id === P2), '1 คนใช้ได้ 1 ตัว (แม่เปลี่ยนจากแม่ไดโนเป็นพ่อไดโน)', av);
   r = await call(mf, 'assignAvatar', P1, 'dino_mom', P1);
   ok(r.ok, 'ย้ายแม่ไดโนให้พ่อใช้');
-  ok(!(await call(mf, 'assignAvatar', C, 'dino_mom', P2)).ok, 'เด็กเปลี่ยนอวาตาร์ไม่ได้');
+  ok(!(await call(mf, 'assignAvatar', C, 'dino_mom', P2)).ok, 'เด็กย้ายตัวละครที่พ่อใส่อยู่ไปให้แม่ไม่ได้ (ใช้ได้เฉพาะตัวที่ว่าง)');
   const av2 = (await call(mf, 'getParentDashboard', P3)).value.avatars;
   ok(av2.length === 0, 'บ้านอื่นไม่เห็นตัวละครบ้านนี้');
   const log = (await db.prepare('SELECT COUNT(*) AS n, SUM(amount) AS s FROM WalletLog WHERE family_id = ?').bind(FAM).first());
@@ -124,7 +124,7 @@ const thaiToday = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0
   const wood = shop.items.find(i => i.id === 'floor_wood');
   ok(wood && wood.free && wood.owned && wood.inUse === true, 'พื้นไม้ฟรี มีแล้ว ใช้อยู่', wood);
   r = await call(mf, 'buyItem', P1, 'floor_wood', ''); ok(!r.ok, 'ซื้อพื้นฟรีซ้ำไม่ได้');
-  r = await call(mf, 'setFloor', C, 'floor_wood'); ok(!r.ok, 'เด็กเปลี่ยนพื้นไม่ได้');
+  r = await call(mf, 'setFloor', C, 'floor_wood'); ok(r.ok && r.value.stage.by && r.value.stage.by.member_id === C, 'เด็กเปลี่ยนพื้นได้ (จำว่าใครจัด)', r.error || (r.value && r.value.stage.by));
   r = await call(mf, 'setFloor', P1, 'dino_kid'); ok(!r.ok, 'ตัวละครใช้เป็นพื้นไม่ได้');
   r = await call(mf, 'setFloor', P1, 'floor_wood'); ok(r.ok && r.value.stage.floor.id === 'floor_wood', 'ผู้ปกครองตั้งพื้นได้');
   r = await call(mf, 'setWall', P1, 'wall_cream'); ok(r.ok && r.value.stage.wall.id === 'wall_cream', 'ผู้ปกครองตั้งผนังได้');
