@@ -94,7 +94,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   ok(!(await call(mf, 'getShop', P1)).value.firstDiscount, 'ซื้อแล้ว → สิทธิ์ลด 50% หมด');
 
   // --- จัดห้อง ---
-  r = await call(mf, 'saveRoom', C, JSON.stringify([{ id: 'decor_tree', x: .2, s: 1 }])); ok(!r.ok, 'เด็กจัดห้องไม่ได้');
+  r = await call(mf, 'saveRoom', C, JSON.stringify([{ id: 'decor_tree', x: .2, s: 1 }])); ok(r.ok && r.value.stage.by.member_id === C, 'เด็กจัดห้องได้ (HANDOFF 8.19)', r.error);
   r = await call(mf, 'saveRoom', P1, JSON.stringify([{ id: 'decor_tree', x: .2, s: 1.2 }, { id: 'decor_drum', x: 1.5, s: 9 }]));
   ok(r.ok && r.value.stage.decor.length === 2, 'บันทึกห้องได้');
   const dd = r.value.stage.decor;

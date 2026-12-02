@@ -52,11 +52,11 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
 
   const kid = await open(C);
   await kid.click('#cnav-shop'); await kid.waitForSelector('.inv-card');
-  ok(/ดู ›/.test(await kid.textContent('.inv-card')), 'เด็ก: ปุ่ม "ดู"');
+  ok(/จัดห้อง ›/.test(await kid.textContent('.inv-card')), 'เด็ก: ปุ่ม "จัดห้อง" (HANDOFF 8.19)');
   await kid.click('.inv-card'); await kid.waitForSelector('#modal-content .inv-row');
-  ok(!(await kid.locator('#modal-content .inv-btn').count()) && await kid.isVisible('text=ดูได้อย่างเดียว'), 'เด็ก: ดูอย่างเดียว ไม่มีปุ่มแก้');
+  ok(!(await kid.isVisible('text=ดูได้อย่างเดียว')) && await kid.locator('#modal-content .inv-row:has-text("ลูกไดโน") .inv-btn:has-text("ถอดออก")').count() === 1, 'เด็ก: ตัวที่ตัวเองใส่มีปุ่ม "ถอดออก" (ไม่ใช่ดูอย่างเดียว)');
   await kid.click('#modal-content .shop-tabs button:nth-child(5)');
-  ok(!(await kid.locator('#room-pal').count()), 'เด็ก: จัดห้องไม่ได้');
+  ok(await kid.isVisible('#modal-content >> text=ยังไม่มีของตกแต่ง'), 'เด็ก: แท็บตกแต่งยังไม่มีของ → บอกวิธีได้');
 
   ok(!errors.length, 'ไม่มี JS error', errors);
   await browser.close(); await mf.dispose();
