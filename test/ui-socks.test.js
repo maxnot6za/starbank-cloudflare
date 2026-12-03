@@ -1,6 +1,7 @@
 // กิจกรรมถุงเท้า (UI): การ์ดผู้ปกครอง/ลูก · ทดลองเล่น · เล่นจริงจนจบ → หน้าสรุป · ลูกเห็นป๊อปอัป → เปิดถุง → ของเด้ง · หน้าถุงเท้ายักษ์
 const { chromium } = require('playwright');
 const { seedFamily, P1, P2, C, FAM } = require('./lib/fixture.js');
+const OUT = require('os').tmpdir() + '/starbank-shots/'; require('fs').mkdirSync(OUT, { recursive: true });
 const { start, sessionFor } = require('./lib/mf.js');
 const routes = require(process.env.SB_ROUTES || './lib/routes.js');
 let fails = 0;
@@ -41,7 +42,11 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   await kid.waitForSelector('#sx-card', { timeout: 15000 });
   await kid.waitForSelector('#modal-overlay.show:has-text("ซานต้ามาแล้ว")', { timeout: 8000 });
   ok(true, 'ลูกเห็นป๊อปอัปซานต้ามาแล้ว (เห็นรอบหน้าได้)');
-  await kid.click('#modal-overlay .sx-g'); await kid.waitForSelector('.sx-ov .sx-sc0', { timeout: 5000 });
+  await kid.click('#modal-overlay .sx-g');
+  await kid.waitForSelector('#modal-content h2:has-text("รอคนอื่นก่อนไหม")', { timeout: 5000 });
+  ok(/ยังไม่ได้เล่นวันนี้/.test(await kid.textContent('#modal-content')) && await kid.locator('#modal-content .sx-who span.no').count() >= 1, 'ยังมีคนไม่เล่น → ถามลูกก่อนเปิดถุง (รอก่อน/เปิดเลย)');
+  await kid.screenshot({ path: OUT + 'sx-wait.png' });
+  await kid.click('#sx-open-go'); await kid.waitForSelector('.sx-ov .sx-sc0', { timeout: 5000 });
   ok(/ขอบคุณสำหรับถุงเท้า/.test(await kid.textContent('.sx-ov')), 'ซานต้าทั้งตัวขอบคุณ');
   await kid.click('.sx-ov .sx-g'); await kid.waitForSelector('.sx-ov .ho-num', { timeout: 5000 }); ok(true, 'ฉากส่งถุงเท้า: เลขนับ'); await kid.waitForSelector('.sx-bag', { timeout: 20000 }); await kid.waitForTimeout(800);
   for (let i = 0; i < 3; i++) { await kid.click('.sx-bag'); await kid.waitForTimeout(250); }
@@ -49,7 +54,13 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   const n = await kid.locator('.sx-loot > div').count();
   ok(n === 2 && /ดาวม่วง/.test(await kid.textContent('.sx-loot')), 'ถุงกลาง → ได้ 2 ชิ้น มีดาวม่วง', await kid.textContent('.sx-loot'));
   await kid.click('.sx-ov .sx-r'); await kid.waitForTimeout(1500);
-  ok(!/เปิดถุงของขวัญ/.test(await kid.textContent('#sx-card')) && /นับเป็นของพรุ่งนี้/.test(await kid.textContent('#sx-card')), 'เปิดแล้ว → ปุ่มหาย · บอกว่าเก็บต่อนับเป็นพรุ่งนี้');
+  ok(!/เปิดถุงของขวัญ/.test(await kid.textContent('#sx-card')) && /เปิดถุงวันนี้แล้ว · เล่นตอนนี้นับเข้าถุงเท้ายักษ์อย่างเดียว/.test(await kid.textContent('#sx-card')) && /ลูกเปิดถุง.+แล้ว/.test(await kid.textContent('#sx-card .sx-done')), 'เปิดแล้ว → ปุ่มหาย · ป้าย "ลูกเปิดถุงแล้ว" · บอกว่าเล่นต่อนับเข้าถุงเท้ายักษ์อย่างเดียว');
+  // เล่นหลังลูกเปิดถุง → เตือนก่อน
+  await kid.click('#sx-card .sx-r'); await kid.waitForSelector('#modal-content h2:has-text("ลูกเปิดถุงวันนี้ไปแล้ว")', { timeout: 5000 });
+  ok(/ไม่เข้าตะกร้าวันนี้/.test(await kid.textContent('#modal-content')) && /ถุงเท้ายักษ์/.test(await kid.textContent('#modal-content')), 'กดเล่นหลังเปิดถุง → เตือนว่าไม่เข้าตะกร้า แต่เติมถุงเท้ายักษ์');
+  await kid.screenshot({ path: OUT + 'sx-late.png' });
+  await kid.click('#modal-content .dq-btn.g'); await kid.waitForTimeout(400);
+  ok(!(await kid.$('.sg')), 'กด "ไว้พรุ่งนี้" → ไม่เริ่มเกม');
   await kid.click('#sx-card .sx-gs'); await kid.waitForSelector('.sx-big', { timeout: 3000 });
   ok(/ถุงเท้ายักษ์ของบ้าน/.test(await kid.textContent('.sx-big')) && await kid.locator('.sx-pin').count() === 4, 'หน้าถุงเท้ายักษ์ 4 หมุด');
   await kid.screenshot({ path: '/tmp/claude-0/-home-claude/b14b10f7-9712-559b-898d-5816c2230c4d/scratchpad/ui-big.png' });
