@@ -8,7 +8,7 @@
 // ใช้ของในหน้าแอป: esc, toast, google.script.run, Live, openModal, closeModal, popBusy, popLater, dashboardData, currentMember
 // =====================================================================
 (function () {
-  var B = '/events/socks/', V = '?v=6', SX = { busy: false, popped: '' };
+  var B = '/events/socks/', V = '?v=7', SX = { busy: false, popped: '' };
   var TIER = { s: 'ถุงเล็ก', m: 'ถุงกลาง', l: 'ถุงใหญ่' }, BAG_H = { s: 34, m: 38, l: 44 };
   var CSS = `
   .sx-pill{position:absolute;right:10px;top:10px;z-index:5;display:flex;align-items:center;gap:4px;background:#ffffff2e;border:1px solid #ffffff66;color:#fff;border-radius:99px;padding:3px 10px 3px 4px;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -32,6 +32,7 @@
   .sx-gs{display:flex;align-items:center;gap:8px;margin-top:10px;background:#FFF8EC;border-radius:14px;padding:6px 10px;font-size:.8rem;cursor:pointer;border:0;width:100%;font:inherit;color:inherit;text-align:left}
   .sx-gs img{height:34px}.sx-gs .bar{flex:1;height:7px;border-radius:5px;background:#f1dfc4;overflow:hidden}.sx-gs .bar i{display:block;height:100%;background:#E8473C}
   .sx-note{font-size:.74rem;color:#5E7A73;margin-top:8px;text-align:center}
+  .sx-done{display:inline-block;margin-top:4px;background:#E2F5EE;color:#23966F;border-radius:99px;padding:2px 9px;font-size:.76rem;font-weight:800}
   .sx-ov{position:fixed;inset:0;z-index:640;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;color:#fff;background:radial-gradient(circle at 50% 42%,#3b4f99,#141f4a);overflow:auto}
   .sx-ov h3{margin:0;font-size:1.25rem}.sx-ov p{margin:0;opacity:.85;font-size:.9rem}
   .sx-x{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 12px);width:40px;height:40px;border-radius:50%;border:0;background:#ffffff2b;color:#fff;font-size:1.1rem;cursor:pointer}
@@ -86,11 +87,11 @@
     socksResend();
     var t = s.tiers, top = t[2], pct = Math.min(100, s.total / top * 100), next = s.tier === 'l' ? null : (s.tier === 'm' ? ['l', t[2]] : s.tier === 's' ? ['m', t[1]] : ['s', t[0]]);
     var pend = s.pending || [], santa = s.santa && pend.length;
-    var tomorrow = s.countDay !== s.today;
+    var tomorrow = false;   // เลิกยกถุงเท้าไปพรุ่งนี้ (KC 3 ธ.ค.) · เปิดถุงแล้ว = เล่นต่อไม่เข้าตะกร้า
     var h = '<div class="sx-card' + (santa ? ' santa' : '') + '" id="sx-card">';
     if (santa) h += '<img class="sx-peek" src="' + img('santa-peek') + '" alt=""><div class="sx-ban">🎅 ซานต้ามารับถุงเท้าแล้ว!</div>';
     h += '<div class="sx-bk"><img src="' + basketOf(s.tier) + '" alt=""><div style="min-width:0"><b>ตะกร้าถุงเท้าของบ้าน' + (tomorrow ? ' (พรุ่งนี้)' : '') + '</b>' +
-      '<div class="sx-num">' + s.total + ' <span>คู่</span></div><small>' + (next ? 'อีก ' + (next[1] - s.total) + ' คู่ได้' + TIER[next[0]] : 'ถึงถุงใหญ่แล้ว! 🎉') + '</small></div></div>';
+      '<div class="sx-num">' + s.total + ' <span>คู่</span></div>' + (s.opened ? '<span class="sx-done">✓ ลูกเปิด' + TIER[s.opened.tier] + 'แล้ว</span>' : '<small>' + (next ? 'อีก ' + (next[1] - s.total) + ' คู่ได้' + TIER[next[0]] : 'ถึงถุงใหญ่แล้ว! 🎉') + '</small>') + '</div></div>';
     h += '<div class="sx-tier"><i style="width:' + pct + '%"></i>' + ['s', 'm', 'l'].map(function (k, i) {
       return '<span class="sx-m' + (s.total >= t[i] ? ' got' : '') + '" style="left:' + (t[i] / top * 100 - (i === 2 ? 3 : 0)) + '%"><img src="' + img('bag-' + k) + '" alt="" style="height:' + BAG_H[k] + 'px">' + t[i] + '</span>';
     }).join('') + '</div>';
@@ -103,8 +104,8 @@
       '<button class="sx-btn sx-t" onclick="socksPlay(true)">ทดลอง</button></div>';
     var bg = s.big;
     h += '<button class="sx-gs" onclick="socksBig()"><img src="' + img('bigsock-1') + '" alt=""><span>ถุงเท้ายักษ์</span><span class="bar"><i style="width:' + bg.pct + '%"></i></span><b>' + bg.pct + '%</b></button>';
-    h += '<div class="sx-note">' + (tomorrow ? '🎁 เปิดถุงวันนี้แล้ว · ถุงเท้าที่เก็บตอนนี้นับเป็นของพรุ่งนี้<br>' : '') +
-      '🎅 ซานต้ามารับถุงเท้า ' + s.santaHour + ':00–24:00 ทุกวัน · ลูกเป็นคนเปิดถุง</div></div>';
+    h += '<div class="sx-note">' + (s.opened ? '🎁 เปิดถุงวันนี้แล้ว · เล่นตอนนี้นับเข้าถุงเท้ายักษ์อย่างเดียว · ตะกร้าเริ่มใหม่เที่ยงคืน<br>' : '') +
+      '🎅 ซานต้ามารับถุงเท้า ' + s.santaHour + ':00–24:00 ทุกวัน · ' + (s.opened ? 'เล่นให้ครบก่อนลูกเปิดถุงนะ' : 'ลูกเป็นคนเปิดถุง') + '</div></div>';
     return h;
   };
 
@@ -138,8 +139,16 @@
     if (window.SocksGame) return cb();
     var sc = document.createElement('script'); sc.src = B + 'game.js' + V; sc.onload = cb; sc.onerror = function () { toast('โหลดเกมไม่สำเร็จ ลองใหม่อีกครั้ง'); SX.busy = false; }; document.head.appendChild(sc);
   }
-  window.socksPlay = function (trial) {
-    var s = S(); if (!s || SX.busy) return; SX.busy = true;
+  window.socksPlay = function (trial, ok) {
+    var s = S(); if (!s || SX.busy) return;
+    if (!trial && !ok && s.opened) {   // ลูกเปิดถุงวันนี้แล้ว → เตือนก่อนเริ่ม (กดเอง ไม่ใช่ป๊อปอัปเด้งเอง)
+      openModal('<div style="text-align:center"><img src="' + img('bag-' + s.opened.tier) + '" alt="" style="height:96px"><h2 style="margin:6px 0">ลูกเปิดถุงวันนี้ไปแล้ว</h2>' +
+        '<p style="margin:0 0 8px;color:var(--text-muted)">รอบนี้ถุงเท้า<b>ไม่เข้าตะกร้าวันนี้</b><br>แต่ยังช่วยเติม 🧦 ถุงเท้ายักษ์ของบ้านนะ</p>' +
+        '<div style="display:flex;gap:8px"><button class="dq-btn g" onclick="closeModal()">ไว้พรุ่งนี้</button><button class="dq-btn p" id="sx-late-go" style="background:#E8473C">เล่นต่อ</button></div></div>');
+      document.getElementById('sx-late-go').onclick = function () { closeModal(); socksPlay(false, true); };
+      return;
+    }
+    SX.busy = true;
     loadGame(function () {
       if (trial) {
         SocksGame.start({ trial: true, cfg: s.game, onEnd: function (r) { SX.busy = false; toast('🎮 ทดลองเล่นได้ ' + r.socks + ' คู่ (ไม่นับ)', 3500); }, onQuit: function () { SX.busy = false; } });
@@ -178,7 +187,8 @@
         if (w.socks == null) return '<div class="gray"><span>·</span><span>' + E(w.name) + '</span><span>ยังไม่เล่น</span></div>';
         return '<div class="' + (String(w.member_id) === String(me) ? 'me' : '') + '"><span>' + (medal[k++] || '·') + '</span><span>' + E(w.name) + (String(w.member_id) === String(me) ? ' (คุณ)' : '') + '</span><b>' + w.socks + '</b></div>';
       }).join('') + '</div>' +
-      '<div class="sx-box sx-add"><img src="' + basketOf(s.tier) + '" alt=""><span>เข้าตะกร้า' + (s.countDay !== s.today ? 'ของพรุ่งนี้' : 'บ้าน') + ' +' + res.socks + ' คู่<br><b>' + tierTxt + '</b></span></div>' +
+      (res.late ? '<div class="sx-box sx-add"><img src="' + img('bigsock-1') + '" alt=""><span>เติมถุงเท้ายักษ์ +' + res.socks + ' คู่<br><b>ลูกเปิดถุงวันนี้แล้ว · ไม่เข้าตะกร้า</b></span></div>'
+        : '<div class="sx-box sx-add"><img src="' + basketOf(s.tier) + '" alt=""><span>เข้าตะกร้าบ้าน +' + res.socks + ' คู่<br><b>' + tierTxt + '</b></span></div>') +
       (res.unlocked && res.unlocked.length ? '<div class="sx-box">' + res.unlocked.map(function (u) { return '🎉 ถุงเท้ายักษ์ถึง ' + u.pct + '% ได้ <b>' + E(u.item && u.item.name) + '</b>'; }).join('<br>') + '</div>' : '') +
       '<button class="sx-btn sx-r" style="flex:none;width:100%;max-width:380px">กลับหน้าหลัก</button>';
     ov.querySelector('button').onclick = function () { ov.remove(); Live.request(); };
@@ -186,9 +196,17 @@
   }
 
   // ---------- เปิดถุงของขวัญ ----------
-  window.socksBag = function () {
+  window.socksBag = function (ok) {
     var s = S(); if (!s || !s.pending || !s.pending.length || SX.busy) return;
-    var b = s.pending[0]; SX.busy = true; loadHO(function () {});   // โหลดฉากส่งมอบไว้ก่อน → ตอนแตะปลดล็อกเสียงได้ทันที
+    var b = s.pending[0], wait = (s.who || []).filter(function (w) { return w.socks == null; });
+    if (!ok && b.day === s.today && wait.length && s.on) {   // ยังมีคนไม่เล่น → ถามก่อน (กดเอง ไม่ใช่ป๊อปอัปเด้งเอง)
+      openModal('<div style="text-align:center"><img src="' + img('santa-wave') + '" alt="" style="height:110px"><h2 style="margin:6px 0">รอคนอื่นก่อนไหม?</h2>' +
+        '<p style="margin:0 0 6px;color:var(--text-muted)">ยังมีคนในบ้านยังไม่ได้เล่นวันนี้<br>ถ้าเปิดตอนนี้ ถุงเท้าที่เขาเล่นทีหลัง<b>จะไม่เข้าตะกร้าวันนี้</b></p>' +
+        '<div class="sx-who" style="justify-content:center">' + s.who.map(function (w) { return w.socks == null ? '<span class="no">' + E(w.name) + '</span>' : '<span>✓ ' + E(w.name) + ' ' + w.socks + '</span>'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="dq-btn g" onclick="closeModal()">รอก่อน</button><button class="dq-btn p" id="sx-open-go">เปิดเลย</button></div></div>');
+      document.getElementById('sx-open-go').onclick = function () { closeModal(); socksBag(true); };
+      return;
+    } SX.busy = true; loadHO(function () {});   // โหลดฉากส่งมอบไว้ก่อน → ตอนแตะปลดล็อกเสียงได้ทันที
     var ov = document.createElement('div'); ov.className = 'sx-ov';
     ov.innerHTML = '<button class="sx-x" aria-label="ปิด">✕</button><div class="sx-bub">โฮ่ โฮ่ โฮ่! ขอบคุณสำหรับถุงเท้า<br><b>' + b.total + ' คู่</b> ' + (b.day === s.today ? 'นะ' : 'ของ' + dayLabel(b.day, s)) + '</div>' +
       '<div class="sx-sc0"><img class="tk" src="' + img('santa-take') + '" alt="ซานต้า"><img class="bk" src="' + basketOf(b.tier) + '" alt=""></div>' +

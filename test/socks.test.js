@@ -51,10 +51,13 @@ const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toI
   ok(((await db.prepare('SELECT purple FROM Families WHERE family_id = ?').bind(FAM).first()).purple || 0) === p0 + gotP && gotP >= 4, 'ดาวม่วงเข้ากระเป๋าครอบครัว', gotP);
   ok(r.value.items.some(i => i.kind === 'item' && i.event === undefined || i.kind === 'item'), 'ได้ของตกแต่ง 1 ชิ้น');
   r = await call(mf, 'socksOpen', C); ok(!r.ok, 'เปิดซ้ำไม่ได้');
-  // หลังเปิดถุงวันนี้ → ลูกเล่นแล้วนับเป็นพรุ่งนี้
+  // หลังเปิดถุงวันนี้ → เล่นต่อไม่เข้าตะกร้า (ไม่ยกไปพรุ่งนี้) แต่ยังนับเข้าถุงเท้ายักษ์ (KC 3 ธ.ค.)
+  const before = (await call(mf, 'getChildDashboard', C)).value.socks;
   await call(mf, 'socksStart', C); await back(C);
   r = await call(mf, 'socksEnd', C, { socks: 50 });
-  ok(r.ok && r.value.day === addD(today, 1) && r.value.state.countDay === addD(today, 1), 'เปิดถุงแล้ว ถุงเท้าที่เล่นต่อ → ตะกร้าพรุ่งนี้', r.value && r.value.day);
+  ok(r.ok && r.value.day === '' && r.value.late === true && r.value.state.countDay === today && r.value.state.total === before.total, 'เปิดถุงแล้ว เล่นต่อ → ไม่เข้าตะกร้า ยอดตะกร้าค้างเท่าเดิม', r.value && [r.value.day, r.value.state.total, before.total]);
+  ok(r.value.state.big.total === before.big.total + 50, 'ถุงเท้ารอบนั้นยังนับเข้าถุงเท้ายักษ์', [before.big.total, r.value.state.big.total]);
+  ok(!(await db.prepare("SELECT 1 FROM SocksPlays WHERE family_id = ? AND day = ?").bind(FAM, addD(today, 1)).first()), 'ไม่มีถุงเท้าไปรอตะกร้าพรุ่งนี้ (วันใหม่เริ่ม 0)');
   s = (await call(mf, 'getChildDashboard', C)).value.socks;
   ok(!s.pending.length && s.opened && s.opened.tier === 'l', 'ไม่มีถุงค้าง · เห็นของที่เปิดวันนี้');
   // ถุงค้างจากเมื่อวาน (ลูกไม่ได้เปิด) ยังอยู่

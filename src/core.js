@@ -2625,8 +2625,8 @@ export function createCore(S) {
     return socksPlays_(c, familyId).filter(function(p) { return p.status === 'done' && p.day === day; }).reduce(function(a, p) { return a + Number(p.socks || 0); }, 0);
   }
   function socksBagRow_(c, familyId, day) { return socksBags_(c, familyId).find(function(b) { return b.kind === 'bag' && b.day === day; }); }
-  // วันที่ถุงเท้าจะเข้าตะกร้า: วันนี้ · ถ้าเปิดถุงของวันนี้ไปแล้ว → พรุ่งนี้
-  function socksCountDay_(c, familyId) { var t = todayKey_(); return socksBagRow_(c, familyId, t) ? addDaysKey_(t, 1) : t; }
+  // วันที่ถุงเท้าจะเข้าตะกร้า: วันนี้เสมอ (ขึ้นวันใหม่ตะกร้าเริ่ม 0) · ลูกเปิดถุงวันนี้ไปแล้ว → '' = ไม่เข้าตะกร้า แต่ยังนับเข้าถุงเท้ายักษ์ (KC 3 ธ.ค. 2026)
+  function socksCountDay_(c, familyId) { var t = todayKey_(); return socksBagRow_(c, familyId, t) ? '' : t; }
   function socksPlayable_(c) { var t = todayKey_(); return t >= c.start && t <= c.end; }
   // ถุงที่รอลูกเปิด: วันที่ผ่านไปแล้ว หรือวันนี้หลังซานต้ามา · ไม่ถึงขั้น 1 = ไม่มีถุง
   function socksPending_(c, familyId) {
@@ -2652,7 +2652,7 @@ export function createCore(S) {
     // ก่อนวันเริ่ม: นับถอยหลังได้ไม่เกิน teaseDays วัน (ป้ายเล็กบนการ์ดดาว)
     if (t < c.start) { var dl = dayIdx_(t, c.start); return dl <= (c.teaseDays || 14) ? { soon: true, start: c.start, end: c.end, days: dl, santaHour: c.santaHour } : null; }
     var plays = socksPlays_(c, fid), mine = plays.find(function(p) { return p.play_id === m.member_id + '|' + t; });
-    var cday = socksCountDay_(c, fid), tiers = socksTiers_(c, fid), total = socksDayTotal_(c, fid, cday);
+    var cday = t, tiers = socksTiers_(c, fid), total = socksDayTotal_(c, fid, t);
     var members = getFamilyMembers_(fid), kids = members.filter(function(x) { return x.role === 'child'; });
     var todayBag = socksBagRow_(c, fid, t);
     var best = plays.filter(function(p) { return String(p.member_id) === String(m.member_id) && p.status === 'done'; }).reduce(function(a, p) { return Math.max(a, Number(p.socks || 0)); }, 0);
@@ -2709,7 +2709,7 @@ export function createCore(S) {
       unlocked.push({ pct: ms[0], item: prizeView1_(ms[1]) });
     });
     return { socks: socks, best: prevBest, record: socks > prevBest && prevBest > 0, first: prevBest === 0 && !socksPlays_(c, m.family_id).some(function(q) { return String(q.member_id) === String(m.member_id) && q.status === 'done' && q.play_id !== p.play_id; }),
-      day: day, unlocked: unlocked, state: socksView_(m) };
+      day: day, late: !day, unlocked: unlocked, state: socksView_(m) };
   }
   function socksRoll_(slot) {
     var r = Math.random(), acc = 0;
