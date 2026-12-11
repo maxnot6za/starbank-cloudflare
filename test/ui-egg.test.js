@@ -115,6 +115,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   ok(/ซื้อ 5 ดาวม่วง/.test(await dad.textContent('#shop-buy')), 'เลือกคูปองมากสุดให้ก่อน → 5');
   await dad.screenshot({ path: OUT + 'e6-buy-coupon.png' });
   await dad.click('#cp-opts .cp-opt:nth-child(3)');
+  await dad.waitForFunction(() => /ซื้อ 9 ดาวม่วง/.test(document.getElementById('shop-buy').textContent), null, { timeout: 3000 }).catch(() => {});   // เครื่องช้า (รันพร้อมกัน) ปุ่มเปลี่ยนไม่ทัน
   ok(/ซื้อ 9 ดาวม่วง/.test(await dad.textContent('#shop-buy')), 'เปลี่ยนเป็นลด 10% → 9');
   await dad.click('#cp-opts .cp-opt:nth-child(2)'); await dad.click('#shop-buy'); await dad.waitForTimeout(1200);
   ok((await db.prepare("SELECT used_at FROM Coupons WHERE coupon_id='k50'").first()).used_at && (await db.prepare("SELECT purple FROM Families").first()).purple === 15, 'ซื้อด้วยคูปอง 50% จ่าย 5');
