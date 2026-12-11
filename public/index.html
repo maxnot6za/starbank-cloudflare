@@ -1104,6 +1104,13 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     .room-pal { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px; }
     .room-pal button { border:0; background:#fff; border-radius:12px; height:70px; position:relative; font:inherit; font-size:.6rem; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:3px; box-shadow:0 1px 3px rgba(0,0,0,.08); cursor:pointer; }
     .room-pal img { max-height:40px; max-width:52px; margin-bottom:2px; } .room-pal button.used { opacity:.45; }
+    .room-pal .nw, .inv-new { font-size:.55rem; background:var(--danger); color:#fff; border-radius:99px; padding:0 5px; font-weight:700; }
+    .room-pal .nw { position:absolute; top:2px; left:3px; } .inv-new { margin-right:5px; vertical-align:2px; font-size:.62rem; }
+    .room-pal button.new { box-shadow:0 0 0 2px var(--danger); animation:invPulse 1.4s ease-in-out infinite; }
+    .inv-row.is-new { box-shadow:0 0 0 2px var(--danger); border-radius:14px; }
+    @keyframes invPulse { 50% { box-shadow:0 0 0 5px rgba(229,72,77,.25); } }
+    .shop-tabs button { position:relative; } .inv-dot { position:absolute; top:0; right:2px; width:9px; height:9px; border-radius:50%; background:var(--danger); border:2px solid #fff; }
+    .inv-newb { display:inline-block; background:var(--danger); color:#fff; font-size:.7rem; font-weight:700; border-radius:99px; padding:1px 8px; margin-top:3px; }
     .room-pal .tg { position:absolute; top:2px; right:3px; font-size:.55rem; background:var(--mint,#2A9479); color:#fff; border-radius:99px; padding:0 5px; }
     .shop-item.egg-only { opacity:.75; }
     .shop-stage[data-locked] > * { filter:brightness(0) opacity(.25); }
@@ -4875,7 +4882,7 @@ function eggTap() {
   if (EGG.taps < 3) return;
   EGG.busy = true;
   google.script.run.withSuccessHandler(function (res) {
-    dashboardData.egg = res.egg;
+    dashboardData.egg = res.egg; SHOP.data = null;   // ของใหม่ยังไม่อยู่ในรายการที่จำไว้ → โหลดใหม่ตอนเปิดกระเป๋า
     eggReveal(res.prize, 'ได้' + (res.prize && res.prize.kind === 'decor' && !res.prize.coupon ? 'ของตกแต่ง ' : '') + eggPrizeText(res.prize), '', null);
     Live.request();
   }).withFailureHandler(function (e) { EGG.busy = false; EGG.taps = 0; toast(e.message || 'ฟักไม่สำเร็จ'); eggPopClose(); }).hatchEgg(currentMember.memberId);
@@ -4891,16 +4898,39 @@ function eggReveal(prize, title, sub, seenKey) {
     document.getElementById('ep-rays').classList.add('on'); document.getElementById('ep-tag').textContent = '';
     if (typeof confetti === 'function') confetti();
     if (typeof treeChime === 'function') treeChime();
-    var canPlace = currentMember.role === 'parent' && prize && prize.kind === 'decor';
+    var canPlace = prize && prize.id && EGG_PLACE[prize.kind] && (prize.kind !== 'avatar' || currentMember.role === 'parent');
     var cp = prize && prize.coupon;
     if (!sub && prize && prize.kind === 'avatar') sub = 'รางวัลใหญ่ในไข่! ผู้ปกครองเลือกให้ใครใส่ได้ที่ร้านค้า › ตัวละคร';
     if (!sub && cp) sub = 'คูปองเก็บไว้ในร้านค้า · ผู้ปกครองใช้ลดของ 1 ชิ้นตอนซื้อ';
     document.getElementById('ep-msg').innerHTML = (cp ? '<div class="cp-card' + (cp >= 50 ? ' r' : '') + '" id="ep-cp" style="margin:-10px 0 10px"><span style="font-size:1.5rem">🎟️</span><span>คูปองลด ' + cp + '%' + (cp >= 50 ? '<small>✨ แรร์มาก!</small>' : '') + '</span></div>' : '') +
       '<h2>' + title + '</h2>' + (sub ? '<div style="color:var(--text-muted);margin-top:4px">' + sub + '</div>' : '') +
       '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="dq-btn ' + (canPlace ? 'g' : 'p') + '" onclick="eggPopClose(' + (seenKey ? '\'' + seenKey + '\'' : '') + ')">เย้!</button>' +
-      (canPlace ? '<button class="dq-btn p" onclick="eggPopClose(' + (seenKey ? '\'' + seenKey + '\'' : '') + ');openInventory(\'decor\')">วางในห้องเลย</button>' : '') + '</div>';
+      (canPlace ? '<button class="dq-btn p" onclick="eggPopClose(' + (seenKey ? '\'' + seenKey + '\'' : '') + ');eggPlace(\'' + prize.id + '\')">' + EGG_PLACE[prize.kind] + '</button>' : '') + '</div>';
     if (cp) setTimeout(function () { var c = document.getElementById('ep-cp'); if (c) { c.classList.add('on'); if (typeof confetti === 'function') confetti(); } }, 900);   // คูปองหล่นตามมาทีหลัง
   }, 300);
+}
+// ปุ่มในป๊อปอัปฟักไข่: พาไปวางของชิ้นนั้นทันที (โหลดรายการของใหม่ก่อนเสมอ)
+var EGG_PLACE = { decor: '🏠 วางในห้องเลย', pet: '🐾 พาเข้าห้องเลย', floor: '🏞️ ใช้พื้นนี้เลย', wall: '🧱 ใช้ผนังนี้เลย', nest: '🪺 ใช้ฐานนี้เลย', avatar: 'ให้ใครใส่ดี?' };
+function eggPlace(id) {
+  google.script.run.withSuccessHandler(function (d) {
+    SHOP.data = d; if (shopRoot()) renderShop();
+    var it = d.items.find(function (x) { return x.id === id; }); if (!it) return openInventory();
+    if (it.kind === 'avatar') { window.__invBack = true; return openShopItem(id); }
+    SHOP.inv = it.kind; INV.open = true; renderInventory();
+    if (it.inUse === true) return;
+    if (it.kind === 'decor') {
+      if (ROOM.list.length >= ROOM.max) return toast('ห้องเต็ม ' + ROOM.max + ' ชิ้นแล้ว · แตะของในห้อง › 🗑️ แล้วแตะ ' + it.name + ' ในถาด');
+      roomAdd(id); var c = ROOM.list[ROOM.sel]; if (c) { c.x = roomFreeX(); roomRender(); }
+      toast('วาง ' + it.name + ' ในห้องแล้ว · ลากย้ายได้ · กด 💾 บันทึกให้ทุกคนเห็น');
+    } else if (it.kind === 'pet') petToggle(document.createElement('button'), id);
+    else useFloor(null, id, it.kind);
+  }).withFailureHandler(function (e) { toast(e.message || 'เปิดกระเป๋าไม่สำเร็จ'); }).getShop(currentMember.memberId);
+}
+// ตำแหน่งว่างที่สุดบนพื้น (ห่างของชิ้นอื่น + ฐานไข่มากที่สุด)
+function roomFreeX() {
+  var xs = ROOM.list.slice(0, -1).map(function (x) { return x.x; }).concat(ROOM.nest && ROOM.nest.x != null ? [ROOM.nest.x] : []), best = .5, bd = -1;
+  for (var x = .1; x <= .9; x += .05) { var d = xs.reduce(function (m, y) { return Math.min(m, Math.abs(x - y)); }, 1); if (d > bd) { bd = d; best = x; } }
+  return Math.round(best * 1000) / 1000;
 }
 // เหตุการณ์ไข่ที่ยังไม่เห็น (เจอ/ฟัก) → ป๊อปอัป · รอหน้าต่างอื่นปิดก่อน
 function maybeEggEvent(d) {
@@ -4916,6 +4946,7 @@ function maybeEggEvent(d) {
       '<button class="dq-btn p" style="margin-top:12px;padding:12px 30px" onclick="eggPopClose(\'' + ev.key + '\')">เอาไปไว้ในห้อง</button>');
   } else {
     eggPop('<div style="font-weight:700;color:var(--mint-dark,#1F6F5C)" id="ep-tag"></div><div class="ep-stage' + (epNest() ? ' on-skin' : '') + '"><div class="ep-rays" id="ep-rays"></div>' + epNest() + '<div class="ep-egg" id="ep-egg">' + eggSVG(3, true, ev.tier) + '</div><span id="ep-prize"></span></div><div id="ep-msg" style="min-height:120px"></div>');
+    SHOP.data = null;
     setTimeout(function () { eggReveal(ev.prize, esc(ev.by) + ' ฟักไข่ได้ ' + eggPrizeText(ev.prize), '', ev.key); }, 700);
   }
 }
@@ -5464,13 +5495,14 @@ function renderShop() {
     .map(function (it, k) { return [it.egg && !it.owned ? 1 : 0, k, it]; })
     .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   var mine = d.items.filter(function (i) { return i.owned; }), cnt = function (k) { return mine.filter(function (i) { return i.kind === k; }).length; };
+  var nNew = mine.filter(function (i) { return i.isNew; }).length;
   var wishCount = d.items.reduce(function (n, i) { return n + (i.owned ? 0 : i.wishedBy.length); }, 0);
   var b = document.getElementById('shop-badge');
   if (b) { b.style.display = wishCount ? 'inline-flex' : 'none'; b.textContent = wishCount; }
   root.innerHTML = (dashboardData && dashboardData.daily ? '<div style="margin-bottom:6px">' + ppGoalBar(dashboardData.daily.goal) + '</div>' : '') + '<div class="shop-top"><h2>🛍️ ร้านค้า</h2><span class="wallet-pill">' + COIN + ' ' + d.wallet.gold + '</span><span class="wallet-pill">' + PSTAR + ' ' + d.wallet.purple + '</span></div>' +
     (d.coupons && d.coupons.length ? '<div class="cp-bar"><b>🎟️ คูปองของครอบครัว</b><br>' + couponPills(d.coupons) + (d.canBuy ? '' : '<div style="font-size:.75rem;color:var(--text-muted);margin-top:4px">ผู้ปกครองใช้ตอนซื้อของ</div>') + '</div>' : '') +
     (d.firstDiscount ? '<div class="shop-sale">🎉 ซื้อชิ้นแรกของครอบครัว ลด ' + d.discountPct + '% · เลือกได้ทุกอย่างในร้าน</div>' : '') +
-    '<button type="button" class="inv-card" onclick="openInventory()"><span style="font-size:1.6rem">🎒</span><span style="flex:1"><b>ของของครอบครัว</b><small>ตัวละคร ' + cnt('avatar') + ' · สัตว์เลี้ยง ' + cnt('pet') + ' · ผนัง ' + cnt('wall') + ' · พื้น ' + cnt('floor') + ' · ตกแต่ง ' + cnt('decor') + ' · ฐานไข่ ' + cnt('nest') + '</small></span><span class="inv-go">' + (d.canBuy ? 'จัดการ ›' : d.canDecor ? 'จัดห้อง ›' : 'ดู ›') + '</span></button>' +
+    '<button type="button" class="inv-card" onclick="openInventory()"><span style="font-size:1.6rem">🎒</span><span style="flex:1"><b>ของของครอบครัว</b><small>ตัวละคร ' + cnt('avatar') + ' · สัตว์เลี้ยง ' + cnt('pet') + ' · ผนัง ' + cnt('wall') + ' · พื้น ' + cnt('floor') + ' · ตกแต่ง ' + cnt('decor') + ' · ฐานไข่ ' + cnt('nest') + '</small>' + (nNew ? '<span class="inv-newb">✨ ของใหม่ ' + nNew + ' ชิ้น ยังไม่ได้วาง</span>' : '') + '</span><span class="inv-go">' + (d.canBuy ? 'จัดการ ›' : d.canDecor ? 'จัดห้อง ›' : 'ดู ›') + '</span></button>' +
     '<div class="shop-tabs">' + tabs.map(function (t) { return '<button class="' + (SHOP.tab === t[0] ? 'on' : '') + '" onclick="shopTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>' +
     '<div class="shop-grid">' + items.map(function (it) {
       var tag = it.assigned_to ? '<span class="shop-tag">' + esc(it.assigned_to.name) + ' ใช้อยู่</span>' : it.inUse === true ? '<span class="shop-tag">' + (it.kind === 'decor' || it.kind === 'pet' ? 'อยู่ในห้อง' : 'ใช้อยู่') + '</span>' : it.owned ? '<span class="shop-tag">' + (it.free ? 'ฟรี' : 'มีแล้ว') + '</span>' : it.egg ? '<span class="shop-tag" style="background:' + (it.tier === 'rare' ? 'linear-gradient(90deg,#B98CFF,#FFC24B);color:#fff' : '#FFC24B;color:#1F3B35') + '">🥚 ' + (it.tier === 'rare' ? 'ไข่หายาก' : 'จากไข่') + '</span>' : '';
@@ -5581,14 +5613,22 @@ function useFloor(btn, id, kind) {
 // ---------- ของของครอบครัว: จัดการตัวละคร / พื้น / ของตกแต่ง (ทุกคนจัดห้องได้ · ตัวละคร: ลูกใช้ได้เฉพาะตัวที่ว่าง) ----------
 var INV = { open: false };
 function openInventory(tab) {
+  if (!SHOP.data) { google.script.run.withSuccessHandler(function (d) { SHOP.data = d; openInventory(tab); }).getShop(currentMember.memberId); return; }
+  if (!tab) { var nw = SHOP.data.items.find(function (i) { return i.isNew; }); if (nw) tab = nw.kind; }   // มีของใหม่ → เปิดแท็บนั้นเลย
   if (tab) SHOP.inv = tab;
-  if (!SHOP.data) { google.script.run.withSuccessHandler(function (d) { SHOP.data = d; openInventory(); }).getShop(currentMember.memberId); return; }
   INV.open = true; renderInventory();
 }
+// ของใหม่ขึ้นก่อน แล้วตามเวลาที่ได้ (ล่าสุดก่อน) · ของฟรี/ของเก่าตามลำดับร้าน
+function invSort(list) {
+  return list.map(function (it, i) { return [it, i]; }).sort(function (a, b) {
+    return (b[0].isNew - a[0].isNew) || ((b[0].got || '') > (a[0].got || '') ? 1 : (b[0].got || '') < (a[0].got || '') ? -1 : a[1] - b[1]);
+  }).map(function (p) { return p[0]; });
+}
+function newTag(it) { return it.isNew ? '<span class="inv-new">ใหม่</span>' : ''; }
 function invTab(t) { SHOP.inv = t; renderInventory(); }
 function renderInventory() {
   var d = SHOP.data, k = SHOP.inv, edit = d.canBuy || d.canDecor;
-  var mine = d.items.filter(function (i) { return i.owned && i.kind === k; }), body;
+  var mine = invSort(d.items.filter(function (i) { return i.owned && i.kind === k; })), body;
   if (k === 'avatar') {
     body = mine.length ? mine.map(function (it) {
       var taken = !d.canBuy && it.assigned_to && String(it.assigned_to.member_id) !== String(currentMember.memberId);   // ลูก: ตัวที่คนอื่นใส่อยู่ = จาง
@@ -5599,17 +5639,17 @@ function renderInventory() {
       : '<div class="shop-soon" style="box-shadow:none">ยังไม่มีตัวละคร · ซื้อได้ที่ร้านค้า</div>';
   } else if (k === 'floor' || k === 'wall') {
     body = mine.map(function (it) {
-      return '<div class="inv-row"><div class="inv-ic stage-floor" style="--fl:url(' + (k === 'wall' ? wallUrl(it.art) : floorUrl(it.art)) + ');height:46px"></div><div class="inv-t">' + esc(it.name) + '<small>' + (it.inUse === true ? 'ใช้อยู่' : it.free ? 'ฟรี' : 'มีแล้ว') + '</small></div>' +
+      return '<div class="inv-row' + (it.isNew ? ' is-new' : '') + '"><div class="inv-ic stage-floor" style="--fl:url(' + (k === 'wall' ? wallUrl(it.art) : floorUrl(it.art)) + ');height:46px"></div><div class="inv-t">' + newTag(it) + esc(it.name) + '<small>' + (it.inUse === true ? 'ใช้อยู่' : it.free ? 'ฟรี' : 'มีแล้ว') + '</small></div>' +
         (it.inUse === true ? '<span class="shop-tag" style="position:static">ใช้อยู่</span>' : edit ? '<button class="inv-btn" onclick="useFloor(this,\'' + it.id + '\',\'' + k + '\')">ใช้' + (k === 'wall' ? 'ผนัง' : 'พื้น') + 'นี้</button>' : '') + '</div>';
     }).join('');
   } else if (k === 'nest') {
     body = mine.map(function (it) {
-      return '<div class="inv-row"><div class="inv-ic" style="display:grid;place-items:end center">' + nestBox({ art: it.art, rim: it.rim }, eggSVG(0)).replace('class="nk', 'style="width:56px" class="nk') + '</div><div class="inv-t">' + esc(it.name) + '<small>' + (it.inUse === true ? 'ใช้อยู่' : 'มีแล้ว') + '</small></div>' +
+      return '<div class="inv-row' + (it.isNew ? ' is-new' : '') + '"><div class="inv-ic" style="display:grid;place-items:end center">' + nestBox({ art: it.art, rim: it.rim }, eggSVG(0)).replace('class="nk', 'style="width:56px" class="nk') + '</div><div class="inv-t">' + newTag(it) + esc(it.name) + '<small>' + (it.inUse === true ? 'ใช้อยู่' : 'มีแล้ว') + '</small></div>' +
         (it.inUse === true ? '<span class="shop-tag" style="position:static">ใช้อยู่</span>' : edit ? '<button class="inv-btn" onclick="useFloor(this,\'' + it.id + '\',\'nest\')">ใช้ฐานนี้</button>' : '') + '</div>';
     }).join('') + '<div style="font-size:.78rem;color:var(--text-muted);margin-top:6px">ย้ายตำแหน่งไข่ได้ในแท็บ 🎀 ตกแต่ง</div>';
   } else if (k === 'pet') {
     body = mine.length ? mine.map(function (it) {
-      return '<div class="inv-row"><div class="inv-ic" data-sprite="' + it.sprite + '"></div><div class="inv-t">' + esc(it.name) +
+      return '<div class="inv-row' + (it.isNew ? ' is-new' : '') + '"><div class="inv-ic" data-sprite="' + it.sprite + '"></div><div class="inv-t">' + newTag(it) + esc(it.name) +
         '<small' + (it.inUse ? '>อยู่ในห้อง' : ' style="color:var(--text-muted)">ไม่ได้อยู่ในห้อง') + '</small></div>' +
         (edit ? '<button class="inv-btn' + (it.inUse ? ' g' : '') + '" onclick="petToggle(this,\'' + it.id + '\')">' + (it.inUse ? 'พาออก' : 'พาเข้าห้อง') + '</button>' : '') + '</div>';
     }).join('') + '<div style="font-size:.78rem;color:var(--text-muted);margin-top:6px">อยู่ในห้องได้พร้อมกัน ' + (d.stage.petMax || 2) + ' ตัว</div>'
@@ -5617,7 +5657,7 @@ function renderInventory() {
   } else {
     body = roomEditorHtml(d, mine, edit) + (edit ? roomNestPick() : '');
   }
-  openModal('<h2>🎒 ของของครอบครัว</h2><div class="shop-tabs">' + SHOP_KINDS.map(function (t) { return '<button class="' + (k === t[0] ? 'on' : '') + '" onclick="invTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>' +
+  openModal('<h2>🎒 ของของครอบครัว</h2><div class="shop-tabs">' + SHOP_KINDS.map(function (t) { return '<button class="' + (k === t[0] ? 'on' : '') + '" onclick="invTab(\'' + t[0] + '\')">' + t[1] + (d.items.some(function (i) { return i.isNew && i.kind === t[0]; }) ? '<i class="inv-dot"></i>' : '') + '</button>'; }).join('') + '</div>' +
     (k !== 'avatar' ? stageByHtml(d.stage) : '') + '<div>' + body + '</div>' + (k !== 'decor' ? stagePreview(d.stage) : '') +
     (edit ? '' : '<div style="font-size:.8rem;color:var(--text-muted);text-align:center;margin-top:10px">ผู้ปกครองเป็นคนจัดการ · ดูได้อย่างเดียว</div>') +
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="dq-btn g" onclick="INV.open=false;closeModal()">ปิด</button>' +
@@ -5732,8 +5772,8 @@ function roomRender() {
   ed.querySelectorAll('.dc').forEach(function (e) { var i = +e.getAttribute('data-i'); if (i === ROOM.sel) e.classList.add('sel'); if (ROOM.edit) roomDrag(e, i); });
   var pal = document.getElementById('room-pal');
   if (pal) pal.innerHTML = ROOM.mine.map(function (it) {
-    var used = ROOM.list.some(function (x) { return x.id === it.id; });
-    return '<button type="button" class="' + (used ? 'used' : '') + '" onclick="roomAdd(\'' + it.id + '\')">' + (used ? '<span class="tg">ในห้อง</span>' : '') + '<img src="' + decorUrl(it.art) + '" alt="">' + esc(it.name) + '</button>';
+    var used = ROOM.list.some(function (x) { return x.id === it.id; }), nw = it.isNew && !used;
+    return '<button type="button" class="' + (used ? 'used' : '') + (nw ? ' new' : '') + '" onclick="roomAdd(\'' + it.id + '\')">' + (used ? '<span class="tg">ในห้อง</span>' : '') + (nw ? '<span class="nw">ใหม่</span>' : '') + '<img src="' + decorUrl(it.art) + '" alt="">' + esc(it.name) + '</button>';
   }).join('');
   var c = document.getElementById('room-cnt'); if (c) c.textContent = ROOM.list.length + '/' + ROOM.max + ' ชิ้น';
   roomTool();
