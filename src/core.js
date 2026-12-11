@@ -2492,11 +2492,18 @@ export function createCore(S) {
           pay: first ? discPrice_(it.price, FIRST_DISCOUNT * 100) : it.price, owned: !!own,
           inUse: it.kind === 'floor' ? stage.floor === it.id : it.kind === 'wall' ? stage.wall === it.id : it.kind === 'decor' ? stage.decor.some(function(d) { return d.id === it.id; }) : it.kind === 'pet' ? stage.pets.indexOf(it.id) >= 0 : it.kind === 'nest' ? stage.nest.skin === it.id : undefined,
           assigned_to: who ? { member_id: who.member_id, name: who.name, avatar: who.avatar } : null,
+          got: own && own.bought_at ? String(own.bought_at) : '',
           wishedBy: ws.map(function(w) { var k = getMember_(w.child_id); return k ? k.name : ''; }).filter(Boolean),
           iWish: ws.some(function(w) { return String(w.child_id) === String(m.member_id); }) };
+      }).map(function(x) {
+        // ของใหม่ = ได้มาไม่เกิน NEW_ITEM_DAYS วัน และยังไม่ได้วาง/ใช้ (เฉพาะของที่จัดห้องได้) · ป้าย "ใหม่" + จุดแดงในกระเป๋า
+        var t = x.got ? Date.parse(x.got) : NaN;
+        x.isNew = x.owned && !x.free && x.inUse === false && !isNaN(t) && nowMs_() - t < NEW_ITEM_DAYS * 864e5;
+        return x;
       })
     };
   }
+  var NEW_ITEM_DAYS = 7;
 
   function assignTo_(familyId, inv, item, assignTo) {
     if (!assignTo) { updateRow_('Inventory', 'inv_id', inv.inv_id, { assigned_to: '' }); return; }
