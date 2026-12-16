@@ -73,7 +73,7 @@
     input:focus, select:focus { outline: none; border-color: var(--primary); }
 
     /* === SCREENS === */
-    .screen { display:none; padding:20px; max-width:480px; margin:0 auto; padding-bottom:100px; }
+    .screen { display:none; position:relative; padding:20px; max-width:480px; margin:0 auto; padding-bottom:100px; }
     .screen.active { display:block; }
 
     /* === HEADER === */
@@ -218,6 +218,7 @@
     .reward-item .ri-title { font-weight:600; font-size:0.95rem; }
     .reward-item .ri-cost { color:var(--gold-dark); font-weight:700; font-size:0.85rem; }
     .reward-item .ri-qty { color:var(--text-muted); font-size:0.8rem; }
+    .reward-item .ri-need { flex:none; font-size:.82rem; font-weight:700; color:var(--text-muted); background:#F1F5F3; border-radius:99px; padding:6px 10px; white-space:nowrap; }   /* ดาวไม่พอ: บอกว่าขาดกี่ดาว แทนปุ่มจาง */
 
     /* === TABS (BOTTOM NAV) === */
     .bottom-nav {
@@ -399,7 +400,8 @@
     .music-btn.muted { opacity:0.55; }
 
     /* === SNOWFALL === */
-    .snowfall { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:50; overflow:hidden; }
+    /* หิมะอยู่หลังเนื้อหา: snowfall (z 0) มาก่อน .screen (relative, z auto) ใน DOM → การ์ด/ช่องกรอกทับหิมะ เห็นหิมะแค่ช่องว่าง */
+    .snowfall { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
     .snowflake {
       position:absolute; top:-10px; color:#9CCFE0; font-size:1rem;
       opacity:0.7; animation:snowfall linear infinite;
@@ -602,6 +604,8 @@
     .u2-act i { width:60px; height:60px; border-radius:22px; display:grid; place-items:center; font-style:normal; font-size:26px; background:#fff; border:3px solid #fff; box-shadow:0 4px 0 #D7E6E0,0 6px 12px #0000000f; }
     .u2-act:active i { transform:translateY(3px); box-shadow:0 1px 0 #D7E6E0; }
     .u2-act.u i { background:none; border:0; box-shadow:none; } .u2-act.u img { width:68px; height:68px; object-fit:contain; margin:-4px; }
+    /* ชื่อปุ่มบนป้ายขาว: อ่านออกทุกธีม (เดิมตัวหนังสือวางบนภาพพื้นหลังตรง ๆ) */
+    .u2-lb { background:rgba(255,255,255,.94); border-radius:99px; padding:1px 8px; font-weight:700; white-space:nowrap; box-shadow:0 1px 4px #0000001a; }
     .u2-act.a i { background:#E3F5EE; } .u2-act.b i { background:#FFF0E6; } .u2-act.c i { background:#F1ECFF; }
     .u2-promo { margin:14px 0 4px; border-radius:24px; padding:14px 16px; background:linear-gradient(120deg,#FFF6DD,#FFE6B3); border:3px solid #fff; box-shadow:0 6px 14px #E7B54A33; display:flex; align-items:center; gap:8px; cursor:pointer; }
     .u2-promo b { font-size:.95rem; } .u2-promo small { display:block; color:#7a5a1f; font-size:.76rem; margin:2px 0 8px; }
@@ -1209,7 +1213,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 
 <!-- ==================== WELCOME SCREEN ==================== -->
 <div id="screen-welcome" class="screen active">
-  <button type="button" class="music-btn music-float" data-no-fe onclick="toggleMusic()" aria-label="เปิด/ปิดเพลง">🔔</button>
+  <button type="button" class="music-btn music-float" data-no-fe onclick="toggleMusic()" aria-label="เปิด/ปิดเพลง" title="เพลง">🔊</button>
   <div class="app-header">
     <div class="logo"><img src="https://cdn.jsdelivr.net/gh/maxnot6za/starbank-assets@7976267/star-logo-clear.png" alt="⭐" style="width:120px;height:120px;display:block;margin:0 auto -6px"></div>
     <div style="font-size:0.85rem;margin-top:2px;opacity:0.6;letter-spacing:2px">🎄✨🎁✨🎄</div>
@@ -1296,8 +1300,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
       <div id="child-name" style="font-weight:700;font-size:1.1rem"></div>
       <div id="child-family-name" style="color:var(--text-muted);font-size:0.85rem"></div>
     </div>
-    <button type="button" class="hdr-btn" onclick="loadChildDashboard()" title="รีเฟรช" aria-label="รีเฟรช" data-no-fe><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" class="li"><path d="M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z" opacity="0.2"/><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg></button>
-    <button type="button" class="music-btn" data-no-fe onclick="toggleMusic()" aria-label="เปิด/ปิดเพลง">🔔</button>
+    <button type="button" class="music-btn" data-no-fe onclick="toggleMusic()" aria-label="เปิด/ปิดเพลง" title="เพลง">🔊</button>
   </div>
 
   <div id="k2-hero"></div>
@@ -1374,8 +1377,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
       </div>
     </div>
     <div style="display:flex;gap:8px">
-      <button type="button" class="hdr-btn" onclick="loadParentDashboard()" title="รีเฟรช" aria-label="รีเฟรช" data-no-fe><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" class="li"><path d="M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z" opacity="0.2"/><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg></button>
-      <button type="button" class="music-btn" data-no-fe onclick="toggleMusic()" aria-label="เปิด/ปิดเพลง">🔔</button>
+      <button type="button" class="music-btn" data-no-fe onclick="toggleMusic()" aria-label="เปิด/ปิดเพลง" title="เพลง">🔊</button>
       <button type="button" class="hdr-btn" onclick="showSettings()" aria-label="ตั้งค่า" data-no-fe><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" class="li"><path d="M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" opacity="0.2"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></svg></button>
     </div>
   </div>
@@ -1485,8 +1487,8 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 <div id="screen-parent-summary" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:8px">
     <button type="button" class="wheel-back" onclick="parentNav('home')" aria-label="กลับหน้าหลัก">←</button>
-    <div class="section-title" style="margin:0;flex:1">📊 สรุปประจำวัน</div>
-    <select id="summary-days" onchange="loadDailySummary()" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.85rem">
+    <div class="section-title" style="margin:0;flex:1;white-space:nowrap">📊 สรุปประจำวัน</div>
+    <select id="summary-days" onchange="loadDailySummary()" style="width:auto;flex:none;padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.85rem">
       <option value="7">7 วัน</option>
       <option value="14">14 วัน</option>
       <option value="30">30 วัน</option>
@@ -1889,11 +1891,10 @@ function renderChildRewards(d) {
           <div class="ri-cost">⭐ ${r.stars_cost} ดาว</div>
           <div class="ri-qty">เหลือ ${r.quantity} ชิ้น</div>
         </div>
-        <button class="btn btn-sm ${canRedeem ? 'btn-success' : 'btn-outline'}"
-          ${canRedeem ? '' : 'disabled style="opacity:0.4"'}
+        ${canRedeem ? `<button class="btn btn-sm btn-success"
           onclick="confirmRedeem('${r.reward_id}','${escJs(r.title)}',${Number(r.stars_cost) || 0})">
           แลก
-        </button>
+        </button>` : `<span class="ri-need">${Number(r.quantity) > 0 ? 'อีก ' + (Number(r.stars_cost) - d.stats.balance) + ' ⭐' : 'หมดแล้ว'}</span>`}
       </div>`;
   }).join('');
 }
@@ -2101,7 +2102,7 @@ function renderRedemptionAlerts(d) {
         '<div style="font-weight:600">' + esc(r.child_name) + ' แลก "' + esc(r.reward_title) + '"</div>' +
         '<div style="font-size:0.8rem;color:var(--text-muted)">⭐ ' + r.stars_spent + ' ดาว · ' + timeStr + '</div>' +
       '</div>' +
-      '<button type="button" class="rd-give" onclick="giveReward(\'' + r.redemption_id + '\',this)">✓ ให้แล้ว</button>' +
+      '<button type="button" class="rd-give" onclick="giveReward(\'' + r.redemption_id + '\',this)">✓ มอบแล้ว</button>' +
     '</div>';
   }).join('');
 }
@@ -2110,7 +2111,7 @@ function doAcknowledgeRedemptions() {
   google.script.run
     .withSuccessHandler(function() {
       document.getElementById('redemption-alert-box').style.display = 'none';
-      toast('✅ รับทราบแล้ว');
+      toast('✅ มอบแล้ว');
     })
     .withFailureHandler(function(e) { toast('เกิดข้อผิดพลาด'); })
     .acknowledgeRedemptions(currentMember.familyId, currentMember.memberId);
@@ -2128,7 +2129,7 @@ function renderPendingItem(s) {
         <div style="flex:1">
           <div class="pi-child">${esc(childName)}</div>
           <div class="pi-mission">${urgSub(s) ? '<span class="urg-tag">⚡ ด่วน</span>' + esc(String(s.mission_title).replace(/^⚡\s*/, '')) : esc(s.mission_title)}</div>
-          <div class="pi-time">${urgSub(s) ? urgOnTime(urgSub(s)) : ''}${timeStr}</div>
+          <div class="pi-time">${urgSub(s) ? urgOnTime(urgSub(s)) : ''}${timeStr}${subStarsTag(s)}</div>
         </div>
       </div>
       <div class="pi-actions">
@@ -2233,7 +2234,7 @@ function renderParentMissions(d) {
         <div class="stars-badge"><span style="font-size:1.4rem">${icon}</span>${m.base_stars}<small>ดาว</small></div>
         <div class="mi-info">
           <div class="mi-title">${esc(m.title)}</div>
-          <div class="mi-desc">${esc(m.description || 'ไม่มีรายละเอียด')}</div>
+          ${m.description ? `<div class="mi-desc">${esc(m.description)}</div>` : ''}
         </div>
         <span style="color:var(--text-muted);font-size:1.2rem">›</span>
       </div>`;
@@ -2250,6 +2251,14 @@ function renderParentPending(d) {
   list.innerHTML = (fx ? '<div class="u2-fixbox">' + fx + '</div>' : '') + pendingGroups(d.pending, 999);
 }
 // ⚡ ภารกิจด่วนที่ลูกส่ง → หาแถว Urgent จาก submission_id (ไม่มี = ภารกิจทั่วไป)
+// ดาวที่ลูกจะได้ถ้าอนุมัติ (แสดงในการ์ดรออนุมัติ) · ด่วน = ดาวของภารกิจด่วน · ทั่วไป = ดาวตั้งต้น × ตัวคูณ
+function subStars(s) {
+  var g = (dashboardData && dashboardData.urgent) || [];
+  for (var i = 0; i < g.length; i++) for (var j = 0; j < g[i].kids.length; j++) if (g[i].kids[j].submission_id === s.submission_id) return Number(g[i].stars) || 0;
+  var m = ((dashboardData && dashboardData.missions) || []).find(function (x) { return x.mission_id === s.mission_id; });
+  return m ? Number(m.base_stars) * Number(m.multiplier || 1) : 0;
+}
+function subStarsTag(s) { var n = subStars(s); return n ? ' · <b style="color:var(--gold-dark)">⭐ +' + n + '</b>' : ''; }
 function urgSub(s) {
   var g = (dashboardData && dashboardData.urgent) || [];
   for (var i = 0; i < g.length; i++) for (var j = 0; j < g[i].kids.length; j++) if (g[i].kids[j].submission_id && g[i].kids[j].submission_id === s.submission_id) return g[i].kids[j];
@@ -2268,7 +2277,7 @@ function ui2Pending(list) {
     var c = dashboardData.members.find(function (m) { return m.member_id === s.child_id; }), u = urgSub(s);
     var t = s.submitted_at ? new Date(s.submitted_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     return '<div class="u2-pr' + (u ? ' urg' : '') + '"><span class="av">' + (c ? avHtml(c.avatar, c.member_id) : '👤') + '</span><div class="tx"><b>' +
-      (u ? '<span class="urg-tag">⚡ ด่วน</span>' : '') + esc(String(s.mission_title).replace(/^⚡\s*/, '')) + '</b><small>' + esc(c ? c.name : '?') + ' · ' + (u ? urgOnTime(u) : '') + t + '</small></div>' +
+      (u ? '<span class="urg-tag">⚡ ด่วน</span>' : '') + esc(String(s.mission_title).replace(/^⚡\s*/, '')) + '</b><small>' + esc(c ? c.name : '?') + ' · ' + (u ? urgOnTime(u) : '') + t + subStarsTag(s) + '</small></div>' +
       '<button class="ok" data-sfx="ok" aria-label="อนุมัติ" onclick="doReview(\'' + s.submission_id + '\',\'approved\')">✓</button>' +
       '<button class="no" data-sfx="no" aria-label="ไม่อนุมัติ" onclick="doReview(\'' + s.submission_id + '\',\'rejected\')">✕</button></div>';
   }).join('') + (all.length > 3 ? '<button class="u2-pall" onclick="parentNav(\'approvals\')">ดูทั้งหมด (' + all.length + ') ›</button>' : '');
@@ -2312,7 +2321,7 @@ function renderParentRedemptionHistory(d) {
   }
   list.innerHTML = items.map(function(r) {
     var timeStr = new Date(r.redeemed_at).toLocaleString('th-TH', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-    var ackText = r.acknowledged_at ? '✅ รับทราบโดย ' + esc(r.acknowledged_name || '?') : '🕐 ยังไม่รับทราบ';
+    var ackText = r.acknowledged_at ? '✅ มอบแล้ว โดย ' + esc(r.acknowledged_name || '?') : '🕐 ยังไม่ได้มอบ';
     return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">' +
       '<span style="font-size:1.3rem">' + avHtml(r.child_avatar, r.child_id) + '</span>' +
       '<div style="flex:1">' +
@@ -2609,6 +2618,7 @@ function showSettings() {
       🚪 ออกจากระบบ (เครื่องนี้)
     </button>
     <div style="text-align:center;margin-top:12px"><a href="#" onclick="showInstallGuide();return false" style="font-size:0.85rem;color:var(--primary);font-weight:700">📲 วิธีติดตั้งแอปบนมือถือ (ส่งให้คนในบ้าน)</a></div>
+    <div style="text-align:center;margin-top:10px"><a href="#" onclick="closeModal();loadParentDashboard();toast('โหลดข้อมูลใหม่แล้ว');return false" style="font-size:0.8rem;color:var(--text-muted)">🔄 โหลดข้อมูลใหม่ (ถ้าหน้าจอไม่อัปเดต)</a></div>
     <div id="version-slot" style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:16px">เวอร์ชัน ${esc(appVersionLabel())}</div>
   `);
   checkAppVersion();
@@ -2869,7 +2879,7 @@ function renderDailySummary(data) {
     html += '<div class="card" style="padding:14px;margin-bottom:10px">';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">';
     html += '<div style="font-weight:700;font-size:0.95rem">' + dayLabel + '</div>';
-    html += '<div style="font-size:0.8rem;color:var(--text-muted)">' + day.date + '</div>';
+    html += '<div style="font-size:0.8rem;color:var(--text-muted)">' + (idx < 2 ? thaiDays[d.getDay()] + ' ' + d.getDate() + ' ' + thaiMonths[d.getMonth()] : '') + '</div>';   // วันที่แบบไทย (เดิม 2026-12-16)
     html += '</div>';
 
     if (totalEarned === 0 && day.children.every(function(c) { return c.missions === 0; })) {
@@ -3326,7 +3336,6 @@ function doWheelOff() {
 // ===================================================================
 // ICONS · ANIMATIONS
 // ===================================================================
-var LINE_ICONS = {"bell": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\" class=\"li\"><path d=\"M208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192Z\" opacity=\"0.2\"/><path d=\"M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z\"/></svg>", "bellOff": "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\" class=\"li\"><path d=\"M208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192Z\" opacity=\"0.2\"/><path d=\"M53.92,34.62A8,8,0,1,0,42.08,45.38L58.82,63.8A79.59,79.59,0,0,0,48,104c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.8a40,40,0,0,0,78.4,0h15.44l19.44,21.38a8,8,0,1,0,11.84-10.76ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a63.65,63.65,0,0,1,6.26-27.62L168.09,184Zm166-4.73a8.13,8.13,0,0,1-2.93.55,8,8,0,0,1-7.44-5.08C196.35,156.19,192,129.75,192,104A64,64,0,0,0,96.43,48.31a8,8,0,0,1-7.9-13.91A80,80,0,0,1,208,104c0,35.35,8.05,58.59,10.52,64.88A8,8,0,0,1,214,179.25Z\"/></svg>"};
 // อีโมจิ → ไอคอน 3D (Microsoft Fluent Emoji, MIT) ฝากไว้ที่ GitHub starbank-assets
 var FE_BASE = 'https://cdn.jsdelivr.net/gh/maxnot6za/starbank-assets@71f14a4/fluent/';
 var FE_KEYS = {"⏳": "23f3", "⚙": "2699", "⚽": "26bd", "✅": "2705", "✨": "2728", "❌": "274c", "➕": "2795", "⭐": "2b50", "🌟": "1f31f", "🌱": "1f331", "🍕": "1f355", "🍦": "1f366", "🍰": "1f370", "🍽": "1f37d", "🎁": "1f381", "🎄": "1f384", "🎉": "1f389", "🎠": "1f3a0", "🎡": "1f3a1", "🎧": "1f3a7", "🎨": "1f3a8", "🎪": "1f3aa", "🎬": "1f3ac", "🎭": "1f3ad", "🎮": "1f3ae", "🎲": "1f3b2", "🎳": "1f3b3", "🎵": "1f3b5", "🏃": "1f3c3", "🏊": "1f3ca", "🏠": "1f3e0", "🐕": "1f415", "🐰": "1f430", "🐱": "1f431", "🐶": "1f436", "🐸": "1f438", "🐻": "1f43b", "🐼": "1f43c", "👋": "1f44b", "👑": "1f451", "👕": "1f455", "👤": "1f464", "👦": "1f466", "👧": "1f467", "👨": "1f468", "👩": "1f469", "👴": "1f474", "👵": "1f475", "💎": "1f48e", "💡": "1f4a1", "💪": "1f4aa", "💰": "1f4b0", "💻": "1f4bb", "📅": "1f4c5", "📊": "1f4ca", "📋": "1f4cb", "📎": "1f4ce", "📚": "1f4da", "📜": "1f4dc", "📭": "1f4ed", "📱": "1f4f1", "📶": "1f4f6", "🔄": "1f504", "🔑": "1f511", "🔔": "1f514", "🔕": "1f515", "🔬": "1f52c", "🕐": "1f550", "🗑": "1f5d1", "😴": "1f634", "🚪": "1f6aa", "🚿": "1f6bf", "🛍": "1f6cd", "🛏": "1f6cf", "🤝": "1f91d", "🦁": "1f981", "🦄": "1f984", "🦊": "1f98a", "🦷": "1f9b7", "🧑": "1f9d1", "🧒": "1f9d2", "🧘": "1f9d8", "🧮": "1f9ee", "🧸": "1f9f8", "🧹": "1f9f9", "🧾": "1f9fe", "✏": "270f"};
@@ -3584,10 +3593,11 @@ function toggleMusic() {
   else { setMusicMuted(false); startMusic(); }
 }
 
+var SPK_ON = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" class="li"><path d="M80,88v80H32a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8Z" opacity="0.2"/><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>', SPK_OFF = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" class="li"><path d="M80,88v80H32a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8Z" opacity="0.2"/><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L73.55,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V184.8l42.08,46.28a8,8,0,1,0,11.84-10.76ZM32,96H72v64H32ZM144,207.64,88,164.09V95.89l56,61.6Zm42-63.77a24,24,0,0,0,0-31.72,8,8,0,1,1,12-10.57,40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.59Zm-80.16-76a8,8,0,0,1,1.4-11.23l39.85-31A8,8,0,0,1,160,32v74.83a8,8,0,0,1-16,0V48.36l-26.94,21A8,8,0,0,1,105.84,67.91ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></svg>';
 function updateMusicBtn() {
   var on = !musicMuted();
   document.querySelectorAll('.music-btn').forEach(function(b) {
-    b.innerHTML = on ? LINE_ICONS.bell : LINE_ICONS.bellOff;
+    b.innerHTML = on ? SPK_ON : SPK_OFF;   // ปุ่มเพลงใช้รูปลำโพง (เดิมเป็นกระดิ่ง คนเข้าใจว่าเป็นแจ้งเตือน)
     b.classList.toggle('muted', !on);
   });
 }
@@ -4191,7 +4201,7 @@ function kidGotPop(d) {
 function giveReward(id, b) {
   if (b) { b.disabled = true; b.textContent = '⏳'; }
   google.script.run.withSuccessHandler(function () { toast('🎁 ให้แล้ว · ลูกได้แจ้งเตือน'); Live.request(); })
-    .withFailureHandler(function (e) { if (b) { b.disabled = false; b.textContent = '✓ ให้แล้ว'; } toast(e.message, 4000); })
+    .withFailureHandler(function (e) { if (b) { b.disabled = false; b.textContent = '✓ มอบแล้ว'; } toast(e.message, 4000); })
     .giveReward(currentMember.memberId, id);
 }
 // ===================================================================
@@ -4590,7 +4600,7 @@ function ui2Top(d, dl) {
   ui2Chip(dl.wallet.purple);
   return ui2Kids(d, dl, mascot) +
     '<div class="u2-acts">' +
-      '<button class="u2-act u" data-sfx="urgent" onclick="showCreateUrgent()"><i>' + urgArt + '</i>ภารกิจด่วน</button>' +
+      '<button class="u2-act u" data-sfx="urgent" onclick="showCreateUrgent()"><i>' + urgArt + '</i><span class="u2-lb">ภารกิจด่วน</span></button>' +
       ui2Act('a', 'add', '📝', 'เพิ่มภารกิจ', 'showAddMission()') + ui2Act('b', 'gift', '🎁', 'ส่งของขวัญ', 'ui2Gift()') + ui2Act('c', 'weekly', '🗓️', 'สรุปสัปดาห์', 'showWeekly()') + '</div>' + promo + (window.socksCard ? socksCard(d.socks) : '');
 }
 // การ์ดบนสุด = ดาวของลูกทีละคน ปัดซ้าย-ขวาเปลี่ยนคน · ใบสุดท้าย = กระเป๋าดาวม่วงของครอบครัว + เป้าหมาย
@@ -4604,7 +4614,7 @@ function ui2Kids(d, dl, mascot) {
       '<div class="u2-big">⭐ ' + c.stats.balance + ' <span>ดาว</span></div>' +
       '<div class="u2-goal"><div style="flex:1;min-width:0;font-size:.76rem">ได้รับ ' + c.stats.totalEarned + ' · ใช้ไป ' + c.stats.totalSpent +
         (wc ? '<br>' + TW('icon') + ' ' + wc.run + '/5' + (wc.spins ? ' · 🎡 หมุนได้ ' + wc.spins : '') : '') + '</div>' +
-        '<span class="u2-more">แตะดู ›</span></div></div>';
+        '<span class="u2-more">ของขวัญ · หักดาว · QR ›</span></div></div>';
   });
   slides.push('<div class="u2-hero u2-slide fam th-' + esc(THEME.id || '') + ui2CardBg('family') + '><small>' + PSTAR + ' ดาวม่วงของครอบครัว</small><div class="u2-big">' + dl.wallet.purple + ' <span>ดวง</span></div>' + ui2Goal(dl.goal) + '</div>');
   if (U2.i >= slides.length) U2.i = 0;
@@ -4623,7 +4633,7 @@ function ui2Chip(n) {
   var c = document.getElementById('u2-pp');
   if (!c) { c = document.createElement('button'); c.id = 'u2-pp'; c.type = 'button'; c.className = 'u2-pp'; c.onclick = function () { ui2Go(document.querySelectorAll('#u2-car .u2-slide').length - 1); };
     var right = top.lastElementChild; right.insertBefore(c, right.firstChild); }
-  c.innerHTML = PSTAR + ' ' + n;
+  c.innerHTML = PSTAR + ' <span style="font-weight:600">ดาวม่วง</span> ' + n; c.setAttribute('aria-label', 'ดาวม่วงของบ้าน ' + n + ' · แตะดูรายละเอียด');
 }
 // ปุ่มทางลัด: ธีมมีภาพไอคอน (theme.json → icons.add / gift / weekly) = ใช้ภาพขนาดเดียวกับปุ่มภารกิจด่วน · ไม่มี = อีโมจิในกล่อง
 // ภาพพื้นการ์ดตามธีม (theme.json → card.kid / card.family) · ไม่มี = สี+ลายจากโค้ด · ปิดท้ายด้วย " (ต่อ class)
@@ -4633,7 +4643,7 @@ function ui2CardBg(k) {
 }
 function ui2Act(cls, key, emoji, label, fn) {
   var ic = THEME.icons && THEME.icons[key];
-  return '<button class="u2-act ' + (ic ? 'u' : cls) + '" data-sfx="' + key + '" onclick="' + fn + '"><i>' + (ic ? '<img src="' + themeUrl(ic) + '" alt="">' : emoji) + '</i>' + label + '</button>';
+  return '<button class="u2-act ' + (ic ? 'u' : cls) + '" data-sfx="' + key + '" onclick="' + fn + '"><i>' + (ic ? '<img src="' + themeUrl(ic) + '" alt="">' : emoji) + '</i><span class="u2-lb">' + label + '</span></button>';
 }
 // เสียง+เอฟเฟกต์ตอนกดปุ่ม (ปุ่มที่มี data-sfx) · เสียงสร้างด้วย Web Audio ไม่มีไฟล์ · ปิดได้ใน ⚙️ (localStorage sb_sfx = '0')
 var SFX = { ac: null };
@@ -5052,6 +5062,7 @@ function treeConfetti() {
 function maybeQuestPopup(d) {
   var dl = d.daily, m = currentMember;
   if (!dl || dl.seen || !m) return;
+  if (m.role === 'child') return;   // เด็กดูภารกิจประจำวันจากการ์ดในหน้าหลักพอ ไม่เด้งทุกวัน (รีวิว UX ข้อ 23 · KC ยืนยัน 16 ธ.ค.)
   var key = m.memberId + '|' + dl.date;
   if (__dqPopped[key]) return;
   var ov = document.getElementById('modal-overlay');
@@ -5498,7 +5509,7 @@ function renderShop() {
   var wishCount = d.items.reduce(function (n, i) { return n + (i.owned ? 0 : i.wishedBy.length); }, 0);
   var b = document.getElementById('shop-badge');
   if (b) { b.style.display = wishCount ? 'inline-flex' : 'none'; b.textContent = wishCount; }
-  root.innerHTML = (dashboardData && dashboardData.daily ? '<div style="margin-bottom:6px">' + ppGoalBar(dashboardData.daily.goal) + '</div>' : '') + '<div class="shop-top"><h2>🛍️ ร้านค้า</h2><span class="wallet-pill">' + COIN + ' ' + d.wallet.gold + '</span><span class="wallet-pill">' + PSTAR + ' ' + d.wallet.purple + '</span></div>' +
+  root.innerHTML = (dashboardData && dashboardData.daily ? '<div style="margin-bottom:6px">' + ppGoalBar(dashboardData.daily.goal) + '</div>' : '') + '<div class="shop-top"><h2>🛍️ ร้านค้า</h2>' + (Number(d.wallet.gold) > 0 ? '<span class="wallet-pill">' + COIN + ' ' + d.wallet.gold + '</span>' : '') + '<span class="wallet-pill">' + PSTAR + ' ดาวม่วง ' + d.wallet.purple + '</span></div>' +
     (d.coupons && d.coupons.length ? '<div class="cp-bar"><b>🎟️ คูปองของครอบครัว</b><br>' + couponPills(d.coupons) + (d.canBuy ? '' : '<div style="font-size:.75rem;color:var(--text-muted);margin-top:4px">ผู้ปกครองใช้ตอนซื้อของ</div>') + '</div>' : '') +
     (d.firstDiscount ? '<div class="shop-sale">🎉 ซื้อชิ้นแรกของครอบครัว ลด ' + d.discountPct + '% · เลือกได้ทุกอย่างในร้าน</div>' : '') +
     '<button type="button" class="inv-card" onclick="openInventory()"><span style="font-size:1.6rem">🎒</span><span style="flex:1"><b>ของของครอบครัว</b><small>ตัวละคร ' + cnt('avatar') + ' · สัตว์เลี้ยง ' + cnt('pet') + ' · ผนัง ' + cnt('wall') + ' · พื้น ' + cnt('floor') + ' · ตกแต่ง ' + cnt('decor') + ' · ฐานไข่ ' + cnt('nest') + '</small>' + (nNew ? '<span class="inv-newb">✨ ของใหม่ ' + nNew + ' ชิ้น ยังไม่ได้วาง</span>' : '') + '</span><span class="inv-go">' + (d.canBuy ? 'จัดการ ›' : d.canDecor ? 'จัดห้อง ›' : 'ดู ›') + '</span></button>' +
@@ -5510,7 +5521,7 @@ function renderShop() {
         shopArt(it) + '<b>' + esc(it.name) + '</b>' + shopPrice(it) + '</button>';
     }).join('') + (items.length < 2 ? '<div class="shop-soon">✨ ' + (SHOP.tab === 'decor' ? 'ของตกแต่ง' : SHOP.tab === 'pet' ? 'สัตว์เลี้ยงตัวใหม่' : SHOP.tab === 'floor' ? 'พื้นแบบใหม่' : SHOP.tab === 'wall' ? 'ผนังแบบใหม่' : SHOP.tab === 'nest' ? 'ฐานไข่แบบใหม่' : 'ตัวละครใหม่') + ' เร็ว ๆ นี้</div>' : '') + '</div>' +
     '<div class="shop-note">' + (d.canBuy ? (SHOP.tab === 'avatar' ? 'ซื้อแล้วเลือกได้ว่าให้ใครในบ้านใช้ ตัวละครจะเดินอยู่ด้านล่างจอของทุกคนในครอบครัว' : SHOP.tab === 'pet' ? 'สัตว์เลี้ยงเป็นของทั้งบ้าน · อยู่ในห้องได้พร้อมกัน 2 ตัว · เดินเล่นนิดหน่อยแล้วนั่งเล่น/งีบหลับ' : 'ผนัง พื้น และของตกแต่งจะอยู่ด้านล่างจอของทุกคนในครอบครัว')
-      : 'ผู้ปกครองเป็นคนซื้อ · กด "อยากได้" ให้พ่อแม่รู้ได้นะ 💜') + '<br>เหรียญทอง: เร็ว ๆ นี้</div>';
+      : 'ผู้ปกครองเป็นคนซื้อ · กด "อยากได้" ให้พ่อแม่รู้ได้นะ 💜') + '</div>';   // เหรียญทองยังไม่มีที่มา → ซ่อน (โชว์เมื่อมียอด > 0)
   feReplace(root); ppSprites(root);
   if (!spriteReady()) return;
   root.querySelectorAll('.shop-stage[data-sprite]').forEach(function (st) {
@@ -5962,7 +5973,7 @@ function stripUpdate(avatars, stage, egg) {
   el.innerHTML = stageBase(stage) + decorHtml(decor, el.clientHeight || 96, 16) +
     '<div class="strip-nest" style="left:clamp(52px,' + (nestX(stage) * 100) + '%,calc(100% - 52px))">' + nestBox(stage && stage.nest, (cur ? '<div class="strip-egg' + (cur.status === 'ready' ? ' ready' : '') + (nestX(stage) > .5 ? ' nr' : '') + (stage && stage.nest && stage.nest.art ? ' on-skin' : '') + '" onclick="eggStripTap(this)" role="button" aria-label="ไข่ปริศนา">' +
       '<div class="eb"><i style="width:' + Math.min(100, cur.warm / cur.goal * 100) + '%"></i></div>' + eggSVG(eggStage(cur), cur.status === 'ready', cur.tier) + (cur.status === 'ready' ? '<div class="ed"></div><span class="esp" style="left:-6px;top:12px;--dx:-8px">✨</span><span class="esp" style="right:-6px;top:6px;--dx:8px;animation-delay:.5s">✨</span><span class="esp" style="left:40%;top:-14px;--dx:2px;animation-delay:1s">⭐</span>' : '') + '</div>' : ''), '', '') + '</div>' +
-    (!cur && egg && egg.pity ? '<button type="button" class="egg-pity" style="left:clamp(78px,' + (nestX(stage) * 100) + '%,calc(100% - 78px))" onclick="eggPityPop()">🥚 อีกไม่เกิน <b>' + egg.pity.left + '</b> ภารกิจ</button>' : '') +
+    (!cur && egg && egg.pity ? '<button type="button" class="egg-pity" style="left:clamp(96px,' + (nestX(stage) * 100) + '%,calc(100% - 96px))" onclick="eggPityPop()">🥚 อีกไม่เกิน <b>' + egg.pity.left + '</b> ภารกิจได้ไข่</button>' : '') +
     (list.length ? '' : '<button type="button" class="strip-sign"' + (Math.abs(nestX(stage) - .5) < .27 ? ' style="' + (nestX(stage) < .5 ? 'left:auto;right:8px' : 'left:8px') + ';transform:none"' : '') + ' onclick="goShop()">🛒 พาตัวละครมาอยู่ในห้องสิ</button>');
   eggWantUpdate(cur);
   if (!list.length) return;
@@ -6043,7 +6054,7 @@ function bootAuth() {
   var q = new URLSearchParams(location.search), hash = location.hash;
   var status = document.getElementById('auto-login-status');
   try { var fc = localStorage.getItem('starbank_family_code'); if (fc) document.getElementById('join-code-input').value = fc; } catch (e) {}
-  if (q.get('login_error')) { cleanUrl(); toast('⚠️ ' + q.get('login_error'), 5000); return; }
+  if (q.get('login_error')) { cleanUrl(); splashDone(); toast('⚠️ ' + q.get('login_error'), 5000); return; }
   if (q.get('qr')) {
     var t = q.get('qr'); cleanUrl(); status.style.display = 'block';
     authApi('qrLogin', [t]).then(function () { return enterFromServer(true); }).catch(function (e) { showLogin(e.message); });
@@ -6076,8 +6087,9 @@ function bootAuth() {
   status.style.display = 'block';
   authApi('me').then(function (m) {
     status.style.display = 'none';
-    if (m) enterAs(m); else { try { localStorage.removeItem('starbank_member'); } catch (e) {} }
-  }).catch(function () { status.style.display = 'none'; toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+    // ยังไม่เข้าระบบ → ปิดหน้าโหลดทันที (เดิมรอตัวกันค้าง 15 วิ)
+    if (m) enterAs(m); else { try { localStorage.removeItem('starbank_member'); } catch (e) {} splashDone(); }
+  }).catch(function () { status.style.display = 'none'; splashDone(); toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
 }
 
 var LINE_BTN = '<a class="btn btn-line" data-no-fe href="HREF"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 3C6.48 3 2 6.58 2 11c0 3.96 3.54 7.28 8.32 7.9.32.07.77.21.88.49.1.25.07.65.03.9l-.14.85c-.04.25-.2.98.86.53 1.06-.44 5.7-3.36 7.78-5.75C21.17 14.38 22 12.8 22 11c0-4.42-4.48-8-10-8z"/></svg>เข้าสู่ระบบด้วย LINE</a>';
