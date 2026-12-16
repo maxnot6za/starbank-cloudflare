@@ -149,7 +149,6 @@ async function lineStart(request, env) {
     response_type: 'code', client_id: env.LINE_LOGIN_CHANNEL_ID, redirect_uri: callbackUrl(request),
     state, scope: 'profile openid', nonce,
   });
-  if (env.LINE_LOGIN_BOT_PROMPT) q.set('bot_prompt', env.LINE_LOGIN_BOT_PROMPT);   // ชวนแอดเพื่อน LINE OA
   // จด state ไว้ในฐานข้อมูล (ไม่พึ่งคุกกี้อย่างเดียว) — บน iPhone, LINE มักยืนยันในแอป LINE แล้วเด้งกลับมา
   // หน้าต่างอื่นที่ไม่มีคุกกี้ของเรา · state ใช้ได้ครั้งเดียว อายุ 15 นาที
   await env.DB.prepare("INSERT INTO AuthTokens (token_hash, kind, line_name, created_at, expires_at) VALUES (?, 'oauth', ?, ?, ?)")
@@ -524,7 +523,6 @@ const ACTIONS = {
   // ---- แจ้งเตือนในแอป ----
   async pushInfo(request, env, [endpoint]) {
     const s = await requireParentSession(request, env);
-    const m = await env.DB.prepare('SELECT notify_channel, line_user_id FROM Members WHERE member_id = ?').bind(s.member.member_id).first();
     const { publicKey } = await vapidKeys(env);
     const here = endpoint ? await env.DB.prepare('SELECT 1 AS x FROM PushSubs WHERE endpoint = ? AND member_id = ?').bind(String(endpoint), s.member.member_id).first() : null;
     const { results: subs } = await env.DB.prepare('SELECT endpoint, device, created_at, last_sent_at, last_delivered_at FROM PushSubs WHERE member_id = ? ORDER BY created_at').bind(s.member.member_id).all();
@@ -535,7 +533,7 @@ const ACTIONS = {
       list.push({ id: (await sha256(d.endpoint)).slice(0, 16), device: d.device, since: d.created_at, lastSent: d.last_sent_at, lastDelivered: d.last_delivered_at,
         thisDevice: !!endpoint && d.endpoint === String(endpoint), missed });
     }
-    return { value: { publicKey, channel: m.notify_channel || (m.line_user_id ? 'line' : 'app'), hasLine: !!m.line_user_id, thisDevice: !!here, devices: subs.length, list } };
+    return { value: { publicKey, thisDevice: !!here, devices: subs.length, list } };
   },
 
   async pushSubscribe(request, env, [sub]) {
@@ -545,9 +543,6 @@ const ACTIONS = {
     await env.DB.prepare(`INSERT INTO PushSubs (endpoint, member_id, family_id, p256dh, auth, device, created_at) VALUES (?,?,?,?,?,?,?)
         ON CONFLICT(endpoint) DO UPDATE SET member_id = excluded.member_id, family_id = excluded.family_id, p256dh = excluded.p256dh, auth = excluded.auth, device = excluded.device`)
       .bind(ep, s.member.member_id, s.member.family_id, String(keys.p256dh), String(keys.auth), deviceLabel(request), nowIso()).run();
-    // เปิดครั้งแรก: ถ้ายังใช้ค่าเดิม (LINE) → รับทั้งสองทางไปก่อน แล้วค่อยเลือกเองได้
-    // ไม่ได้ผูก LINE → แอปอย่างเดียว
-    await env.DB.prepare("UPDATE Members SET notify_channel = CASE WHEN line_user_id IS NULL OR line_user_id = '' THEN 'app' ELSE 'both' END WHERE member_id = ? AND (notify_channel IS NULL OR notify_channel = 'line')").bind(s.member.member_id).run();
     return { value: true };
   },
 
@@ -575,11 +570,6 @@ const ACTIONS = {
     await env.DB.prepare(`INSERT INTO PushSubs (endpoint, member_id, family_id, p256dh, auth, device, created_at) VALUES (?,?,?,?,?,?,?)
         ON CONFLICT(endpoint) DO UPDATE SET member_id = excluded.member_id, family_id = excluded.family_id, p256dh = excluded.p256dh, auth = excluded.auth, device = excluded.device`)
       .bind(ep, s.member.member_id, s.member.family_id, String(keys.p256dh), String(keys.auth), deviceLabel(request), nowIso()).run();
-    // ผู้ปกครองที่เสียเครื่องนี้ไป: ถ้าไม่เหลือเครื่องรับแอปแล้ว และผูก LINE → กลับไปรับทาง LINE (ไม่พลาดแจ้งเตือน)
-    if (cur && cur.member_id !== s.member.member_id) {
-      const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM PushSubs WHERE member_id = ?').bind(cur.member_id).first();
-      if (!n.n) await env.DB.prepare("UPDATE Members SET notify_channel = 'line' WHERE member_id = ? AND notify_channel IN ('app','both') AND line_user_id IS NOT NULL AND line_user_id <> ''").bind(cur.member_id).run();
-    }
     return { value: { ok: true } };
   },
 
@@ -594,30 +584,13 @@ const ACTIONS = {
     const s = await requireParentSession(request, env);
     const { results } = await env.DB.prepare('SELECT endpoint FROM PushSubs WHERE member_id = ?').bind(s.member.member_id).all();
     for (const r of results) if ((await sha256(r.endpoint)).slice(0, 16) === String(id)) await env.DB.prepare('DELETE FROM PushSubs WHERE endpoint = ?').bind(r.endpoint).run();
-    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM PushSubs WHERE member_id = ?').bind(s.member.member_id).first();
-    if (!n.n) await env.DB.prepare("UPDATE Members SET notify_channel = 'line' WHERE member_id = ? AND notify_channel IN ('app','both') AND line_user_id IS NOT NULL AND line_user_id <> ''").bind(s.member.member_id).run();
     return { value: true };
   },
 
   async pushUnsubscribe(request, env, [endpoint]) {
     const s = await requireParentSession(request, env);
     await env.DB.prepare('DELETE FROM PushSubs WHERE endpoint = ? AND member_id = ?').bind(String(endpoint || ''), s.member.member_id).run();
-    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM PushSubs WHERE member_id = ?').bind(s.member.member_id).first();
-    if (!n.n) await env.DB.prepare("UPDATE Members SET notify_channel = 'line' WHERE member_id = ? AND notify_channel IN ('app','both') AND line_user_id IS NOT NULL AND line_user_id <> ''").bind(s.member.member_id).run();
     return { value: true };
-  },
-
-  async setNotifyChannel(request, env, [ch]) {
-    const s = await requireParentSession(request, env);
-    if (!['line', 'app', 'both'].includes(ch)) throw new Error('ตัวเลือกไม่ถูกต้อง');
-    const m = await env.DB.prepare('SELECT line_user_id FROM Members WHERE member_id = ?').bind(s.member.member_id).first();
-    if (ch !== 'app' && !m.line_user_id) throw new Error('บัญชีนี้ยังไม่ผูก LINE');
-    if (ch !== 'line') {
-      const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM PushSubs WHERE member_id = ?').bind(s.member.member_id).first();
-      if (!n.n) throw new Error('เปิดแจ้งเตือนในเครื่องนี้ก่อน');
-    }
-    await env.DB.prepare('UPDATE Members SET notify_channel = ? WHERE member_id = ?').bind(ch, s.member.member_id).run();
-    return { value: ch };
   },
 
   async pushTest(request, env) {
@@ -704,8 +677,7 @@ const ACTIONS = {
       memberId = r.memberId; familyId = fam.familyId; createdFamily = true;
     }
     try {
-      await env.DB.prepare(`UPDATE Members SET username = ?, pw_hash = ?, pw_changed_at = ?, pw_fails = 0,
-          notify_channel = CASE WHEN line_user_id IS NULL OR line_user_id = '' THEN 'app' ELSE notify_channel END WHERE member_id = ?`)
+      await env.DB.prepare(`UPDATE Members SET username = ?, pw_hash = ?, pw_changed_at = ?, pw_fails = 0 WHERE member_id = ?`)
         .bind(username, pwHash, nowIso(), memberId).run();
     } catch (e) {
       if (createdFamily) await env.DB.batch([

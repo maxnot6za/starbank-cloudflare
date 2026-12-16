@@ -1,5 +1,5 @@
 // ธนาคารดาว — ตรรกะหลัก พอร์ตจาก Code.gs (Google Apps Script) แบบคงพฤติกรรมเดิม
-// เปลี่ยนเฉพาะ: ที่เก็บข้อมูล (Sheet → D1 ผ่าน Store), การส่ง LINE (เข้าคิว ส่งหลังบันทึกสำเร็จ),
+// เปลี่ยนเฉพาะ: ที่เก็บข้อมูล (Sheet → D1 ผ่าน Store) · แจ้งเตือนทาง LINE เลิกใช้แล้ว (16 ธ.ค. 2026) เหลือแจ้งเตือนในแอป (S.events → push.js),
 // LockService (D1 ใช้ transaction + เงื่อนไขกันแก้ทับแทน), วันที่ (เวลาไทยเสมอ)
 
 const NO_LOCK = { waitLock() {}, tryLock() { return true; }, releaseLock() {} };
@@ -16,380 +16,11 @@ export const PUBLIC_API = [
   'questSeen', 'treeSeen', 'setTheme', 'setFloor', 'setWall', 'setNest', 'saveRoom', 'setPets', 'hugEgg', 'hatchEgg', 'eggSeen', 'purpleSeen', 'newsSeen', 'claimQuest', 'getShop', 'buyItem', 'assignAvatar', 'wishItem', 'socksState', 'socksStart', 'socksEnd', 'socksOpen', 'updateProfile'
 ];
 
-// ตัวการ์ตูนโปรไฟล์ (public/avatars/<art>.webp) → อีโมจิสำรองสำหรับ LINE
+// ตัวการ์ตูนโปรไฟล์ (public/avatars/<art>.webp) → อีโมจิสำรอง (ข้อความแจ้งเตือน)
 export const AVATAR_ART = { dino: '🦖', bunny: '🐰', bear: '🐻', unicorn: '🦄', tiger: '🐯', panda: '🐼', dragon: '🐲', fox: '🦊', dad: '👨', mom: '👩', grandma: '👵', grandpa: '👴' };
 export const PROFILE_COLORS = ['#FF9F43', '#3BB08F', '#5BA8F5', '#E86AA6', '#8B5CF6', '#FFC24B', '#FF6B6B', '#5C7C74'];
 
 export function createCore(S) {
-  function handleLineEvent_(event) {
-    const userId = event.source && event.source.userId;
-    if (!userId) return;
-    const replyToken = event.replyToken;
-
-    switch(event.type) {
-      case 'follow':
-        handleFollow_(userId, replyToken);
-        break;
-      case 'message':
-        if (event.message.type === 'text') {
-          handleTextMessage_(userId, event.message.text.trim(), replyToken);
-        }
-        break;
-      case 'postback':
-        handlePostback_(userId, event.postback.data, replyToken);
-        break;
-    }
-  }
-
-  // --- Follow: ผู้ปกครอง add เพื่อน ---
-  function handleFollow_(userId, replyToken) {
-    lineReply_(replyToken, [
-      {
-        type: 'text',
-        text: '🌟 สวัสดีค่ะ ยินดีต้อนรับสู่ ธนาคารดาว!\n\nแอปสำหรับให้เด็กๆ ทำภารกิจ สะสมดาว แลกรางวัล'
-      },
-      makeQuickReplyMenu_('เลือกสิ่งที่ต้องการ:')
-    ]);
-  }
-
-  // --- Text message handler ---
-  function handleTextMessage_(userId, text, replyToken) {
-    const state = getUserState_(userId);
-
-    // Check state machine first
-    if (state.state === 'awaiting_family_name') {
-      return handleCreateFamilyName_(userId, text, replyToken);
-    }
-    if (state.state === 'awaiting_join_code') {
-      return handleJoinCode_(userId, text, replyToken);
-    }
-    if (state.state === 'awaiting_parent_name') {
-      return handleParentName_(userId, text, replyToken, state.data);
-    }
-
-    // Command matching
-    const t = text.toLowerCase();
-    if (t === 'สร้างครอบครัว' || t === 'สร้าง') {
-      setUserState_(userId, 'awaiting_family_name', {});
-      lineReply_(replyToken, [{
-        type: 'text',
-        text: '🏠 สร้างครอบครัวใหม่\n\nกรุณาพิมพ์ชื่อครอบครัว\nเช่น "บ้านสุขสันต์"'
-      }]);
-    }
-    else if (t === 'เข้าร่วม' || t === 'เข้าร่วมครอบครัว') {
-      setUserState_(userId, 'awaiting_join_code', {});
-      lineReply_(replyToken, [{
-        type: 'text',
-        text: '🔑 เข้าร่วมครอบครัว\n\nกรุณาพิมพ์รหัส 6 หลัก\nที่ได้จากผู้สร้างครอบครัว'
-      }]);
-    }
-    else if (t === 'ข้อมูล' || t === 'สถานะ' || t === 'ดาว') {
-      return handleStatusCheck_(userId, replyToken);
-    }
-    else if (t === 'เว็บ' || t === 'web' || t === 'เปิดเว็บ' || t === 'webapp') {
-      return handleOpenWeb_(userId, replyToken);
-    }
-    else if (t === 'เมนู' || t === 'menu' || t === 'help') {
-      lineReply_(replyToken, [makeQuickReplyMenu_('เลือกสิ่งที่ต้องการ:')]);
-    }
-    else {
-      // Unknown input — show menu
-      lineReply_(replyToken, [makeQuickReplyMenu_('พิมพ์ "เมนู" หรือเลือกจากตัวเลือก:')]);
-    }
-  }
-
-  // --- Postback handler (approve/reject buttons) ---
-  function handlePostback_(userId, data, replyToken) {
-    const parts = data.split(':');
-    const action = parts[0];
-    const subId = parts[1];
-
-    if (action === 'approve') {
-      const result = quickApprove_(subId, userId);
-      if (result.error) {
-        lineReply_(replyToken, [{ type: 'text', text: '⚠️ ' + result.error }]);
-      } else {
-        const child = getMember_(result.childId);
-        const childName = child ? child.name : 'น้อง';
-        lineReply_(replyToken, [{
-          type: 'text',
-          text: `✅ อนุมัติแล้ว!\n${childName} ได้รับ ${result.starsEarned} ดาว\nจากภารกิจ "${result.missionTitle}"`
-        }]);
-      }
-    }
-    else if (action === 'reject') {
-      var impact = { warn: false };
-      try { impact = checkRejectImpact_(subId); } catch (e) {}
-      const result = quickReject_(subId, userId);
-      if (result.error) {
-        lineReply_(replyToken, [{ type: 'text', text: '⚠️ ' + result.error }]);
-      } else {
-        lineReply_(replyToken, [{
-          type: 'text',
-          text: `❌ ปฏิเสธภารกิจ "${result.missionTitle}" แล้ว` +
-            (impact.warn ? `\n🎄 ต้นคริสต์มาสของ ${impact.childName} จะเริ่มนับใหม่` : '')
-        }]);
-      }
-    }
-  }
-
-  // ==========================================
-  // CONVERSATION STATE MACHINE
-  // ==========================================
-  function handleCreateFamilyName_(userId, familyName, replyToken) {
-    clearUserState_(userId);
-
-    if (familyName.length < 2 || familyName.length > 30) {
-      lineReply_(replyToken, [{ type: 'text', text: '❌ ชื่อต้องยาว 2-30 ตัวอักษร กรุณาลองใหม่' },
-        makeQuickReplyMenu_('เลือก:')]);
-      return;
-    }
-
-    const result = createFamily_(familyName);
-    const webAppUrl = S.webAppUrl;
-
-    // ลงทะเบียน parent ใน LINE โดยยังไม่ตั้งชื่อ → ถามชื่อก่อน
-    setUserState_(userId, 'awaiting_parent_name', { familyId: result.familyId, joinCode: result.joinCode, familyName: familyName });
-
-    lineReply_(replyToken, [
-      {
-        type: 'text',
-        text: `🎉 สร้างครอบครัว "${familyName}" สำเร็จ!\n\n🔑 รหัสเข้าร่วม: ${result.joinCode}\n(ส่งรหัสนี้ให้เด็กๆ)\n\n📱 Web App สำหรับเด็ก:\n${webAppUrl}`
-      },
-      {
-        type: 'text',
-        text: 'กรุณาพิมพ์ชื่อของคุณ (ชื่อเล่น)\nเพื่อลงทะเบียนเป็นผู้ปกครอง'
-      }
-    ]);
-  }
-
-  function handleJoinCode_(userId, code, replyToken) {
-    const cleanCode = code.toUpperCase().replace(/\s/g, '');
-    if (cleanCode.length !== 6) {
-      lineReply_(replyToken, [{ type: 'text', text: '❌ รหัสต้อง 6 หลัก กรุณาลองใหม่' }]);
-      return;
-    }
-
-    const family = getFamilyByCode_(cleanCode);
-    if (!family) {
-      clearUserState_(userId);
-      lineReply_(replyToken, [{ type: 'text', text: '❌ ไม่พบครอบครัวที่ใช้รหัสนี้ ลองตรวจสอบอีกครั้ง' },
-        makeQuickReplyMenu_('เลือก:')]);
-      return;
-    }
-
-    setUserState_(userId, 'awaiting_parent_name', { familyId: family.family_id, familyName: family.family_name });
-    lineReply_(replyToken, [
-      { type: 'text', text: `✅ พบครอบครัว "${family.family_name}"!\n\nกรุณาพิมพ์ชื่อของคุณ (ชื่อเล่น)\nเพื่อลงทะเบียนเป็นผู้ปกครอง` }
-    ]);
-  }
-
-  function handleParentName_(userId, name, replyToken, stateData) {
-    clearUserState_(userId);
-
-    if (name.length < 1 || name.length > 20) {
-      lineReply_(replyToken, [{ type: 'text', text: '❌ ชื่อต้องยาว 1-20 ตัวอักษร' }, makeQuickReplyMenu_('เลือก:')]);
-      return;
-    }
-
-    // ลงทะเบียนเป็น parent
-    const member = joinFamily(stateData.familyId, name, 'parent', '👨‍👩‍👧');
-    // บันทึก LINE userId
-    updateRow_('Members', 'member_id', member.memberId, { line_user_id: userId });
-
-    const webAppUrl = S.webAppUrl;
-    const webToken = member.memberId; // ใช้ memberId เป็น token สำหรับ auto-login
-
-    lineReply_(replyToken, [
-      {
-        type: 'text',
-        text: `🎉 ลงทะเบียนสำเร็จ!\n\n👤 ชื่อ: ${name}\n🏠 ครอบครัว: ${stateData.familyName}\n👨‍👩‍👧 บทบาท: ผู้ปกครอง\n\nเมื่อเด็กๆ ส่งภารกิจ จะมีข้อความแจ้งที่นี่\nพร้อมปุ่มอนุมัติให้กดได้เลย!`
-      },
-      {
-        type: 'text',
-        text: `📱 เปิดแอปเพื่อจัดการภารกิจ/รางวัล (กด "เข้าสู่ระบบด้วย LINE"):\n${webAppUrl}`,
-        quickReply: {
-          items: [
-            { type: 'action', action: { type: 'message', label: '📊 ดูสถานะ', text: 'สถานะ' }},
-            { type: 'action', action: { type: 'message', label: '📋 เมนู', text: 'เมนู' }}
-          ]
-        }
-      }
-    ]);
-  }
-
-  // ส่งลิงก์ auto-login เปิดเว็บให้ผู้ปกครอง/เด็ก
-  function handleOpenWeb_(userId, replyToken) {
-    const member = getMemberByLineId_(userId);
-    if (!member) {
-      lineReply_(replyToken, [makeQuickReplyMenu_('ยังไม่ได้ลงทะเบียน เลือก:')]);
-      return;
-    }
-    const webAppUrl = S.webAppUrl;
-    lineReply_(replyToken, [{
-      type: 'text',
-      text: '📱 เปิดแอปแล้วกด "เข้าสู่ระบบด้วย LINE":\n' + webAppUrl
-    }]);
-  }
-
-  function handleStatusCheck_(userId, replyToken) {
-    const member = getMemberByLineId_(userId);
-    if (!member) {
-      lineReply_(replyToken, [makeQuickReplyMenu_('ยังไม่ได้ลงทะเบียน เลือก:')]);
-      return;
-    }
-
-    const familyId = member.family_id;
-    const children = getFamilyMembers_(familyId).filter(m => m.role === 'child');
-
-    if (!children.length) {
-      lineReply_(replyToken, [{
-        type: 'text',
-        text: `🏠 ${member.name}\n\nยังไม่มีสมาชิกเด็ก\nส่งรหัสเข้าร่วมให้เด็กๆ เพื่อเริ่มต้น`
-      }]);
-      return;
-    }
-
-    let text = `🏠 ครอบครัว: ${getFamilyInfo_(familyId).family_name}\n\n`;
-    children.forEach(c => {
-      const stats = getChildStats_(c.member_id);
-      text += `${avEmoji_(c.avatar)} ${c.name}: ⭐${stats.balance} ดาว (ได้ ${stats.totalEarned} / ใช้ ${stats.totalSpent})\n`;
-    });
-
-    const pending = getPendingSubmissions_(familyId);
-    if (pending.length) {
-      text += `\n⏳ รออนุมัติ: ${pending.length} รายการ`;
-    }
-
-    lineReply_(replyToken, [{
-      type: 'text',
-      text: text,
-      quickReply: {
-        items: [
-          { type: 'action', action: { type: 'message', label: '📋 เมนู', text: 'เมนู' }}
-        ]
-      }
-    }]);
-  }
-
-  // ==========================================
-  // LINE MESSAGING API
-  // ==========================================
-  function lineReply_(replyToken, messages) {
-    if (!replyToken) return;
-    S.outbox.push({ kind: 'reply', replyToken: replyToken, messages: messages });
-  }
-
-  function linePush_(userId, messages) {
-    if (!userId) return;
-    S.outbox.push({ kind: 'push', to: userId, messages: messages });
-  }
-
-  function makeQuickReplyMenu_(text) {
-    return {
-      type: 'text',
-      text: text,
-      quickReply: {
-        items: [
-          { type: 'action', action: { type: 'message', label: '🏠 สร้างครอบครัว', text: 'สร้างครอบครัว' }},
-          { type: 'action', action: { type: 'message', label: '🔑 เข้าร่วม', text: 'เข้าร่วมครอบครัว' }},
-          { type: 'action', action: { type: 'message', label: '📊 ดูสถานะ', text: 'สถานะ' }},
-          { type: 'action', action: { type: 'message', label: '📱 เปิดเว็บ', text: 'เว็บ' }}
-        ]
-      }
-    };
-  }
-
-  function makeApprovalFlex_(submissionId, childName, childAvatar, missionTitle, starsDisplay) {
-    return {
-      type: 'flex',
-      altText: `${childName} ส่งภารกิจ "${missionTitle}"`,
-      contents: {
-        type: 'bubble',
-        size: 'kilo',
-        header: {
-          type: 'box', layout: 'vertical',
-          backgroundColor: '#6C5CE7',
-          paddingAll: '14px',
-          contents: [
-            { type: 'text', text: '⭐ ธนาคารดาว', color: '#FFFFFF', size: 'sm', weight: 'bold' }
-          ]
-        },
-        body: {
-          type: 'box', layout: 'vertical', spacing: 'md', paddingAll: '16px',
-          contents: [
-            {
-              type: 'box', layout: 'horizontal', spacing: 'md',
-              contents: [
-                { type: 'text', text: childAvatar || '🧒', size: 'xxl', flex: 0 },
-                {
-                  type: 'box', layout: 'vertical',
-                  contents: [
-                    { type: 'text', text: childName + ' ส่งภารกิจ', weight: 'bold', size: 'md', wrap: true },
-                    { type: 'text', text: missionTitle, size: 'sm', color: '#666666', wrap: true },
-                  ]
-                }
-              ]
-            },
-            { type: 'separator' },
-            {
-              type: 'box', layout: 'horizontal', justifyContent: 'center',
-              contents: [
-                { type: 'text', text: '🌟 ' + starsDisplay, size: 'lg', weight: 'bold', color: '#E17055', align: 'center' }
-              ]
-            }
-          ]
-        },
-        footer: {
-          type: 'box', layout: 'horizontal', spacing: 'sm', paddingAll: '12px',
-          contents: [
-            {
-              type: 'button', style: 'secondary', height: 'sm',
-              action: { type: 'postback', label: '❌ ไม่อนุมัติ', data: 'reject:' + submissionId }
-            },
-            {
-              type: 'button', style: 'primary', height: 'sm', color: '#00B894',
-              action: { type: 'postback', label: '✅ อนุมัติ', data: 'approve:' + submissionId }
-            }
-          ]
-        }
-      }
-    };
-  }
-
-  // Notify all parents in family via LINE push
-  function notifyParentsLine_(familyId, messages) {
-    const members = getAllRows_('Members');
-    const parents = members.filter(m => String(m.family_id) === String(familyId) && m.role === 'parent' && m.line_user_id);
-    parents.forEach(p => {
-      try { linePush_(p.line_user_id, messages); }
-      catch(e) { console.error('Push error for ' + p.name + ': ' + e.message); }
-    });
-  }
-
-  // ==========================================
-  // USER STATE (for conversation flow)
-  // ==========================================
-  function getUserState_(userId) {
-    const row = getAllRows_('LineState').find(r => r.user_id === userId);
-    if (!row) return { state: 'idle', data: {} };
-    let data = {};
-    try { data = row.data ? JSON.parse(row.data) : {}; } catch (e) {}
-    return { state: row.state || 'idle', data: data };
-  }
-
-  function setUserState_(userId, state, data) {
-    const now = new Date().toISOString();
-    if (getAllRows_('LineState').find(r => r.user_id === userId)) {
-      updateRow_('LineState', 'user_id', userId, { state: state, data: JSON.stringify(data || {}), updated_at: now });
-      return;
-    }
-    appendRow_('LineState', { user_id: userId, state: state, data: JSON.stringify(data || {}), updated_at: now });
-  }
-
-  function clearUserState_(userId) {
-    setUserState_(userId, 'idle', {});
-  }
 
   // ==========================================
   // STORAGE HELPERS (D1 ผ่าน Store — ใช้งานเหมือนฟังก์ชันชีตเดิม)
@@ -443,7 +74,7 @@ export function createCore(S) {
     return getAllRows_('Families').find(f => String(f.family_id) === String(familyId)) || null;
   }
 
-  // เปิด/ปิดแจ้งเตือน LINE ตอนเด็กส่งภารกิจ (รายคน)
+  // เปิด/ปิดแจ้งเตือนตอนเด็กส่งภารกิจ (รายคน · push.js อ่าน notify_submission)
   function toggleSubmissionNotify(memberId, enabled) {
     requireParent_(memberId);
     updateRow_('Members', 'member_id', memberId, { notify_submission: enabled });
@@ -472,9 +103,6 @@ export function createCore(S) {
     return getAllRows_('Members').find(m => String(m.member_id) === String(memberId)) || null;
   }
 
-  function getMemberByLineId_(lineUserId) {
-    return getAllRows_('Members').find(m => m.line_user_id === lineUserId) || null;
-  }
 
   function getMemberByWebToken(token) {
     return publicMember_(findMemberByToken_(token));
@@ -549,7 +177,7 @@ export function createCore(S) {
     return { profile: { member_id: after.member_id, name: after.name, role: after.role, avatar: after.avatar, color: after.color || '', motto: after.motto || '', birthday: after.birthday || '' } };
   }
 
-  // ข้อความ LINE ใช้อีโมจิแทนตัวการ์ตูน
+  // ข้อความแจ้งเตือนใช้อีโมจิแทนตัวการ์ตูน
   function avEmoji_(a) { a = String(a || ''); return a.charAt(0) === '@' ? (AVATAR_ART[a.slice(1)] || '🙂') : a; }
 
   // ==========================================
@@ -588,7 +216,6 @@ export function createCore(S) {
       submitted_at: new Date().toISOString(), reviewed_by: '', reviewed_at: ''
     });
 
-    // แจ้ง LINE ผู้ปกครอง ด้วย Flex Message + ปุ่มอนุมัติ
     const child = getMember_(childId);
     const childName = child ? child.name : 'น้อง';
     const childAvatar = child ? avEmoji_(child.avatar) : '🧒';
@@ -599,16 +226,6 @@ export function createCore(S) {
 
     if (S.events) S.events.push({ type: 'submit', familyId: String(familyId), submissionId: submissionId, childName: childName,
       childAvatar: childAvatar, missionTitle: mission.title, starsDisplay: starsDisplay });   // แจ้งเตือนในแอป
-
-    // ส่ง LINE เฉพาะผู้ปกครองที่เปิดแจ้งเตือนส่งภารกิจ (รายคน)
-    const flexMsg = makeApprovalFlex_(submissionId, childName, childAvatar, mission.title, starsDisplay);
-    const parents = getAllRows_('Members').filter(m => String(m.family_id) === String(familyId) && m.role === 'parent' && m.line_user_id);
-    parents.forEach(function(p) {
-      var ns = p.notify_submission;
-      if (ns !== false && ns !== 'false' && ns !== 'FALSE') {
-        try { linePush_(p.line_user_id, [flexMsg]); } catch(e) { console.error('Push error: ' + e.message); }
-      }
-    });
 
     return submissionId;
   }
@@ -661,59 +278,12 @@ export function createCore(S) {
       status: status, stars_earned: starsEarned, reviewed_by: reviewerId, reviewed_at: new Date().toISOString()
     });
 
-    // [ตัดออก] แจ้งผู้ปกครองคนอื่นผ่าน LINE ตอนอนุมัติ — ประหยัดโควต้า LINE ~120 msg/เดือน
-
     return { status: status, starsEarned: starsEarned, childId: sub.child_id, missionTitle: sub.mission_title, reviewerName: reviewerName };
   }
 
-  function quickApprove_(submissionId, lineUserId) {
-    const subId = String(submissionId);
-    const sub = getAllRows_('Submissions').find(s => String(s.submission_id) === subId);
-    if (!sub) return { error: 'ไม่พบการส่งนี้' };
-    if (sub.status !== 'pending') return { error: 'ภารกิจนี้ถูกตรวจแล้ว (' + sub.status + ')' };
 
-    // หาชื่อผู้ปกครองที่กดอนุมัติ
-    var reviewer = findParentByLineInFamily_(lineUserId, sub.family_id);
-    if (!reviewer) return { error: 'บัญชี LINE นี้ไม่ใช่ผู้ปกครองของครอบครัวนี้' };
-    var reviewerName = reviewer.name;
-    var reviewerId = reviewer.member_id;
 
-    var result = reviewSubmission_(submissionId, 'approved', reviewerId);
-    result.reviewerName = reviewerName;
-    return result;
-  }
 
-  function quickReject_(submissionId, lineUserId) {
-    const subId = String(submissionId);
-    const sub = getAllRows_('Submissions').find(s => String(s.submission_id) === subId);
-    if (!sub) return { error: 'ไม่พบการส่งนี้' };
-    if (sub.status !== 'pending') return { error: 'ภารกิจนี้ถูกตรวจแล้ว (' + sub.status + ')' };
-
-    var reviewer = findParentByLineInFamily_(lineUserId, sub.family_id);
-    if (!reviewer) return { error: 'บัญชี LINE นี้ไม่ใช่ผู้ปกครองของครอบครัวนี้' };
-    var reviewerName = reviewer.name;
-    var reviewerId = reviewer.member_id;
-
-    var result = reviewSubmission_(submissionId, 'rejected', reviewerId);
-    return { success: true, missionTitle: sub.mission_title, reviewerName: reviewerName };
-  }
-
-  // หาสมาชิกจาก LINE user ID
-  function findMemberByLineId_(lineUserId) {
-    return getAllRows_('Members').find(function(m) { return m.line_user_id === lineUserId; }) || null;
-  }
-
-  // แจ้ง LINE หาผู้ปกครองคนอื่น (ยกเว้นคนที่กดเอง)
-  function notifyOtherParents_(familyId, excludeLineUserId, messages) {
-    var members = getAllRows_('Members');
-    var otherParents = members.filter(function(m) {
-      return String(m.family_id) === String(familyId) && m.role === 'parent' && m.line_user_id && m.line_user_id !== excludeLineUserId;
-    });
-    otherParents.forEach(function(p) {
-      try { linePush_(p.line_user_id, messages); }
-      catch(e) { console.error('Push error for ' + p.name + ': ' + e.message); }
-    });
-  }
 
   // ==========================================
   // REWARDS
@@ -774,14 +344,9 @@ export function createCore(S) {
     });
     updateRow_('Rewards', 'reward_id', rewardId, { quantity: Number(reward.quantity) - 1 });
 
-    // แจ้ง LINE
     const child = getMember_(childId);
     const childName = child ? child.name : 'น้อง';
     if (S.events) S.events.push({ type: 'redeem', familyId: String(familyId), childName: childName, rewardTitle: reward.title, stars: reward.stars_cost });
-    notifyParentsLine_(familyId, [{
-      type: 'text',
-      text: `🎁 ${childName} แลกรางวัล "${reward.title}" (${reward.stars_cost} ดาว)`
-    }]);
 
     return { redemptionId, secretToReveal, rewardTitle: reward.title };
   }
@@ -1443,13 +1008,6 @@ export function createCore(S) {
     return m;
   }
 
-  // ผู้ปกครองที่ผูก LINE นี้ไว้กับครอบครัวนี้ (บัญชี LINE เดียวอาจอยู่หลายครอบครัว)
-  function findParentByLineInFamily_(lineUserId, familyId) {
-    if (!lineUserId) return null;
-    return getAllRows_('Members').find(function(m) {
-      return m.line_user_id === lineUserId && m.role === 'parent' && String(m.family_id) === String(familyId);
-    }) || null;
-  }
 
   // ส่งกลับเฉพาะข้อมูลที่หน้าเว็บใช้ (ไม่ส่ง line_user_id / web_token ของคนอื่นออกไป)
   function publicMember_(m) {
@@ -1744,12 +1302,6 @@ export function createCore(S) {
     var starsDisplay = Number(u.stars) + ' ดาว · ⚡ ภารกิจด่วน';
     if (S.events) S.events.push({ type: 'submit', familyId: String(u.family_id), submissionId: submissionId, childName: kid ? kid.name : 'น้อง',
       childAvatar: kid ? avEmoji_(kid.avatar) : '🧒', missionTitle: '⚡ ' + u.title, starsDisplay: starsDisplay });
-    var flexMsg = makeApprovalFlex_(submissionId, kid ? kid.name : 'น้อง', kid ? avEmoji_(kid.avatar) : '🧒', '⚡ ' + u.title, starsDisplay);
-    getAllRows_('Members').filter(function(m) { return String(m.family_id) === String(u.family_id) && m.role === 'parent' && m.line_user_id; })
-      .forEach(function(p) {
-        var ns = p.notify_submission;
-        if (ns !== false && ns !== 'false' && ns !== 'FALSE') { try { linePush_(p.line_user_id, [flexMsg]); } catch (e) {} }
-      });
     return { submitted: true, submissionId: submissionId };
   }
 
@@ -2764,6 +2316,6 @@ export function createCore(S) {
 
   const api = { getMemberByWebToken, webLookupFamily, webReconnect, webRegister, webJoinFamily, getChildDashboard, submitMission, redeemReward, spinWheel, getParentDashboard, acknowledgeRedemptions, giveReward, rewardSeen, checkRejectImpact, reviewSubmission, webSaveMission, webSaveReward, webDeleteMission, webDeleteReward, toggleSubmissionNotify, getDailySummary, getWeeklySummary, setWheelEnabled, setWheelPrizes, getWheelStatus, createUrgent, cancelUrgent, urgentSeen, acceptUrgent, submitUrgent, declineUrgent, sendGift, cancelGift, openGift, deductStars, undoDeduction, dedSeen, submitFix, reviewFix,
     questSeen, treeSeen, setTheme, claimQuest, getShop, buyItem, assignAvatar, wishItem, setFloor, setWall, setNest, saveRoom, setPets, hugEgg, hatchEgg, eggSeen, purpleSeen, newsSeen , socksState, socksStart, socksEnd, socksOpen, updateProfile };
-  return { api: api, urgentSweep: urgentSweep, handleLineEvent_: handleLineEvent_, saveDailySnapshot: saveDailySnapshot,
+  return { api: api, urgentSweep: urgentSweep, saveDailySnapshot: saveDailySnapshot,
     createFamily_: createFamily_, joinFamily: joinFamily };
 }

@@ -2585,7 +2585,7 @@ function showSettings() {
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
         <div>
           <div style="font-weight:600;font-size:0.9rem">📋 เด็กส่งภารกิจ</div>
-          <div style="font-size:0.8rem;color:var(--text-muted)">แจ้งเตือน + ปุ่มอนุมัติ (LINE / แอป)</div>
+          <div style="font-size:0.8rem;color:var(--text-muted)">แจ้งเตือน + ปุ่มอนุมัติ</div>
         </div>
         <label style="position:relative;display:inline-block;width:50px;height:28px;cursor:pointer">
           <input type="checkbox" id="toggle-notify-submission" ${isSubOn ? 'checked' : ''} onchange="toggleNotifySub(this.checked)" style="opacity:0;width:0;height:0">
@@ -2601,8 +2601,7 @@ function showSettings() {
         <span style="color:var(--success);font-weight:700;font-size:0.9rem">เปิด ✓</span>
       </div>
       <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px">
-        💡 ปิดแจ้งเตือนส่งภารกิจเพื่อประหยัดโควต้า LINE<br>
-        ยังอนุมัติได้จากในแอพตามปกติ
+        💡 ปิดแจ้งเตือนส่งภารกิจได้ ยังอนุมัติได้จากในแอพตามปกติ
       </p>
     </div>
     <div class="divider"></div>
@@ -6410,7 +6409,7 @@ function loadPush() {
     } else if (inLineApp()) {
       box('<p style="font-size:0.88rem">เปิดลิงก์นี้ใน Chrome หรือ Safari ก่อน (เบราว์เซอร์ในแอป LINE เปิดแจ้งเตือนไม่ได้)</p>');
     } else {
-      box('<p style="font-size:0.88rem">เบราว์เซอร์นี้ไม่รองรับแจ้งเตือน ใช้ LINE ตามเดิมได้เลย</p>');
+      box('<p style="font-size:0.88rem">เบราว์เซอร์นี้ไม่รองรับแจ้งเตือน ลองเปิดใน Chrome หรือ Safari</p>');
     }
     return;
   }
@@ -6437,18 +6436,11 @@ function renderPush(info, sub) {
     html += '<div style="font-weight:700;color:var(--success);margin-bottom:8px">✓ เครื่องนี้รับแจ้งเตือนแล้ว</div>' +
       '<div style="display:flex;gap:8px"><button class="chip-btn" onclick="testPush()">🔔 ทดสอบ</button><button class="chip-btn" style="color:var(--danger)" onclick="disablePush()">ปิดในเครื่องนี้</button></div>';
   } else {
-    html += '<p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px">เด็กส่งภารกิจหรือแลกรางวัล → แจ้งเตือนเด้งบนเครื่องนี้ทันที ฟรี ไม่กินโควต้า LINE</p>' +
+    html += '<p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px">เด็กส่งภารกิจหรือแลกรางวัล → แจ้งเตือนเด้งบนเครื่องนี้ทันที</p>' +
       '<button class="btn btn-primary" id="push-on-btn" onclick="enablePush()">🔔 เปิดแจ้งเตือนในเครื่องนี้</button>';
   }
   if (info.devices > 0) {
-    var opt = function (v, label, dis) {
-      var act = info.channel === v;
-      return '<button class="chip-btn" ' + (dis ? 'disabled style="opacity:.4"' : '') + ' onclick="setChannel(\'' + v + '\')" style="flex:1;' + (act ? 'background:var(--primary);color:#fff;border-color:var(--primary)' : '') + '">' + label + '</button>';
-    };
-    html += '<div style="margin-top:14px;font-weight:600;font-size:0.9rem">รับแจ้งเตือนทาง</div>' +
-      '<div style="display:flex;gap:6px;margin-top:6px">' + opt('app', '📲 แอป', false) + opt('both', 'ทั้งสอง', !info.hasLine) + opt('line', '💬 LINE', !info.hasLine) + '</div>' +
-      '<p style="font-size:0.78rem;color:var(--text-muted);margin-top:6px">' +
-      (info.channel === 'app' ? 'ไม่ส่ง LINE ให้คุณ (ประหยัดโควต้า) · ' : '') + 'เปิดไว้ ' + info.devices + ' เครื่อง</p>';
+    html += '<p style="font-size:0.78rem;color:var(--text-muted);margin-top:14px">เปิดแจ้งเตือนไว้ ' + info.devices + ' เครื่อง</p>';
     html += '<div style="margin-top:10px">' + (info.list || []).map(function (d) {
       var st = d.missed ? '<span style="color:#C2410C;font-weight:700">⚠️ แจ้งเตือนล่าสุดยังไม่ถึงเครื่อง (' + lastActiveText(d.lastSent) + ')</span>'
         : d.lastDelivered ? 'ถึงเครื่องล่าสุด ' + lastActiveText(d.lastDelivered)
@@ -6504,13 +6496,6 @@ function updateAppBadge(d) {
 
 function testPush() {
   authApi('pushTest').then(function (n) { toast('ส่งแล้ว ' + n + ' เครื่อง · รอสักครู่'); }).catch(function (e) { toast(e.message); });
-}
-
-function setChannel(ch) {
-  authApi('setNotifyChannel', [ch]).then(function () {
-    toast(ch === 'app' ? '📲 แจ้งเตือนทางแอปอย่างเดียว' : ch === 'line' ? '💬 แจ้งเตือนทาง LINE อย่างเดียว' : 'แจ้งเตือนทั้งสองทาง');
-    loadPush();
-  }).catch(function (e) { toast(e.message); });
 }
 
 // ---------- เข้าสู่ระบบด้วย LINE จากแอปบนหน้าจอโฮม ----------

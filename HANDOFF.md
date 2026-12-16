@@ -49,7 +49,7 @@
 Worker (src/index.js)
    ├─ /api/*        → core.js ผ่าน Store (โหลดข้อมูลครอบครัวเข้าหน่วยความจำ → แก้ → flush เป็น D1 batch)
    ├─ /auth/*       → auth.js (session, LINE Login, PIN/QR, รหัสผ่าน, push subscribe)
-   ├─ /line         → LINE Messaging webhook (ตรวจลายเซ็น)
+   ├─ /line         → (เลิกใช้ 16 ธ.ค. 2026) ตอบ OK เฉย ๆ จนกว่า KC จะปิด webhook ใน LINE Developers
    ├─ /ws           → Durable Object FamilyHub (1 ตัวต่อครอบครัว)
    ├─ /push/ack     → ใบตอบรับ Web Push จาก service worker
    ├─ /version      → เวอร์ชันที่ deploy อยู่
@@ -65,7 +65,7 @@ D1: ตารางทั้งหมดใน migrations/
 - `core.js` คือพอร์ตจาก `Code.gs` แบบคงพฤติกรรมเดิม จึงใช้ `var` และ `function` สไตล์ GAS และชื่อฟังก์ชันลงท้าย `_` = ภายใน
 - `store.js` จำลอง "ชีต" ในหน่วยความจำ: แต่ละตาราง = array ของ row object แล้ว flush การเปลี่ยนแปลงเป็น D1 batch เดียว
 - หน้าเว็บยังเรียก `google.script.run.withSuccessHandler(...).fn(args)` อยู่ แต่มี shim ใน `index.html` (ราวบรรทัด 825) แปลงเป็น `fetch('/api/fn')`
-- โค้ด GAS ที่ไม่ใช้แล้วยังค้างอยู่บางส่วน: `NO_LOCK` ใน core.js, `copyChildLink`, คำสั่ง `web_token` ผ่าน LINE (ยังไม่ได้ลบ รอ KC อนุมัติ)
+- โค้ด GAS ที่ไม่ใช้แล้วยังค้างอยู่บางส่วน: `NO_LOCK` ใน core.js, `copyChildLink`, (คำสั่งแชต LINE ลบแล้ว 16 ธ.ค.) · `web_token` ยังค้าง
 
 ---
 
@@ -77,7 +77,7 @@ D1: ตารางทั้งหมดใน migrations/
 | `src/core.js` | 1730 | ตรรกะธุรกิจทั้งหมด, `PUBLIC_API`, ภารกิจด่วน (~บรรทัด 1410+), ของขวัญ (~1660+) |
 | `src/store.js` | 290 | นิยามตาราง (`TABLES`), โหลดแบบ windowed, `flush()`, `ConflictError` |
 | `src/auth.js` | 850 | session cookie, LINE Login, PIN/QR เด็ก, username+password, recovery code, reset link, rate limit, push subscribe |
-| `src/push.js` | 200 | Web Push (VAPID + aes128gcm), `notifyApp()` แจ้งเตือนตามประเภทเหตุการณ์, กรอง LINE outbox |
+| `src/push.js` | 200 | Web Push (VAPID + aes128gcm), `notifyApp()` แจ้งเตือนตามประเภทเหตุการณ์ (ช่องทางแจ้งเตือนเดียว) |
 | `src/hub.js` | 60 | Durable Object `FamilyHub`: `/connect`, `/notify`, `/urgent-wake`, `alarm()` |
 | `src/urgent-run.js` | 22 | `runUrgentSweep()` ใช้ใน alarm มี retry เมื่อชนกัน |
 | `public/index.html` | 3940 | SPA ทั้งหมด (HTML+CSS+JS) หน้าเด็ก หน้าผู้ปกครอง หน้า login |
@@ -130,11 +130,11 @@ D1: ตารางทั้งหมดใน migrations/
 ### Secrets (ตั้งใน Cloudflare Dashboard → Worker → Settings → Variables and Secrets)
 | ชื่อ | ใช้ทำอะไร |
 |---|---|
-| `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET` | LINE Messaging API (แจ้งเตือนผู้ปกครองที่เลือกช่องทาง LINE) |
+| `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_CHANNEL_SECRET` | ~~LINE Messaging API~~ เลิกใช้แล้ว (16 ธ.ค. 2026) ลบออกจาก Cloudflare ได้ |
 | `LINE_LOGIN_CHANNEL_ID`, `LINE_LOGIN_CHANNEL_SECRET` | LINE Login |
-| `LINE_LOGIN_BOT_PROMPT` (ไม่บังคับ) | ชวนแอดเพื่อน LINE OA ตอน login |
+| `LINE_LOGIN_BOT_PROMPT` | เลิกใช้แล้ว (ไม่ชวนแอด OA ตอน login) ลบได้ |
 
-LINE webhook URL ใน LINE Developers ต้องชี้มาที่ `/line` (KC บอกว่าเปลี่ยนแล้ว แต่ยังไม่ได้ทดสอบส่งข้อความจริง)
+**แจ้งเตือน/แชต LINE เลิกใช้แล้ว (16 ธ.ค. 2026)** เพราะจะขึ้น App Store และใช้แจ้งเตือนของแอปเอง · เหลือ LINE Login อย่างเดียว (ผู้ปกครองทุกคนยังเข้าระบบด้วย LINE ห้ามเอาออก) · ปิด webhook/Messaging ใน LINE Developers ได้
 
 ---
 
@@ -142,7 +142,7 @@ LINE webhook URL ใน LINE Developers ต้องชี้มาที่ `/l
 
 - **Live update**: หลังเขียนข้อมูล Worker ส่ง `/notify` ไป FamilyHub → broadcast ทุก WebSocket ในครอบครัว → หน้าเว็บโหลดข้อมูลใหม่ (`Live` ใน index.html) ถ้ามี popup เปิดอยู่ (`Live.busy`) จะรอจนปิด
 - **Web Push**: `notifyApp(env, origin, events)` ใน push.js ส่งตามประเภทเหตุการณ์ เช่น `urgent_new`, `urgent_remind`, `gift_new` (ส่งถึงเด็ก) และ `gift_opened`, `urgent_declined`, `urgent_expired` (ส่งถึงผู้ปกครอง)
-- `Members.notify_channel`: `'app'` (ค่าเริ่มต้นถ้าไม่มี LINE) หรือ `'line'`
+- ช่องทางเดียว = แจ้งเตือนในแอป · `Members.notify_channel` ไม่ถูกอ่านแล้ว (คอลัมน์ค้างไว้ ไม่ต้อง migration) · `notify_submission` ยังใช้ (ปิดแจ้งเตือนส่งภารกิจรายคน) · เทสต์ `line-off.test.js`
 - เด็กก็รับ push ได้ (`kidPushSubscribe`) ถ้าเครื่องเป็นของผู้ปกครองอีกคนอยู่ จะถามยืนยันก่อน
 
 ---
@@ -448,7 +448,7 @@ npx wrangler d1 time-travel restore starbank-db --timestamp=2026-11-13T21:00:00+
 
 | เรื่อง | สถานะ |
 |---|---|
-| ทดสอบ LINE webhook `/line` (ให้ KC พิมพ์ "เว็บ" ใน OA แล้วดูผล) และแจ้งเตือนผ่าน LINE สำหรับภารกิจด่วน | ยังไม่ได้ทดสอบ |
+| แจ้งเตือน LINE | เลิกใช้แล้ว 16 ธ.ค. 2026 · ต่อไป: ขึ้น App Store (Capacitor + แจ้งเตือน iOS/Android + Sign in with Apple + ปุ่มลบบัญชี + นโยบายความเป็นส่วนตัว + repo private) |
 | ลบโค้ด GAS ที่ไม่ใช้ (`NO_LOCK`, `copyChildLink`, `web_token`) และเปลี่ยนการสมัครผ่าน LINE chat เป็นลิงก์ | เสนอแล้ว รออนุมัติ |
 | ลด request (หัวข้อ 11) | เสนอแล้ว เลื่อนไปก่อน |
 | จำกัดจำนวนครอบครัว + ตัวนับการใช้งาน + แจ้งเตือนเมื่อใกล้เต็ม | เสนอแล้ว ยังไม่ทำ |

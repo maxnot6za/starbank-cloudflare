@@ -1,7 +1,6 @@
-// แจ้งเตือนของแอปเอง (Web Push) — ฟรี ไม่กินโควตา LINE
+// แจ้งเตือนของแอปเอง (Web Push) — ช่องทางแจ้งเตือนเดียวของระบบ (เลิกใช้ LINE แล้ว)
 // - กุญแจ VAPID สร้างอัตโนมัติครั้งแรกแล้วเก็บใน D1 (ไม่ต้องตั้งค่าอะไรเพิ่ม)
 // - เข้ารหัสข้อความตามมาตรฐาน RFC 8291 (aes128gcm) ด้วย WebCrypto ไม่ใช้ไลบรารีภายนอก
-// - ผู้ปกครองเลือกช่องทางเองได้: 'line' (ค่าเดิม) · 'app' · 'both'
 
 const enc = new TextEncoder();
 function b64u(bytes) {
@@ -176,11 +175,9 @@ export async function notifyApp(env, origin, events) {
       continue;
     }
     const { results: parents } = await env.DB.prepare(
-      "SELECT member_id, line_user_id, notify_channel, notify_submission FROM Members WHERE family_id = ? AND role = 'parent'").bind(ev.familyId).all();
-    // ค่าเริ่มต้น: ผูก LINE = LINE (แบบเดิม) · ไม่ผูก LINE = แอป
-    const chOf = p => p.notify_channel || (p.line_user_id ? 'line' : 'app');
-    const want = parents.filter(p => (chOf(p) === 'app' || chOf(p) === 'both') &&
-      !(ev.type === 'submit' && p.notify_submission === 0)).map(p => p.member_id);
+      "SELECT member_id, notify_submission FROM Members WHERE family_id = ? AND role = 'parent'").bind(ev.familyId).all();
+    // แจ้งเตือนในแอปทางเดียว (เลิกใช้ LINE แล้ว 16 ธ.ค. 2026 · ไม่ดู notify_channel อีก)
+    const want = parents.filter(p => !(ev.type === 'submit' && p.notify_submission === 0)).map(p => p.member_id);
     if (!want.length) continue;
     const { results: subs } = await env.DB.prepare(
       `SELECT * FROM PushSubs WHERE member_id IN (${want.map(() => '?').join(',')})`).bind(...want).all();
@@ -214,17 +211,6 @@ export async function notifyTest(env, origin, memberId) {
   return subs.length;
 }
 
-// ผู้ปกครองที่เลือก "แอปอย่างเดียว" → ไม่ต้องส่ง LINE (push) ซ้ำ  ·  การตอบกลับในแชต LINE (reply) ไม่ตัด
-export async function filterLineOutbox(env, familyIds, outbox) {
-  if (!outbox.some(m => m.kind === 'push') || !familyIds.length) return outbox;
-  const { results } = await env.DB.prepare(
-    // ตัด LINE เฉพาะคนที่ยังมีเครื่องรับแจ้งเตือนแอปอยู่จริง (ถ้าเครื่องหายหมด → กลับไปได้ LINE เอง ไม่พลาดแจ้งเตือน)
-    `SELECT line_user_id FROM Members m WHERE notify_channel = 'app' AND line_user_id IS NOT NULL
-       AND EXISTS (SELECT 1 FROM PushSubs p WHERE p.member_id = m.member_id) AND family_id IN (${familyIds.map(() => '?').join(',')})`)
-    .bind(...familyIds).all();
-  const skip = new Set(results.map(r => r.line_user_id));
-  return outbox.filter(m => m.kind !== 'push' || !skip.has(m.to));
-}
 
 // กิจกรรมถุงเท้า: 18:00 (cron) แจ้งทุกเครื่องที่รับแจ้งเตือนว่าซานต้ามาแล้ว · ข้อความต่างกันตามว่าบ้านถึงขั้นถุงหรือยัง
 export async function notifySanta(env, nowMs) {
