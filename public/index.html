@@ -180,6 +180,12 @@
     .qr-box { display:flex; justify-content:center; padding:12px; background:#fff; border-radius:18px; margin:10px auto; max-width:260px; }
     .qr-box svg { width:100%; height:auto; }
     .btn-danger { background:var(--danger); color:#fff; }
+    .btn-danger:disabled { opacity:.35; cursor:not-allowed; }
+    .del-link { display:block; width:100%; margin-top:18px; padding:8px; background:none; border:0; color:var(--danger); font:inherit; font-weight:700; font-size:0.88rem; cursor:pointer; }
+    .del-opt { display:block; width:100%; text-align:left; border:2px solid var(--border); background:#fff; border-radius:16px; padding:12px 14px; margin-bottom:10px; font:inherit; color:inherit; cursor:pointer; }
+    .del-opt b { display:block; font-size:0.95rem; } .del-opt span { display:block; font-size:0.8rem; color:var(--text-muted); line-height:1.5; margin-top:3px; }
+    .del-opt.dz { border-color:#F3C4C6; } .del-opt.dz b { color:var(--danger); }
+    .del-list { background:#FDECEC; border-radius:14px; padding:10px 14px; font-size:0.85rem; line-height:1.7; margin:10px 0; } .del-list.keep { background:#E8F6F0; }
     .btn-outline {
       background:transparent; color:var(--primary); border:2px solid var(--primary);
     }
@@ -2646,7 +2652,7 @@ function showSettings() {
       <button type="button" class="sg-row" onclick="setsGo('look')"><span class="ic">🎨</span><span class="tx"><b>หน้าตาและกิจกรรม</b><small>ธีม · เสียงปุ่ม · กงล้อดาวนำโชค</small></span><span class="go" aria-hidden="true">›</span></button>
       <button type="button" class="sg-row" onclick="wnOpenAll()"><span class="ic">✨</span><span class="tx"><b>มีอะไรใหม่</b><small>ดูฟีเจอร์ล่าสุด และลองใช้ตามขั้นตอน</small></span><span class="go" aria-hidden="true">›</span></button>
       <button type="button" class="sg-row" onclick="showInstallGuide()"><span class="ic">📲</span><span class="tx"><b>วิธีติดตั้งแอปบนมือถือ</b><small>ส่งให้คนในบ้าน</small></span><span class="go" aria-hidden="true">›</span></button>
-      <button type="button" class="sg-row" onclick="setsGo('me')"><span class="ic">👤</span><span class="tx"><b>บัญชีของฉัน</b><small>ออกจากระบบ</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="setsGo('me')"><span class="ic">👤</span><span class="tx"><b>บัญชีของฉัน</b><small>ออกจากระบบ · ลบบัญชี</small></span><span class="go" aria-hidden="true">›</span></button>
       <div style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:14px"><div id="version-slot" style="display:inline">เวอร์ชัน ${esc(appVersionLabel())}</div></div>
     </div>
     <div class="sg" data-g="sum">
@@ -2692,6 +2698,8 @@ function showSettings() {
       🚪 ออกจากระบบ (เครื่องนี้)
     </button>
     <div style="text-align:center;margin-top:10px"><a href="#" onclick="closeModal();loadParentDashboard();toast('โหลดข้อมูลใหม่แล้ว');return false" style="font-size:0.8rem;color:var(--text-muted)">🔄 โหลดข้อมูลใหม่ (ถ้าหน้าจอไม่อัปเดต)</a></div>
+    <button type="button" class="del-link" onclick="openDeleteAccount()">🗑️ ลบบัญชี</button>
+    <div style="text-align:center;font-size:0.75rem;color:var(--text-muted)">ลบบัญชีของคุณ หรือข้อมูลทั้งครอบครัว</div>
     </div>
     </div>
   `);
@@ -2705,6 +2713,45 @@ function setsGo(g) {
   r.setAttribute('data-g', g || ''); document.getElementById('sg-title').textContent = SET_TITLES[g] || '⚙️ ตั้งค่า';
   var m = document.getElementById('modal-content'); if (m) m.scrollTop = 0;
 }
+// ---- ลบบัญชี (ผู้ปกครอง) · ลบทันที ต้องพิมพ์ "ลบ" ----
+function openDeleteAccount() {
+  authApi('deleteAccountInfo').then(function (info) {
+    var names = info.members.map(function (m) { return esc(m.name); }).join(' ');
+    openModal('<h2>🗑️ ลบบัญชี</h2>' +
+      (info.otherParent ? '<button type="button" class="del-opt" onclick="delConfirm(\'me\')"><b>ลบเฉพาะบัญชีของฉัน</b><span>ผู้ปกครองคนอื่นยังใช้ต่อได้ · ลูก ดาว และห้องของบ้านอยู่ครบ</span></button>' : '') +
+      '<button type="button" class="del-opt dz" onclick="delConfirm(\'family\')"><b>ลบทั้งครอบครัว</b><span>ลบทุกคนในบ้าน (' + names + ') และข้อมูลทั้งหมด</span></button>' +
+      (info.otherParent ? '' : '<p style="font-size:0.8rem;color:var(--text-muted);text-align:center">คุณเป็นผู้ปกครองคนเดียวในบ้าน จึงลบได้ทั้งครอบครัวเท่านั้น</p>') +
+      '<button class="btn btn-outline" style="margin-top:6px" onclick="closeModal();showSettings()">ยกเลิก</button>');
+    window.__delInfo = info;
+  }).catch(function (e) { toast(e.message); });
+}
+function delConfirm(mode) {
+  var info = window.__delInfo || { members: [] }, me = mode === 'me';
+  openModal('<h2>' + (me ? 'ลบบัญชีของฉัน?' : 'ลบทั้งครอบครัว?') + '</h2>' +
+    '<div class="del-list"><b>จะถูกลบ</b><br>' + (me
+      ? 'ชื่อ ตัวการ์ตูน วันเกิดของคุณ · การผูก LINE / รหัสผ่าน · เครื่องที่รับแจ้งเตือน · ออกจากระบบทุกเครื่อง'
+      : 'สมาชิก ' + info.members.length + ' คน · ดาว ภารกิจ รางวัล ของขวัญ ประวัติทั้งหมด · ห้อง ไข่ สัตว์เลี้ยง ของในร้าน ดาวม่วง · ทุกคนออกจากระบบ') + '</div>' +
+    (me ? '<div class="del-list keep"><b>ยังอยู่</b><br>ลูก ดาว ภารกิจ และห้องของบ้าน · ประวัติที่คุณเคยอนุมัติขึ้นเป็น "ผู้ปกครอง (ลบบัญชีแล้ว)"</div>' : '') +
+    '<p style="font-size:0.88rem;text-align:center;margin:12px 0 6px">พิมพ์คำว่า <b>ลบ</b> เพื่อยืนยัน · ลบแล้วกู้คืนไม่ได้</p>' +
+    '<div class="form-group"><input type="text" id="del-word" placeholder="ลบ" style="text-align:center" autocomplete="off" oninput="document.getElementById(\'del-go\').disabled = this.value.trim() !== \'ลบ\'"></div>' +
+    '<button class="btn btn-danger" id="del-go" style="margin-top:10px" disabled onclick="doDeleteAccount(\'' + mode + '\')">ลบถาวร</button>' +
+    '<button class="btn btn-outline" style="margin-top:8px" onclick="openDeleteAccount()">ย้อนกลับ</button>');
+}
+function doDeleteAccount(mode) {
+  var b = document.getElementById('del-go'), w = document.getElementById('del-word').value;
+  b.disabled = true; b.textContent = 'กำลังลบ…';
+  authApi('deleteAccount', [mode, w]).then(function () {
+    pauseMusic();
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); } catch (e) {}
+    try { localStorage.removeItem('starbank_member'); } catch (e) {}
+    currentMember = null; dashboardData = null;
+    document.getElementById('nav-child').style.display = 'none';
+    document.getElementById('nav-parent').style.display = 'none';
+    showScreen('welcome');
+    openModal('<div style="text-align:center;padding:10px 0"><div style="font-size:3rem">👋</div><h2>ลบเรียบร้อย</h2><p style="color:var(--text-muted);line-height:1.7">ออกจากระบบแล้ว · ข้อมูลถูกลบจากเซิร์ฟเวอร์แล้ว<br>ขอบคุณที่ใช้ธนาคารดาว</p><button class="btn btn-outline" onclick="closeModal()">ปิด</button></div>');
+  }).catch(function (e) { b.disabled = false; b.textContent = 'ลบถาวร'; toast(e.message, 4000); });
+}
+
 function doLogout() {
   authApi('logout').catch(function () {});
   pauseMusic();

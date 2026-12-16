@@ -225,7 +225,7 @@ export async function notifySanta(env, nowMs) {
   const { results: tot } = await env.DB.prepare("SELECT family_id, SUM(socks) AS n FROM SocksPlays WHERE season = ? AND day = ? AND status = 'done' GROUP BY family_id").bind(season, today).all();
   // "มีถุงรอเปิด" ต้องถึงขั้นถุงเล็กจริง (คู่ต่อคน × จำนวนสมาชิก · เหมือน socksTiers_ ใน core.js) และยังไม่ได้เปิดถุงของวันนี้
   const small = Number(((Array.isArray(c.tiers) && c.tiers.length) ? c.tiers : [15])[0]) || 15;
-  const { results: mem } = await env.DB.prepare('SELECT family_id, COUNT(*) AS n FROM Members GROUP BY family_id').all();
+  const { results: mem } = await env.DB.prepare("SELECT family_id, COUNT(*) AS n FROM Members WHERE role IN ('parent','child') GROUP BY family_id").all();
   const k = Number(c.tierPeople) || 0;   // เหมือน socksPeople_ ใน core.js: ไม่เกินจำนวนสมาชิกจริง
   const members = new Map(mem.map(r => { const n = Number(r.n) || 1; return [String(r.family_id), k > 0 ? Math.min(n, k) : n]; }));
   const { results: opened } = await env.DB.prepare("SELECT family_id FROM SocksBags WHERE season = ? AND day = ? AND kind = 'bag'").bind(season, today).all();

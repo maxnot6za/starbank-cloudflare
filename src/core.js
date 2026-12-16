@@ -114,7 +114,7 @@ export function createCore(S) {
   }
 
   function getFamilyMembers_(familyId) {
-    return getAllRows_('Members').filter(m => String(m.family_id) === String(familyId));
+    return getAllRows_('Members').filter(m => String(m.family_id) === String(familyId) && m.role !== 'gone');   // gone = ผู้ปกครองที่ลบบัญชีแล้ว (เก็บแถวไว้ให้ประวัติอ่านชื่อได้)
   }
 
   function updateMemberName_(memberId, newName) {

@@ -117,7 +117,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   ok(fb2.x < 30 && !(await mom.isVisible('#modal-content h2:has-text("สร้างภารกิจด่วน")')), 'ลากปุ่ม → ชิดซ้าย ไม่เปิดหน้าสร้าง', fb2);
   await mom.reload(); await ready(mom); await mom.waitForTimeout(800);
   ok((await mom.locator('#urg-fab').boundingBox()).x < 30, 'เปิดใหม่ ปุ่มอยู่ที่เดิม');
-  await mom.click('.hdr-btn[aria-label="ตั้งค่า"]'); await mom.click('#modal-content .set-link');
+  await mom.click('.hdr-btn[aria-label="ตั้งค่า"]'); await mom.click('#modal-content .sg-row:has-text("สรุป")'); await mom.click('#modal-content .set-link:has-text("สรุปรายวัน")');
   await mom.waitForTimeout(800);
   ok(!(await mom.isVisible('#modal-content .set-link')), 'ตั้งค่า → สรุปรายวัน เปิดได้');
   await mom.evaluate(() => { try { closeModal(); } catch (e) {} parentNav('home'); });

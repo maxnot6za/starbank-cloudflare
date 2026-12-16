@@ -444,11 +444,17 @@ npx wrangler d1 time-travel restore starbank-db --timestamp=2026-11-13T21:00:00+
 
 ---
 
+### 8.21 ลบบัญชี (16 ธ.ค. 2026 · App Store บังคับ)
+- ⚙️ ตั้งค่า (ผู้ปกครอง) → 🗑️ ลบบัญชี → `openDeleteAccount` → พิมพ์ "ลบ" → `authApi('deleteAccount', [mode, 'ลบ'])` · ลบทันที กู้คืนไม่ได้ (KC เลือก) · ลูกลบไม่ได้
+- `mode 'me'` (ต้องมีผู้ปกครองอีกคน): แถว Members เหลือ `role='gone'` ชื่อ "ผู้ปกครอง (ลบบัญชีแล้ว)" ล้าง LINE/username/รหัส/วันเกิด · ลบ Sessions/AuthTokens/PushSubs/PushLog/Presence/LineState ของคนนั้น · `getFamilyMembers_` ไม่นับ `gone` · ประวัติเดิมยังอ่านชื่อได้
+- `mode 'family'`: ลบทุกแถว `family_id` นั้นใน `FAMILY_TABLES` (auth.js) + PushLog/ChildStats/LineState ของสมาชิก + Members + Families ใน batch เดียว · **เพิ่มตารางใหม่ที่มี family_id → ใส่ใน `FAMILY_TABLES`** (เทสต์ `delete-account.test.js` ฟ้องถ้าลืม และเช็กว่าบ้านอื่นไม่เปลี่ยนสักแถว)
+- นโยบายความเป็นส่วนตัว: KC ให้รอทำตอนซื้อโดเมน (ต้องใช้ชื่อผู้ให้บริการ + อีเมลติดต่อ)
+
 ## 12. งานค้าง / เรื่องที่ยังไม่ตัดสินใจ
 
 | เรื่อง | สถานะ |
 |---|---|
-| แจ้งเตือน LINE | เลิกใช้แล้ว 16 ธ.ค. 2026 · ต่อไป: ขึ้น App Store (Capacitor + แจ้งเตือน iOS/Android + Sign in with Apple + ปุ่มลบบัญชี + นโยบายความเป็นส่วนตัว + repo private) |
+| ขึ้น App Store | แจ้งเตือน LINE เลิกแล้ว · ลบบัญชีทำแล้ว (8.21) · เหลือ: repo private (KC ต้องกดเองใน GitHub), นโยบายความเป็นส่วนตัว (รอโดเมน), Capacitor + แจ้งเตือน iOS/Android, Sign in with Apple |
 | ลบโค้ด GAS ที่ไม่ใช้ (`NO_LOCK`, `copyChildLink`, `web_token`) และเปลี่ยนการสมัครผ่าน LINE chat เป็นลิงก์ | เสนอแล้ว รออนุมัติ |
 | ลด request (หัวข้อ 11) | เสนอแล้ว เลื่อนไปก่อน |
 | จำกัดจำนวนครอบครัว + ตัวนับการใช้งาน + แจ้งเตือนเมื่อใกล้เต็ม | เสนอแล้ว ยังไม่ทำ |
