@@ -152,6 +152,19 @@
     .seg { display:flex; gap:6px; margin:4px 0 14px; }
     .seg button { flex:1; padding:9px; border-radius:12px; border:2px solid var(--border); background:#fff; font-weight:700; font-size:0.85rem; color:var(--text); }
     .seg button.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+    /* หน้าแรก: แถบเลือก ผู้ปกครอง | เด็ก · ปุ่มสีเขียวเลื่อนตามที่เลือก */
+    .wl-who { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:0; margin:20px 0 12px; padding:4px; background:#fff; border-radius:18px; box-shadow:var(--shadow); }
+    .wl-who .wl-q { position:absolute; top:-22px; left:6px; font-size:.82rem; font-weight:700; color:var(--text-muted); }
+    .wl-who::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:14px; background:var(--mint); box-shadow:0 3px 0 var(--mint-dark); transform:translateX(calc(var(--i) * 100%)); transition:transform .28s cubic-bezier(.3,1.3,.5,1); }
+    .wl-who button { position:relative; z-index:1; border:0; background:none; font:inherit; font-weight:700; font-size:1rem; color:var(--text-muted); min-height:48px; border-radius:14px; cursor:pointer; transition:color .2s; }
+    .wl-who button.on { color:#fff; }
+    .wl-who button:focus-visible { outline:3px solid var(--purple,#8B5CF6); outline-offset:2px; }
+    .wl-pane { margin-top:0; animation:wlIn .25s ease-out; } @keyframes wlIn { from { opacity:0; transform:translateY(6px); } }
+    @media (prefers-reduced-motion:reduce) { .wl-who::before, .wl-pane { transition:none; animation:none; } }
+    .shop-intro { display:flex; gap:10px; align-items:flex-start; background:linear-gradient(135deg,#F4EEFF,#FFFFFF); border:2px solid #E3D6FF; border-radius:18px; padding:12px; margin:10px 0; }
+    .shop-intro .si-ic { flex:none; width:38px; height:38px; border-radius:12px; background:#fff; display:grid; place-items:center; font-size:1.2rem; color:#6D44D6; box-shadow:0 2px 6px #6D44D61f; }
+    .shop-intro .si-tx { flex:1; min-width:0; font-size:.86rem; line-height:1.55; color:var(--text); } .shop-intro .si-tx > b:first-child { display:block; color:#5B3AA8; font-size:.95rem; }
+    .shop-intro .si-ok { flex:none; align-self:flex-end; border:0; border-radius:99px; background:#6D44D6; color:#fff; font:inherit; font-weight:700; font-size:.82rem; padding:8px 12px; min-height:36px; cursor:pointer; }
     .install-card { margin-top:20px; background:linear-gradient(135deg,#FFF4D6,#FFFFFF); border:2px solid var(--gold); }
     .install-card h3 { margin-bottom:6px; }
     .guide-tabs { display:flex; gap:8px; margin:6px 0 14px; }
@@ -559,6 +572,17 @@
     .urg-ontime{display:inline-block;background:#E3F5EE;color:#1F7A5C;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:700;margin-right:4px}
     .rh-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
     .rh-row.urg{border-left:4px solid #FF5A36;background:#FFF6F2;border-radius:8px;padding:10px 8px;margin:4px 0}
+    #set-root .sg { display:none; } #set-root[data-g="sum"] .sg[data-g="sum"], #set-root[data-g="acc"] .sg[data-g="acc"], #set-root[data-g="ntf"] .sg[data-g="ntf"], #set-root[data-g="look"] .sg[data-g="look"], #set-root[data-g="me"] .sg[data-g="me"] { display:block; animation:wlIn .22s ease-out; }
+    #set-root:not([data-g=""]) .sg-menu, #set-root:not([data-g=""]) > .card { display:none; }
+    .sg-head { display:flex; align-items:center; gap:8px; justify-content:center; position:relative; margin-bottom:12px; } .sg-head h2 { margin:0; }
+    .sg-back { position:absolute; left:0; width:40px; height:40px; border-radius:50%; border:1.5px solid var(--border); background:#fff; font:inherit; font-size:1.4rem; line-height:1; color:var(--text); cursor:pointer; display:none; }
+    #set-root:not([data-g=""]) .sg-back { display:block; }
+    .sg-menu { display:grid; gap:8px; margin-top:12px; }
+    .sg-row { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; min-height:62px; border:1.5px solid var(--border); background:#fff; border-radius:16px; font:inherit; color:var(--text); cursor:pointer; transition:transform .12s; }
+    .sg-row:active { transform:scale(.98); }
+    .sg-row .ic { flex:none; width:40px; height:40px; border-radius:13px; background:var(--bg); display:grid; place-items:center; font-size:1.3rem; }
+    .sg-row .tx { flex:1; min-width:0; line-height:1.3; } .sg-row .tx b { display:block; font-size:.98rem; } .sg-row .tx small { display:block; color:var(--text-muted); font-size:.78rem; margin-top:2px; }
+    .sg-row .go { flex:none; color:var(--text-muted); font-size:1.3rem; }
     .set-link{margin-top:12px;width:100%;display:flex;align-items:center;gap:10px;padding:14px;border:1.5px solid var(--border);background:#fff;border-radius:14px;font:inherit;font-weight:700;font-size:1rem;color:var(--text);cursor:pointer}
     /* ===== หน้าหลักแบบใหม่ (ทดลอง) ===== */
     body.ui2 #screen-parent-home.active { display:flex; flex-direction:column; }
@@ -947,7 +971,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     .inv-slot img { width:100%; height:100%; object-fit:contain; }
     .stage-wall { position:absolute; left:0; right:0; top:0; bottom:calc(var(--floor-h,30px) - 4px); background:var(--wl) repeat-x left bottom / auto 100%; }
     /* มีแถบตัวละคร → ยกพื้นหลังธีมขึ้นเหนือแถบ (ไม่ให้ผนัง/พื้นบังฉาก) */
-    body.has-strip .xmas-scene { height:calc(100dvh - var(--nav-h) - var(--strip-h) + 4px); }
+    body.has-strip .xmas-scene { height:calc(100dvh - var(--nav-h) - var(--strip-h) + 4px); } body.has-strip.strip-away .xmas-scene { height:calc(100dvh - var(--nav-h) + 4px); }
     .stage-floor { height:var(--floor-h,30px); background:var(--fl) repeat-x left bottom / auto 100%; }
     #avatar-strip .stage-floor { position:absolute; left:0; right:0; bottom:0; z-index:0; }
     #avatar-strip .stage-decor { position:absolute; bottom:calc(var(--floor-h,30px) - 8px); width:44px; height:44px; margin-left:-22px; object-fit:contain; z-index:0; }
@@ -1205,6 +1229,9 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     /* จอกว้าง (iPad): ห้องทั้งห้องขยาย k เท่า (ตัวละคร/ของ/ไข่ใหญ่ขึ้นพร้อมกัน) · ข้างในยังเป็นห้องสูง 96px กว้าง 100vw/k */
     #avatar-strip.zk { right:auto; width:calc(100vw / var(--room-k)); height:96px; transform:scale(var(--room-k)); transform-origin:left bottom; }
     #avatar-strip.on { display:block; }
+    body.strip-away #avatar-strip.on { display:none; }
+    body.has-strip.strip-away .screen { padding-bottom:calc(var(--nav-h) + 36px); }
+    body.has-strip.strip-away #urg-fab { bottom:calc(var(--nav-h) + 14px); }
     #avatar-strip .sa-actor { bottom:4px; }
     body.has-strip .screen { padding-bottom:calc(var(--nav-h) + var(--strip-h) + 36px); }
   </style>
@@ -1251,9 +1278,15 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
   <!-- ติดตั้งแอปลงมือถือ (ซ่อนเมื่อเปิดจากไอคอนบนหน้าจอโฮมแล้ว) -->
   <div class="card install-card" id="install-card" hidden></div>
 
+  <!-- เลือกก่อนว่าเป็นใคร แล้วแสดงเฉพาะส่วนนั้น (รีวิว UX ข้อ 2) -->
+  <div class="wl-who" role="tablist" aria-label="ฉันเป็น" style="--i:0">
+    <span class="wl-q">ฉันเป็น…</span>
+    <button type="button" role="tab" id="wl-tab-p" aria-selected="true" class="on" onclick="wlRole('p')">👨‍👩‍👧 ผู้ปกครอง</button>
+    <button type="button" role="tab" id="wl-tab-k" aria-selected="false" onclick="wlRole('k')">🧒 เด็ก</button>
+  </div>
+
   <!-- ผู้ปกครอง: LINE Login -->
-  <div class="card" style="margin-top:20px">
-    <h3>👨‍👩‍👧 ผู้ปกครอง</h3>
+  <div class="card wl-pane" id="wl-p" role="tabpanel">
     <a class="btn btn-line" style="margin-top:6px" href="/auth/line/start" data-no-fe onclick="return lineLoginClick(event)">
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 3C6.48 3 2 6.58 2 11c0 3.96 3.54 7.28 8.32 7.9.32.07.77.21.88.49.1.25.07.65.03.9l-.14.85c-.04.25-.2.98.86.53 1.06-.44 5.7-3.36 7.78-5.75C21.17 14.38 22 12.8 22 11c0-4.42-4.48-8-10-8z"/></svg>
       เข้าสู่ระบบด้วย LINE
@@ -1269,9 +1302,9 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
   </div>
 
   <!-- เด็ก: รหัสครอบครัว + รูป + PIN -->
-  <div class="card">
-    <h3>🧒 สำหรับเด็ก</h3>
-    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">กรอกรหัสครอบครัว (ขอจากพ่อแม่)</p>
+  <div class="card wl-pane" id="wl-k" role="tabpanel" hidden>
+    <p style="font-size:0.95rem;font-weight:700;margin-bottom:4px">กรอกรหัสครอบครัว</p>
+    <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px">ขอรหัส 6 หลักจากพ่อแม่ (อยู่ในตั้งค่าของพ่อแม่) หรือให้พ่อแม่เปิด QR ให้สแกน</p>
     <div class="form-group">
       <input type="text" id="join-code-input" placeholder="รหัส 6 หลัก" maxlength="6" autocomplete="off"
         style="text-transform:uppercase; text-align:center; letter-spacing:6px; font-size:1.3rem; font-weight:700">
@@ -1585,6 +1618,8 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const el = document.getElementById('screen-' + id);
   if (el) el.classList.add('active');
+  // แถบห้องอยู่เฉพาะหน้าหลัก · หน้าอื่นเนื้อหาได้เต็มจอ (รีวิว UX ข้อ 11)
+  document.body.classList.toggle('strip-away', !/^(parent|child)-home$/.test(id));
   if (typeof urgFabShow === 'function') urgFabShow();
 }
 
@@ -2596,25 +2631,30 @@ function showSettings() {
   var notifySub = d.member.notify_submission;
   var isSubOn = (notifySub !== false && notifySub !== 'false' && notifySub !== 'FALSE');
   openModal(`
-    <h2>⚙️ ตั้งค่า</h2>
+    <div id="set-root" data-g="">
+    <div class="sg-head"><button type="button" class="sg-back" onclick="setsGo('')" aria-label="กลับไปเมนูตั้งค่า">‹</button><h2 id="sg-title">⚙️ ตั้งค่า</h2></div>
     <div class="card" style="box-shadow:none;background:var(--bg)">
       <h3>🏠 ครอบครัว: ${esc(d.family.family_name)}</h3>
       <div class="info-row"><span>รหัสครอบครัว (เด็กใช้เข้าระบบ)</span><strong style="letter-spacing:3px">${joinCode}</strong></div>
       <div class="info-row"><span>สมาชิกทั้งหมด</span><span>${d.members.length} คน</span></div>
     </div>
-    <button type="button" class="set-link" onclick="openFamilyProfiles()"><span style="font-size:1.3rem">👨‍👩‍👧</span><span style="flex:1;text-align:left">สมาชิกครอบครัว<small>รูปโปรไฟล์ ชื่อ สีประจำตัว วันเกิด</small></span>›</button>
+    <div class="sg-menu">
+      <button type="button" class="sg-row" onclick="openFamilyProfiles()"><span class="ic">👨‍👩‍👧</span><span class="tx"><b>สมาชิกครอบครัว</b><small>รูปโปรไฟล์ ชื่อ สีประจำตัว วันเกิด</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="setsGo('sum')"><span class="ic">📊</span><span class="tx"><b>สรุป</b><small>สรุปสัปดาห์ · สรุปรายวัน</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="setsGo('acc')"><span class="ic">🔐</span><span class="tx"><b>การเข้าระบบและเครื่อง</b><small>PIN/QR ของลูก · LINE/รหัสผ่าน · เพิ่มเด็ก · เชิญผู้ปกครอง · เครื่องที่เข้าระบบ</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="setsGo('ntf')"><span class="ic">🔔</span><span class="tx"><b>แจ้งเตือน</b><small>เปิดในเครื่องนี้ · เรื่องที่จะแจ้ง</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="setsGo('look')"><span class="ic">🎨</span><span class="tx"><b>หน้าตาและกิจกรรม</b><small>ธีม · เสียงปุ่ม · กงล้อดาวนำโชค</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="wnOpenAll()"><span class="ic">✨</span><span class="tx"><b>มีอะไรใหม่</b><small>ดูฟีเจอร์ล่าสุด และลองใช้ตามขั้นตอน</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="showInstallGuide()"><span class="ic">📲</span><span class="tx"><b>วิธีติดตั้งแอปบนมือถือ</b><small>ส่งให้คนในบ้าน</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="setsGo('me')"><span class="ic">👤</span><span class="tx"><b>บัญชีของฉัน</b><small>ออกจากระบบ</small></span><span class="go" aria-hidden="true">›</span></button>
+      <div style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:14px"><div id="version-slot" style="display:inline">เวอร์ชัน ${esc(appVersionLabel())}</div></div>
+    </div>
+    <div class="sg" data-g="sum">
     <button type="button" class="set-link" onclick="closeModal();showWeekly()"><span style="font-size:1.3rem">🗓️</span><span style="flex:1;text-align:left">สรุปสัปดาห์<small>7 วันที่ผ่านมา เทียบกับสัปดาห์ก่อน</small></span>›</button>
     <button type="button" class="set-link" onclick="closeModal();openSummary()"><span style="font-size:1.3rem">📊</span><span style="flex:1;text-align:left">สรุปรายวัน<small>ลูกทำอะไรไปบ้างวันนี้</small></span>›</button>
-    <button type="button" class="set-link" onclick="wnOpenAll()"><span style="font-size:1.3rem">✨</span><span style="flex:1;text-align:left">มีอะไรใหม่<small>ดูฟีเจอร์ล่าสุด และลองใช้ตามขั้นตอน</small></span><b>›</b></button>
-    <button type="button" class="set-link" onclick="sfxToggle(this)"><span style="font-size:1.3rem">🔊</span><span style="flex:1;text-align:left">เสียงตอนกดปุ่ม<small>เปลี่ยนแค่เครื่องนี้</small></span><b class="sfx-st">${sfxOn() ? 'เปิด' : 'ปิด'}</b></button>
-    
-    <div class="divider"></div>
-    <div id="theme-slot">${themeCard()}</div>
-    <div class="divider"></div>
-    <div id="access-slot"><div class="loading">⏳ กำลังโหลด...</div></div>
-    <div class="divider"></div>
-    <div id="wheel-settings-slot">${wheelSettingsCard()}</div>
-    <div class="divider"></div>
+    </div>
+    <div class="sg" data-g="acc"><div id="access-slot"><div class="loading">⏳ กำลังโหลด...</div></div></div>
+    <div class="sg" data-g="ntf">
     <div id="push-slot"></div>
     <div class="card" style="box-shadow:none;background:var(--bg)">
       <h3>🔔 แจ้งเตือนเรื่องไหนบ้าง</h3>
@@ -2640,17 +2680,31 @@ function showSettings() {
         💡 ปิดแจ้งเตือนส่งภารกิจได้ ยังอนุมัติได้จากในแอพตามปกติ
       </p>
     </div>
+    </div>
+    <div class="sg" data-g="look">
+    <div id="theme-slot">${themeCard()}</div>
+    <button type="button" class="set-link" onclick="sfxToggle(this)"><span style="font-size:1.3rem">🔊</span><span style="flex:1;text-align:left">เสียงตอนกดปุ่ม<small>เปลี่ยนแค่เครื่องนี้</small></span><b class="sfx-st">${sfxOn() ? 'เปิด' : 'ปิด'}</b></button>
     <div class="divider"></div>
+    <div id="wheel-settings-slot">${wheelSettingsCard()}</div>
+    </div>
+    <div class="sg" data-g="me">
     <button class="btn btn-outline" style="color:var(--danger);border-color:var(--danger)" onclick="doLogout()">
       🚪 ออกจากระบบ (เครื่องนี้)
     </button>
-    <div style="text-align:center;margin-top:12px"><a href="#" onclick="showInstallGuide();return false" style="font-size:0.85rem;color:var(--primary);font-weight:700">📲 วิธีติดตั้งแอปบนมือถือ (ส่งให้คนในบ้าน)</a></div>
     <div style="text-align:center;margin-top:10px"><a href="#" onclick="closeModal();loadParentDashboard();toast('โหลดข้อมูลใหม่แล้ว');return false" style="font-size:0.8rem;color:var(--text-muted)">🔄 โหลดข้อมูลใหม่ (ถ้าหน้าจอไม่อัปเดต)</a></div>
-    <div id="version-slot" style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:16px">เวอร์ชัน ${esc(appVersionLabel())}</div>
+    </div>
+    </div>
   `);
   checkAppVersion();
 }
 
+// ตั้งค่าแบ่งหมวด: เมนูหลัก → หน้าย่อย (รีวิว UX ข้อ 19) · ทุกหมวดอยู่ในหน้าต่างเดียว ซ่อน/แสดงด้วย data-g
+var SET_TITLES = { sum: '📊 สรุป', acc: '🔐 การเข้าระบบและเครื่อง', ntf: '🔔 แจ้งเตือน', look: '🎨 หน้าตาและกิจกรรม', me: '👤 บัญชีของฉัน' };
+function setsGo(g) {
+  var r = document.getElementById('set-root'); if (!r) return;
+  r.setAttribute('data-g', g || ''); document.getElementById('sg-title').textContent = SET_TITLES[g] || '⚙️ ตั้งค่า';
+  var m = document.getElementById('modal-content'); if (m) m.scrollTop = 0;
+}
 function doLogout() {
   authApi('logout').catch(function () {});
   pauseMusic();
@@ -3951,7 +4005,7 @@ function urgFabPlace(b) {
 // ตำแหน่งต่ำสุดของปุ่ม = เหนือแถบห้อง (ถ้ามี) ไม่งั้นเหนือเมนูล่าง
 function urgFabFloor() {
   var strip = document.getElementById('avatar-strip'), nav = document.getElementById('nav-parent');
-  var top = strip && strip.classList.contains('on') ? strip.getBoundingClientRect().top : (nav ? nav.getBoundingClientRect().top : window.innerHeight - 70);
+  var top = strip && strip.classList.contains('on') && !document.body.classList.contains('strip-away') ? strip.getBoundingClientRect().top : (nav ? nav.getBoundingClientRect().top : window.innerHeight - 70);
   var b = document.getElementById('urg-fab');
   return top - ((b && b.offsetHeight) || 62) - 14;
 }
@@ -4628,7 +4682,7 @@ function ui2Toggle() {
 function ui2Goal(g) {
   // ผู้ปกครอง: เป้าหมายบ้าน หรือของลูกคนแรก · ลูก: เป้าหมายที่เซิร์ฟเวอร์เลือกให้แล้ว (ของตัวเอง → ของบ้าน) ไม่มี kidGoals
   var x = g && !g.none ? (g.home || !g.kidGoals ? g : g.kidGoals[0]) : null;
-  if (!x) return '<div class="u2-goal"><div style="flex:1">🎯 ยังไม่มีเป้าหมาย · ให้ลูกกด 💜 อยากได้ ในร้าน</div><button onclick="goShop()">ไปร้าน ›</button></div>';
+  if (!x) return '<div class="u2-goal"><div style="flex:1">🎯 ลูกยังไม่ได้เลือกของที่อยากได้</div><button onclick="goShop()">ไปร้าน ›</button></div>';
   return '<div class="u2-goal"><div style="flex:1;min-width:0">🎯 เป้าหมาย <b>' + esc(x.name) + '</b> · ' + (x.left ? 'อีก ' + x.left : 'พอซื้อแล้ว!') +
     '<div class="u2-bar"><b style="width:' + Math.min(100, x.have / x.price * 100) + '%"></b></div></div><button onclick="goShop()">ไปร้าน ›</button></div>';
 }
@@ -5198,7 +5252,7 @@ function ppGoalLabel(g) {
 function ppGoalBar(g) {
   if (!g) return '';
   if (g.none) return '<button type="button" class="pp-bar" onclick="goShop()"><span class="pic">💜</span><span class="gt">' +
-    (currentMember.role === 'child' ? '<b>อยากได้อะไร?</b> แตะเลือกในร้าน' : '<b>ยังไม่มีเป้าหมาย</b> · ให้ลูกกด 💜 อยากได้ ในร้าน') + '</span></button>';
+    (currentMember.role === 'child' ? '<b>อยากได้อะไร?</b> แตะเลือกในร้าน' : '<b>ลูกยังไม่ได้เลือกของที่อยากได้</b> · ลูกกด 💜 อยากได้ ในร้าน แล้วจะขึ้นตรงนี้') + '</span></button>';
   var row = function (x) {
     var pic = x.art ? '<img src="' + decorUrl(x.art) + '" alt="">' : '<span data-pp-sprite="' + esc(x.sprite) + '" style="width:26px;height:26px">' + (x.kind === 'pet' ? '🐾' : '🧸') + '</span>';
     return '<button type="button" class="pp-bar" onclick="goShop()"><span class="pic">' + pic + '</span><span class="gt"><b>' + esc(x.name) + '</b>' + ppGoalLabel(x) + ' · ' +
@@ -5214,7 +5268,7 @@ function ppGoalHtml(g, fromHave) {
   if (!g) return '';
   if (g.none) {   // ยังไม่มีของที่อยากได้ → ชวนไปเลือก
     var kidNone = currentMember.role === 'child';
-    return '<div class="pp-goal"><div class="pic">🎯</div><div class="gt"><b>' + (kidNone ? 'อยากได้อะไร? ไปเลือกเลย!' : 'ยังไม่มีเป้าหมาย') + '</b><div>' +
+    return '<div class="pp-goal"><div class="pic">🎯</div><div class="gt"><b>' + (kidNone ? 'อยากได้อะไร? ไปเลือกเลย!' : 'ลูกยังไม่ได้เลือกของที่อยากได้') + '</b><div>' +
       (kidNone ? 'แตะ 💜 อยากได้ ที่ของในร้าน 1 ชิ้น แล้วมาดูว่าอีกกี่ดวงจะได้' : 'ให้ลูกกด 💜 อยากได้ หรือกดตั้งเองในร้านค้า') + '</div></div>' +
       '<button class="dq-claim" style="animation:none" onclick="ppGoShop()">ไปร้าน</button></div>';
   }
@@ -5532,6 +5586,9 @@ var SHOP_KINDS = [['avatar', '🦖 ตัวละคร'], ['pet', '🐾 สั
 function floorUrl(art) { return '/stage/floors/' + art + '.webp'; }
 function decorUrl(art) { return '/stage/decor/' + art + '.webp'; }
 function wallUrl(art) { return '/stage/walls/' + art + '.webp'; }
+// การ์ดอธิบายดาวม่วง: ขึ้นทุกครั้งที่เข้าร้านจนกว่าจะกด "เข้าใจแล้ว" (จำในเครื่อง · รีวิว UX ข้อ 18)
+function shopIntroOn() { try { return localStorage.getItem('sb_shop_intro') !== '1'; } catch (e) { return true; } }
+function shopIntroDone() { try { localStorage.setItem('sb_shop_intro', '1'); } catch (e) {} var c = document.getElementById('shop-intro'); if (c) c.remove(); }
 function shopRoot() { var s = document.querySelector('.screen.active .shop-root'); return s; }
 function shopClearActors() { SHOP.actors.forEach(function (a) { try { a.destroy(); } catch (e) {} }); SHOP.actors = []; }
 function loadShop() {
@@ -5562,6 +5619,10 @@ function renderShop() {
   if (b) { b.style.display = wishCount ? 'inline-flex' : 'none'; b.textContent = wishCount; }
   root.innerHTML = (dashboardData && dashboardData.daily ? '<div style="margin-bottom:6px">' + ppGoalBar(dashboardData.daily.goal) + '</div>' : '') + '<div class="shop-top"><h2>🛍️ ร้านค้า</h2>' + (Number(d.wallet.gold) > 0 ? '<span class="wallet-pill">' + COIN + ' ' + d.wallet.gold + '</span>' : '') + '<span class="wallet-pill">' + PSTAR + ' ดาวม่วง ' + d.wallet.purple + '</span></div>' +
     (d.coupons && d.coupons.length ? '<div class="cp-bar"><b>🎟️ คูปองของครอบครัว</b><br>' + couponPills(d.coupons) + (d.canBuy ? '' : '<div style="font-size:.75rem;color:var(--text-muted);margin-top:4px">ผู้ปกครองใช้ตอนซื้อของ</div>') + '</div>' : '') +
+    (shopIntroOn() ? '<div class="shop-intro" id="shop-intro"><div class="si-ic">' + PSTAR + '</div><div class="si-tx"><b>ดาวม่วงคืออะไร?</b>' +
+      (d.canBuy ? 'ดาวของทั้งบ้าน ได้จาก<b>ภารกิจประจำวัน</b> (ผู้ปกครองกับลูกช่วยกันทำ) · ใช้ซื้อตัวละคร สัตว์เลี้ยง ของแต่งห้อง · <b>ไม่หักดาวของลูก</b>'
+                : 'ดาวของทั้งบ้าน ได้จาก<b>ภารกิจประจำวัน</b> · พ่อแม่ใช้ซื้อของในร้านให้ · <b>ไม่ใช่ดาวที่หนูใช้แลกรางวัล</b> · อยากได้อะไรกด 💜') +
+      '</div><button type="button" class="si-ok" onclick="shopIntroDone()">เข้าใจแล้ว</button></div>' : '') +
     (d.firstDiscount ? '<div class="shop-sale">🎉 ซื้อชิ้นแรกของครอบครัว ลด ' + d.discountPct + '% · เลือกได้ทุกอย่างในร้าน</div>' : '') +
     '<button type="button" class="inv-card" onclick="openInventory()"><span style="font-size:1.6rem">🎒</span><span style="flex:1"><b>ของของครอบครัว</b><small>ตัวละคร ' + cnt('avatar') + ' · สัตว์เลี้ยง ' + cnt('pet') + ' · ผนัง ' + cnt('wall') + ' · พื้น ' + cnt('floor') + ' · ตกแต่ง ' + cnt('decor') + ' · ฐานไข่ ' + cnt('nest') + '</small>' + (nNew ? '<span class="inv-newb">✨ ของใหม่ ' + nNew + ' ชิ้น ยังไม่ได้วาง</span>' : '') + '</span><span class="inv-go">' + (d.canBuy ? 'จัดการ ›' : d.canDecor ? 'จัดห้อง ›' : 'ดู ›') + '</span></button>' +
     '<div class="shop-tabs">' + tabs.map(function (t) { return '<button class="' + (SHOP.tab === t[0] ? 'on' : '') + '" onclick="shopTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>' +
@@ -6101,6 +6162,15 @@ function showLogin(msg) {
 }
 window.onAuthLost = function () { if (currentMember) showLogin('กรุณาเข้าสู่ระบบใหม่'); };
 
+// หน้าแรก: ผู้ปกครอง | เด็ก · จำว่าเครื่องนี้เลือกอะไรล่าสุด (เครื่องเด็กเปิดมาเจอช่องรหัสเลย)
+function wlRole(r) {
+  var k = r === 'k';
+  document.getElementById('wl-p').hidden = k; document.getElementById('wl-k').hidden = !k;
+  var w = document.querySelector('.wl-who'); w.style.setProperty('--i', k ? 1 : 0);
+  ['p', 'k'].forEach(function (x) { var b = document.getElementById('wl-tab-' + x), on = x === r; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  try { localStorage.setItem('sb_role', r); } catch (e) {}
+}
+(function () { var r = ''; try { r = localStorage.getItem('sb_role') || (localStorage.getItem('starbank_family_code') ? 'k' : ''); } catch (e) {} if (r === 'k') wlRole('k'); })();
 function bootAuth() {
   var q = new URLSearchParams(location.search), hash = location.hash;
   var status = document.getElementById('auto-login-status');
