@@ -238,6 +238,9 @@ async function addParentViaCore(env, request, familyId, name, avatar, lineId) {
 }
 
 // ---------- คำสั่งจากหน้าเว็บ: POST /auth/api/<fn> ----------
+// ตารางที่มีคอลัมน์ family_id (ลบทั้งครอบครัว) · เพิ่มตารางใหม่ที่มี family_id → ใส่ที่นี่ด้วย (เทสต์ delete-account เช็กให้)
+export const FAMILY_TABLES = ['Missions', 'Submissions', 'Rewards', 'Redemptions', 'DailyLog', 'Spins', 'Sessions', 'AuthTokens', 'MergeLog', 'PushSubs',
+  'Urgent', 'Gifts', 'DailyQuests', 'Inventory', 'Wishes', 'WalletLog', 'Eggs', 'Coupons', 'Presence', 'Deductions', 'SocksPlays', 'SocksBags'];
 async function requireParentSession(request, env) {
   const s = await getSession(request, env);
   if (!s || s.member.role !== 'parent') throw new Error('เฉพาะผู้ปกครองเท่านั้น');
@@ -491,6 +494,57 @@ const ACTIONS = {
     const f = await env.DB.prepare('SELECT family_name FROM Families WHERE family_id = ?').bind(t.family_id).first();
     const m = t.member_id ? await env.DB.prepare('SELECT name FROM Members WHERE member_id = ?').bind(t.member_id).first() : null;
     return { value: { familyName: f ? f.family_name : '', claimName: m ? m.name : '' } };
+  },
+
+  // ---- ลบบัญชี (App Store บังคับ) · ผู้ปกครองกดเองเท่านั้น + พิมพ์ "ลบ" · ลบทันที กู้คืนไม่ได้ ----
+  // ข้อมูลที่ลบให้ดูก่อน (จำนวนสมาชิก + มีผู้ปกครองคนอื่นไหม)
+  async deleteAccountInfo(request, env) {
+    const s = await requireParentSession(request, env);
+    const { results } = await env.DB.prepare("SELECT member_id, name, role FROM Members WHERE family_id = ? AND role IN ('parent','child') ORDER BY rowid").bind(s.member.family_id).all();
+    return { value: {
+      members: results.map(m => ({ name: m.name, role: m.role, isMe: m.member_id === s.member.member_id })),
+      otherParent: results.some(m => m.role === 'parent' && m.member_id !== s.member.member_id),
+    } };
+  },
+
+  // mode 'me' = ลบเฉพาะบัญชีตัวเอง (บ้านต้องมีผู้ปกครองอีกคน) → แถวสมาชิกเหลือแค่ชื่อกลาง role='gone' ให้ประวัติเดิมอ่านได้
+  // mode 'family' = ลบทุกแถวของครอบครัวนี้ในทุกตาราง (แตะเฉพาะ family_id ของคนที่กด)
+  async deleteAccount(request, env, [mode, word]) {
+    const s = await requireParentSession(request, env);
+    if (String(word || '').trim() !== 'ลบ') throw new Error('พิมพ์คำว่า "ลบ" เพื่อยืนยัน');
+    const fid = String(s.member.family_id), me = String(s.member.member_id), db = env.DB;
+    const meRow = await db.prepare('SELECT line_user_id FROM Members WHERE member_id = ?').bind(me).first();
+    if (mode === 'me') {
+      const other = await db.prepare("SELECT COUNT(*) AS n FROM Members WHERE family_id = ? AND role = 'parent' AND member_id <> ?").bind(fid, me).first();
+      if (!other.n) throw new Error('คุณเป็นผู้ปกครองคนเดียวในบ้าน ต้องเลือก "ลบทั้งครอบครัว"');
+      // UPDATE มีเงื่อนไข "ยังเหลือผู้ปกครองอีกคน" ในตัว กันสองคนกดลบตัวเองพร้อมกันแล้วบ้านไม่เหลือผู้ปกครอง
+      const gone = "EXISTS (SELECT 1 FROM Members WHERE member_id = ? AND role = 'gone')";
+      const res = await db.batch([
+        db.prepare(`UPDATE Members SET role = 'gone', name = 'ผู้ปกครอง (ลบบัญชีแล้ว)', avatar = '👤', line_user_id = NULL, web_token = NULL, username = NULL,
+            pw_hash = NULL, pw_changed_at = NULL, recovery_hash = NULL, recovery_created_at = NULL, pin_hash = NULL, color = NULL, motto = NULL, birthday = NULL, notify_channel = NULL
+          WHERE member_id = ? AND role = 'parent' AND (SELECT COUNT(*) FROM Members WHERE family_id = ? AND role = 'parent' AND member_id <> ?) > 0`).bind(me, fid, me),
+        db.prepare(`DELETE FROM Sessions WHERE member_id = ? AND ${gone}`).bind(me, me),
+        db.prepare(`DELETE FROM AuthTokens WHERE member_id = ? AND ${gone}`).bind(me, me),
+        db.prepare(`DELETE FROM PushSubs WHERE member_id = ? AND ${gone}`).bind(me, me),
+        db.prepare(`DELETE FROM PushLog WHERE member_id = ? AND ${gone}`).bind(me, me),
+        db.prepare(`DELETE FROM Presence WHERE member_id = ? AND ${gone}`).bind(me, me),
+        db.prepare(`DELETE FROM LineState WHERE user_id = ? AND ${gone}`).bind(String(meRow && meRow.line_user_id || '-'), me),
+      ]);
+      if (!res[0].meta.changes) throw new Error('ลบไม่สำเร็จ ลองใหม่อีกครั้ง');
+      return { value: true, touched: fid, cookies: [clearCookie(request, SESSION_COOKIE)] };
+    }
+    if (mode !== 'family') throw new Error('ตัวเลือกไม่ถูกต้อง');
+    const inFam = 'SELECT member_id FROM Members WHERE family_id = ?';
+    const stmts = [
+      // ตารางที่ผูกกับสมาชิก (ไม่มี family_id) ลบก่อน ระหว่างที่ยังหาสมาชิกของบ้านได้
+      db.prepare(`DELETE FROM PushLog WHERE member_id IN (${inFam})`).bind(fid),
+      db.prepare(`DELETE FROM ChildStats WHERE child_id IN (${inFam})`).bind(fid),
+      db.prepare(`DELETE FROM LineState WHERE user_id IN (SELECT line_user_id FROM Members WHERE family_id = ? AND line_user_id IS NOT NULL AND line_user_id <> '')`).bind(fid),
+    ];
+    for (const t of FAMILY_TABLES) stmts.push(db.prepare(`DELETE FROM ${t} WHERE family_id = ?`).bind(fid));
+    stmts.push(db.prepare('DELETE FROM Members WHERE family_id = ?').bind(fid), db.prepare('DELETE FROM Families WHERE family_id = ?').bind(fid));
+    await db.batch(stmts);
+    return { value: true, touched: fid, cookies: [clearCookie(request, SESSION_COOKIE)] };
   },
 
   // รวมผู้ปกครองซ้ำ: ย้ายประวัติทั้งหมดไปที่ intoId แล้วลบแถว fromId (เฉพาะแถวที่ไม่ได้ผูก LINE)
