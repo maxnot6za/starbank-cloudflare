@@ -165,6 +165,15 @@
     .shop-intro .si-ic { flex:none; width:38px; height:38px; border-radius:12px; background:#fff; display:grid; place-items:center; font-size:1.2rem; color:#6D44D6; box-shadow:0 2px 6px #6D44D61f; }
     .shop-intro .si-tx { flex:1; min-width:0; font-size:.86rem; line-height:1.55; color:var(--text); } .shop-intro .si-tx > b:first-child { display:block; color:#5B3AA8; font-size:.95rem; }
     .shop-intro .si-ok { flex:none; align-self:flex-end; border:0; border-radius:99px; background:#6D44D6; color:#fff; font:inherit; font-weight:700; font-size:.82rem; padding:8px 12px; min-height:36px; cursor:pointer; }
+    .sub-undo { position:fixed; left:12px; right:12px; bottom:calc(var(--nav-h, 70px) + 12px + env(safe-area-inset-bottom, 0px)); z-index:300; max-width:456px; margin:0 auto; display:flex; align-items:center; gap:10px; padding:12px 12px 14px 14px; border-radius:16px; background:#1F3B35; color:#fff; box-shadow:0 10px 24px #0003; font-size:.92rem; transform:translateY(140%); opacity:0; pointer-events:none; transition:transform .3s cubic-bezier(.3,1.3,.5,1), opacity .2s; overflow:hidden; }
+    .sub-undo.on { transform:none; opacity:1; pointer-events:auto; }
+    .sub-undo .tx { flex:1; min-width:0; line-height:1.4; }
+    .sub-undo button { flex:none; border:0; border-radius:99px; background:#fff; color:#1F3B35; font:inherit; font-weight:800; padding:8px 14px; min-height:40px; cursor:pointer; }
+    .sub-undo i { position:absolute; left:0; bottom:0; height:4px; width:100%; background:#7FE0C2; transform-origin:left; }
+    .sub-undo.on i { animation:subT 5s linear forwards; } @keyframes subT { to { transform:scaleX(0); } }
+    @media (prefers-reduced-motion:reduce) { .sub-undo { transition:none; } }
+    .rj-q { font-weight:700; margin:4px 0 8px; } .rj-q span { font-weight:400; color:var(--text-muted); font-size:.85rem; }
+    .rj-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
     .install-card { margin-top:20px; background:linear-gradient(135deg,#FFF4D6,#FFFFFF); border:2px solid var(--gold); }
     .install-card h3 { margin-bottom:6px; }
     .guide-tabs { display:flex; gap:8px; margin:6px 0 14px; }
@@ -1877,8 +1886,18 @@ function kid2Home(d) {
   list.innerHTML = d.missions.length ? '<div class="k2-box"><h3>📋 ภารกิจวันนี้</h3>' + d.missions.map(function (x) {
     var mul = Number(x.multiplier || 1), st = Number(x.base_stars) * mul;
     return '<div class="k2-m"><span class="ic">' + esc(x.icon || '⭐') + '</span><div class="tx"><b>' + esc(x.title) + '</b><small>⭐ ' + st + ' ดาว' + (mul > 1 ? ' <span class="x2">🔥 x' + mul + ' แล้ว!</span>' : '') + '</small></div>' +
-      '<button data-sfx="send" onclick="submitMission(\'' + x.mission_id + '\')">ส่ง!</button></div>';
+      '<button data-sfx="send" onclick="submitMission(\'' + x.mission_id + '\')">ทำแล้ว ✓</button></div>';
   }).join('') + '</div>' : '<div class="k2-box"><h3>📋 ภารกิจวันนี้</h3><div class="u2-pe">📭 ยังไม่มีภารกิจ</div></div>';
+  kid2Order();
+}
+// ลำดับหน้าหลักเด็ก: ภารกิจด่วน (จับเวลา) → การ์ดดาว → ภารกิจแก้ตัว → ภารกิจวันนี้ → ของขวัญ → รางวัลที่รอ → ภารกิจประจำวัน → กิจกรรม (รีวิว UX ข้อ 21)
+function kid2Order() {
+  var prev = document.querySelector('#screen-child-home > .top-strip');
+  ['child-urgent', 'k2-hero', 'k2-fix', 'child-missions-list', 'child-gifts', 'k2-prep', 'child-daily', 'k2-socks', 'child-wheel-card', 'kid-push-slot'].forEach(function (id) {
+    var el = document.getElementById(id); if (!el || !prev) return;
+    if (prev.nextElementSibling !== el) prev.after(el);
+    prev = el;
+  });
 }
 function renderChildHome(d) {
   profSet(d.profiles);
@@ -1919,27 +1938,37 @@ function renderChildHome(d) {
           <div class="mi-title">${esc(m.title)}</div>
           <div class="mi-desc">${esc(m.description || '')}</div>${was}
         </div>
-        <button class="btn btn-sm btn-gold" data-sfx="send" onclick="submitMission('${m.mission_id}')">ส่ง!</button>
+        <button class="btn btn-sm btn-gold" data-sfx="send" onclick="submitMission('${m.mission_id}')">ทำแล้ว ✓</button>
       </div>`;
   }).join('');
 }
 
+// ภารกิจทั่วไป: กด "ทำแล้ว ✓" → แถบ "ส่งแล้ว · ยกเลิก" 5 วิ แล้วค่อยส่งจริง (กดพลาดยกเลิกได้ ผู้ปกครองไม่ได้แจ้งเตือน)
+// ออกจากแอป/สลับแอประหว่างนั้น = ส่งทันที (ไม่หาย) · กดภารกิจอื่นต่อ = ส่งอันก่อนทันที (รีวิว UX ข้อ 22)
+var SUBQ = null;
 function submitMission(missionId) {
-  // ป้องกันกดซ้ำ — disable ปุ่มทั้งหมดระหว่างส่ง
-  var btns = document.querySelectorAll('.btn-gold');
-  btns.forEach(function(b) { b.disabled = true; b.style.opacity = '0.5'; });
-  toast('⏳ กำลังส่งภารกิจ...', 8000);
-  google.script.run
-    .withSuccessHandler(() => {
-      toast('🎉 ส่งภารกิจแล้ว! รอผู้ปกครองอนุมัติ');
-      loadChildDashboard();
-    })
-    .withFailureHandler(e => {
-      toast('ส่งไม่สำเร็จ: ' + e.message);
-      btns.forEach(function(b) { b.disabled = false; b.style.opacity = '1'; });
-    })
-    .submitMission(missionId, currentMember.memberId, currentMember.familyId);
+  if (SUBQ) subFlush();
+  var m = ((dashboardData && dashboardData.missions) || []).find(function (x) { return x.mission_id === missionId; });
+  var bar = document.getElementById('sub-undo'); if (!bar) { bar = document.createElement('div'); bar.id = 'sub-undo'; bar.className = 'sub-undo'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  bar.innerHTML = '<span class="tx">🎉 ส่ง <b>' + esc(m ? m.title : 'ภารกิจ') + '</b> แล้ว · รอพ่อแม่ตรวจ</span><button type="button" onclick="subUndo()">ยกเลิก</button><i></i>';
+  bar.classList.remove('on'); void bar.offsetWidth; bar.classList.add('on');
+  SUBQ = { id: missionId, t: setTimeout(subFlush, 5000) };
 }
+function subUndo() {
+  if (!SUBQ) return; clearTimeout(SUBQ.t); SUBQ = null;
+  var bar = document.getElementById('sub-undo'); if (bar) bar.classList.remove('on');
+  toast('ยกเลิกแล้ว ยังไม่ได้ส่ง');
+}
+function subFlush() {
+  if (!SUBQ) return; var q = SUBQ; SUBQ = null; clearTimeout(q.t);
+  var bar = document.getElementById('sub-undo'); if (bar) bar.classList.remove('on');
+  google.script.run
+    .withSuccessHandler(function () { loadChildDashboard(); })
+    .withFailureHandler(function (e) { toast('ส่งไม่สำเร็จ: ' + e.message, 4000); })
+    .submitMission(q.id, currentMember.memberId, currentMember.familyId);
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') subFlush(); });
+window.addEventListener('pagehide', subFlush);
 
 function renderChildRewards(d) {
   document.getElementById('reward-balance').textContent = d.stats.balance;
@@ -2038,7 +2067,7 @@ function renderChildHistory(d) {
         <div class="mission-item">
           <div class="mi-info" style="flex:1">
             <div class="mi-title">${esc(s.mission_title)}${starsText}</div>
-            <div class="mi-desc">${timeStr}</div>
+            <div class="mi-desc">${timeStr}${s.status === 'rejected' && s.reject_reason ? ' · 💬 ' + esc(s.reject_reason) : ''}</div>
           </div>
           <span class="tag ${tagClass}">${tagText}</span>
         </div>`;
@@ -2207,24 +2236,47 @@ function renderPendingItem(s) {
     </div>`;
 }
 
-function doReview(subId, status) {
+// ไม่อนุมัติ: เลือกเหตุผลก่อน (ไม่บังคับ · ลูกเห็นในประวัติ · รีวิว UX ข้อ 25) แล้วค่อยเช็กผลกระทบต้นคริสต์มาสเหมือนเดิม
+var REJ_REASONS = ['ยังไม่เสร็จ', 'ทำไม่เรียบร้อย', 'ยังไม่ได้ทำ', 'ส่งซ้ำ'];
+function doReview(subId, status, reason) {
   if (status !== 'rejected') return reallyReview(subId, status);
-  // ไม่อนุมัติ: เช็กก่อนว่าจะทำให้ต้นคริสต์มาสของลูกเริ่มนับใหม่ไหม
+  if (reason === undefined) return rejReason(subId);
+  window.__rejReason = reason;
   toast('กำลังตรวจสอบ...', 5000);
   google.script.run
     .withSuccessHandler(function(imp) {
-      if (!imp || !imp.warn) return reallyReview(subId, status);
+      if (!imp || !imp.warn) return reallyReview(subId, status, reason);
       openModal('<h2>' + TW('board') + 'จะเริ่มใหม่</h2>' +
         '<p style="text-align:center;color:var(--text-muted);line-height:1.6;margin-bottom:18px">ถ้าไม่อนุมัติภารกิจนี้ ' + TW('board') + 'ของ <strong style="color:var(--text)">' + esc(imp.childName) + '</strong> ' +
         '(' + TW('add') + 'แล้ว ' + imp.run + '/5 ' + TW('unit') + (imp.pending ? ' · รออนุมัติอีก ' + imp.pending + ' วัน' : '') + ') จะกลับไปเริ่มนับใหม่<br>ลองให้ลูกทำใหม่แทนไหม?</p>' +
         '<div style="display:flex;gap:10px"><button type="button" class="btn btn-outline" style="flex:1" onclick="closeModal()">กลับไปก่อน</button>' +
-        '<button type="button" class="btn btn-danger" style="flex:1" onclick="closeModal();reallyReview(\'' + subId + '\',\'rejected\')">ไม่อนุมัติ</button></div>');
+        '<button type="button" class="btn btn-danger" style="flex:1" onclick="closeModal();reallyReview(\'' + subId + '\',\'rejected\',window.__rejReason)">ไม่อนุมัติ</button></div>');
     })
-    .withFailureHandler(function() { reallyReview(subId, status); })
+    .withFailureHandler(function() { reallyReview(subId, status, reason); })
     .checkRejectImpact(subId, currentMember.memberId);
 }
+function rejReason(subId) {
+  var s = ((dashboardData && dashboardData.pending) || []).find(function (x) { return x.submission_id === subId; }) || {};
+  var kid = ((dashboardData && dashboardData.members) || []).find(function (m) { return m.member_id === s.child_id; });
+  window.__rejPick = REJ_REASONS[0];
+  openModal('<h2>ไม่อนุมัติ "' + esc(String(s.mission_title || 'ภารกิจ').replace(/^⚡\s*/, '')) + '"</h2>' +
+    '<p class="rj-q">บอก' + esc(kid ? kid.name : 'ลูก') + 'ว่าเพราะอะไร <span>(ไม่บังคับ)</span></p>' +
+    '<div class="rj-chips" id="rj-chips">' + REJ_REASONS.map(function (r, i) { return '<button type="button" class="u-chip' + (i ? '' : ' on') + '" onclick="rejPick(this)">' + r + '</button>'; }).join('') +
+      '<button type="button" class="u-chip" onclick="rejPick(this,1)">ไม่ระบุ</button></div>' +
+    '<input type="text" id="rj-text" class="u-in" maxlength="80" placeholder="หรือพิมพ์เอง เช่น ยังเหลือการบ้านคณิต" oninput="if(this.value.trim())rejPick(null)">' +
+    '<div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="btn btn-outline" style="flex:1" onclick="closeModal()">กลับไปก่อน</button>' +
+    '<button type="button" class="btn btn-danger" style="flex:1" onclick="rejGo(\'' + subId + '\')">ไม่อนุมัติ</button></div>');
+}
+function rejPick(b, none) {
+  document.querySelectorAll('#rj-chips .u-chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+  if (b) { window.__rejPick = none ? '' : b.textContent; var t = document.getElementById('rj-text'); if (t) t.value = ''; } else window.__rejPick = '';
+}
+function rejGo(subId) {
+  var t = document.getElementById('rj-text'), r = (t && t.value.trim()) || window.__rejPick || '';
+  closeModal(); doReview(subId, 'rejected', r);
+}
 
-function reallyReview(subId, status) {
+function reallyReview(subId, status, reason) {
   toast('กำลังบันทึก...', 5000);
   google.script.run
     .withSuccessHandler(result => {
@@ -2232,7 +2284,7 @@ function reallyReview(subId, status) {
       loadParentDashboard();
     })
     .withFailureHandler(e => toast('เกิดข้อผิดพลาด: ' + e.message))
-    .reviewSubmission(subId, status, currentMember.memberId);
+    .reviewSubmission(subId, status, currentMember.memberId, reason || '');
 }
 
 function renderReviewHistory(d) {

@@ -238,15 +238,15 @@ export function createCore(S) {
     return getAllRows_('Submissions').filter(s => String(s.child_id) === String(childId));
   }
 
-  function reviewSubmission(submissionId, status, reviewerId) {
+  function reviewSubmission(submissionId, status, reviewerId, reason) {
     if (status !== 'approved' && status !== 'rejected') throw new Error('สถานะไม่ถูกต้อง');
     const sub = getAllRows_('Submissions').find(s => String(s.submission_id) === String(submissionId));
     if (!sub) throw new Error('ไม่พบการส่งนี้');
     requireParent_(reviewerId, sub.family_id);
-    return reviewSubmission_(submissionId, status, reviewerId);
+    return reviewSubmission_(submissionId, status, reviewerId, reason);
   }
 
-  function reviewSubmission_(submissionId, status, reviewerId) {
+  function reviewSubmission_(submissionId, status, reviewerId, reason) {
     const submissions = getAllRows_('Submissions');
     const subId = String(submissionId);
     const sub = submissions.find(s => String(s.submission_id) === subId);
@@ -275,7 +275,8 @@ export function createCore(S) {
     var reviewerName = reviewer ? reviewer.name : 'ผู้ปกครอง';
 
     updateRow_('Submissions', 'submission_id', subId, {
-      status: status, stars_earned: starsEarned, reviewed_by: reviewerId, reviewed_at: new Date().toISOString()
+      status: status, stars_earned: starsEarned, reviewed_by: reviewerId, reviewed_at: new Date().toISOString(),
+      reject_reason: status === 'rejected' ? (String(reason || '').trim().slice(0, 80) || null) : null   // เหตุผลที่ไม่อนุมัติ (ไม่บังคับ) ลูกเห็นในประวัติ
     });
 
     return { status: status, starsEarned: starsEarned, childId: sub.child_id, missionTitle: sub.mission_title, reviewerName: reviewerName };
