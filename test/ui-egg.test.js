@@ -63,6 +63,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   ok(st.nest && st.nest.x > 0.5 && st.nest.x < 0.7 && st.nest.skin === 'nest_straw', 'บันทึกตำแหน่งฐานไข่', st.nest);
   ok(st.decor.length === 2 && st.decor[0].x > 0.8 && st.decor[1].x < 0.3 && st.decor[1].s === 1.2, 'บันทึกตำแหน่ง+ขนาด', st.decor);
   await mom.click('#modal-content .dq-btn.g'); await mom.waitForTimeout(800);
+  await mom.evaluate(() => { try { while (MODAL.stack && MODAL.stack.length) MODAL.stack.pop(); closeModal(); } catch (e) {} parentNav('home'); }); await mom.waitForTimeout(600);   // แถบห้องอยู่เฉพาะหน้าหลัก (รีวิว UX ข้อ 11)
   ok(await mom.waitForFunction(() => document.querySelectorAll('#avatar-strip .dc').length === 2, null, { timeout: 8000 }).then(() => true, () => false), 'ของตกแต่งขึ้นในแถบห้อง');
   ok(await mom.evaluate(() => { const st = document.getElementById('avatar-strip').getBoundingClientRect(), e = document.querySelector('#avatar-strip .strip-egg').getBoundingClientRect(); const c = (e.left + e.width / 2 - st.left) / st.width; return c > 0.5 && c < 0.7; }), 'แถบห้อง: ไข่ย้ายตามฐาน');
 
