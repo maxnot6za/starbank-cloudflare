@@ -7,7 +7,7 @@ export const TABLES = {
   Families:    { pk: 'family_id', cols: ['family_id','family_name','join_code','created_at','wheel_enabled','wheel_started_at','wheel_prizes','purple','gold','theme','stage','egg_pity','egg_rare_pity'], bools: ['wheel_enabled'] },
   Members:     { pk: 'member_id', cols: ['member_id','family_id','name','role','avatar','line_user_id','web_token','created_at','notify_submission','quest_seen','tree_seen','egg_seen','purple_seen','goal_got','news_seen','color','motto','birthday'], bools: ['notify_submission'] },
   Missions:    { pk: 'mission_id', cols: ['mission_id','family_id','title','description','base_stars','multiplier','icon','is_active','created_by','created_at'], bools: ['is_active'] },
-  Submissions: { pk: 'submission_id', cols: ['submission_id','mission_id','child_id','family_id','mission_title','status','stars_earned','submitted_at','reviewed_by','reviewed_at'], bools: [] },
+  Submissions: { pk: 'submission_id', cols: ['submission_id','mission_id','child_id','family_id','mission_title','status','stars_earned','submitted_at','reviewed_by','reviewed_at','reject_reason'], bools: [] },
   Rewards:     { pk: 'reward_id', cols: ['reward_id','family_id','title','description','stars_cost','type','secret_data','quantity','icon','is_active','created_by','created_at'], bools: ['is_active'] },
   Redemptions: { pk: 'redemption_id', cols: ['redemption_id','reward_id','child_id','family_id','reward_title','stars_spent','secret_revealed','redeemed_at','acknowledged_at','acknowledged_by','kid_seen_at'], bools: [] },
   LineState:   { pk: 'user_id', cols: ['user_id','state','data','updated_at'], bools: [], global: true },

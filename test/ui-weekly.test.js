@@ -27,7 +27,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   const k = r.kids[0];
   ok(k.missions === 7 && k.stars === 14 && k.perDay.every(n => n === 1), 'API: 7 ภารกิจ 14 ดาว วันละ 1', k);
   ok(k.top[0].days === 7 && k.low.length >= 1 && !k.low.some(x => x.title === ms[0].title), 'API: ทำบ่อยสุด/ยังไม่ได้ทำ', { top: k.top, low: k.low });
-  await p.click('.hdr-btn[aria-label="ตั้งค่า"]'); await p.click('#modal-content .set-link:has-text("สรุปสัปดาห์")');
+  await p.click('.hdr-btn[aria-label="ตั้งค่า"]'); await p.click('#modal-content .sg-row:has-text("สรุป")'); await p.click('#modal-content .set-link:has-text("สรุปสัปดาห์")');
   await p.waitForSelector('#wk-box .wk-stats', { timeout: 8000 }); await p.waitForTimeout(500);
   const txt = await p.textContent('#wk-box');
   ok(/ทุกวัน/.test(txt) && /ยังไม่ได้ทำ/.test(txt) && /ครบทุกวันเลย/.test(txt) && !/เพิ่มดาว|\+1 ดาว/.test(txt), 'หน้าสรุป: ทำบ่อยสุด · ยังไม่ได้ทำ · ชวนชม · ไม่มีปุ่มปรับดาว');

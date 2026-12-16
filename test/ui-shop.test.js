@@ -48,10 +48,8 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   await mom.waitForTimeout(1500); await mom.screenshot({ path: OUT + 's5-after-buy.png' });
 
   const kid = await mk(C); await kid.goto(base + '/'); await ready(kid);
-  await kid.waitForSelector('.dq-pop', { timeout: 5000 });
-  ok(true, 'เด็กเห็น popup ภารกิจของตัวเอง');
-  await kid.waitForTimeout(400); await kid.screenshot({ path: OUT + 's6-popup-kid.png' });
-  await kid.click('text=ดูทีหลัง');
+  await kid.waitForTimeout(2500);
+  ok(!(await kid.locator('.dq-pop').count()), 'เด็กไม่มี popup ภารกิจประจำวัน (ดูจากการ์ดในหน้าหลัก · รีวิว UX ข้อ 23)');
   await kid.waitForFunction(() => document.getElementById('avatar-strip').classList.contains('on'), null, { timeout: 8000 });
   ok(true, 'หน้าเด็กก็เห็นตัวละครของครอบครัวเดินด้านล่าง');
   await kid.click('#cnav-shop'); await kid.waitForSelector('#screen-child-shop .shop-item'); await kid.waitForTimeout(1000);

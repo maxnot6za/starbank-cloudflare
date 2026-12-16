@@ -80,7 +80,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   const mom = await pctx.newPage(); await routes(mom); mom.on('pageerror', e => errors.push(e.message));
   await mom.goto(base + '/');
   await mom.waitForFunction(() => typeof dashboardData !== 'undefined' && dashboardData && dashboardData.children, null, { timeout: 10000 });
-  await mom.evaluate(() => showSettings());
+  await mom.evaluate(() => { showSettings(); setsGo('look'); });
   await mom.waitForSelector('.th-card.on', { timeout: 5000 });
   ok(await mom.isVisible('.th-card.on >> text=คริสต์มาส'), 'ตั้งค่า: การ์ดคริสต์มาส "ใช้อยู่"');
   await mom.locator('#theme-slot').scrollIntoViewIfNeeded(); await mom.waitForTimeout(400);
