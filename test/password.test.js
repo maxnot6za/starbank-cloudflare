@@ -38,12 +38,11 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   let me = (await a.auth('me')).value;
   ok(me && me.role === 'parent' && me.familyName === 'บ้านสุขสันต์', 'สมัครแล้วเข้าระบบทันที');
   const row = await db.prepare('SELECT * FROM Members WHERE username = ?').bind('mompui1').first();
-  ok(row && row.pw_hash.startsWith('pbkdf2$10000$') && !row.pw_hash.includes('Secret') && row.notify_channel === 'app', 'เก็บรหัสแบบแฮช · แจ้งเตือนเริ่มต้น = แอป', row.notify_channel);
+  ok(row && row.pw_hash.startsWith('pbkdf2$10000$') && !row.pw_hash.includes('Secret'), 'เก็บรหัสแบบแฮช');
   const pd = await a.api('getParentDashboard', 'x');
   ok(pd.ok && pd.value.missions.length === 5 && !JSON.stringify(pd.value).includes('pw_hash') && !JSON.stringify(pd.value).includes('recovery'), 'ใช้แอปได้ (มีภารกิจตัวอย่าง) · ข้อมูลรหัสไม่หลุดไปหน้าเว็บ');
   const pi = (await a.auth('pushInfo')).value;
-  ok(pi.channel === 'app' && pi.hasLine === false, 'ตั้งค่าแจ้งเตือน: แอป · ปุ่ม LINE ปิดไว้ (ไม่ได้ผูก)');
-  ok(!(await a.auth('setNotifyChannel', 'line')).ok, 'เลือกแจ้งเตือนทาง LINE ไม่ได้');
+  ok(pi && pi.devices === 0 && !('channel' in pi), 'ตั้งค่าแจ้งเตือน: แจ้งเตือนในแอปอย่างเดียว (ไม่มีตัวเลือก LINE)');
   r = await device().auth('registerPassword', { mode: 'new', familyName: 'บ้านอื่น', name: 'x', username: 'mompui1', password: 'Another-pass-2' });
   ok(!r.ok && /มีคนใช้แล้ว/.test(r.error), 'ชื่อผู้ใช้ซ้ำ → ไม่ได้');
 
@@ -102,7 +101,6 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   // ผู้ใช้ LINE เดิม: ไม่กระทบ + ตั้งชื่อผู้ใช้สำรองได้
   const line = device(); line.jar.sb_s = await sessionFor(db, P2);
   ok((await line.api('getParentDashboard', P2)).ok, 'ผู้ใช้ LINE เดิมใช้งานได้ตามปกติ');
-  ok((await line.auth('pushInfo')).value.channel === 'line', 'แจ้งเตือนของผู้ใช้ LINE เดิมยังเป็นค่าเดิม');
   ok((await line.auth('setCredentials', 'ninimom', 'Nini-pass-123')).ok && (await device().auth('loginPassword', 'ninimom', 'Nini-pass-123')).ok, 'ผู้ใช้ LINE ตั้งชื่อผู้ใช้สำรองแล้วเข้าได้');
   const rcLine = (await line.auth('newRecoveryCode')).value.code;
   const lr = await device().auth('recoveryLogin', rcLine);

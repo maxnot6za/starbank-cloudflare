@@ -170,8 +170,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   r = await kauth('kidPushSubscribe', subMom, true);
   const own = await db.prepare('SELECT member_id FROM PushSubs WHERE endpoint = ?').bind(subMom.endpoint).first();
   ok(r.ok && own.member_id === C, 'ยืนยัน → เครื่องนี้รับแจ้งเตือนของเด็ก');
-  const ch = await db.prepare('SELECT notify_channel FROM Members WHERE member_id = ?').bind(P2).first();
-  ok(ch.notify_channel === 'line', 'ผู้ปกครองที่ไม่เหลือเครื่องแอป → กลับไปรับทาง LINE', ch);
   const ptok = await sessionFor(db, P2);
   r = await (await mf.dispatchFetch('http://local/auth/api/kidPushSubscribe', { method: 'POST', headers: { cookie: 'sb_s=' + ptok }, body: JSON.stringify({ args: [subMom] }) })).json();
   ok(!r.ok, 'บัญชีผู้ปกครองใช้คำสั่งของเด็กไม่ได้');
