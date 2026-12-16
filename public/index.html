@@ -580,9 +580,18 @@
     .u2-hero.u2-slide.has-img { background-image:linear-gradient(90deg,#0000002e,transparent 55%),var(--cbg) !important; background-size:cover,cover !important; background-position:center,right bottom !important; overflow:hidden; }
     .u2-hero.has-img::after { display:none; }
     .u2-hero.has-img .u2-goal { background:#0000001a; }
-    .u2-car { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin:6px -4px 0; padding:16px 4px 6px; }
+    .u2-car { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin:2px -20px 0; padding:10px 20px 6px; scroll-padding:0 20px; }
     .u2-car::-webkit-scrollbar { display:none; }
-    .u2-slide { flex:0 0 100%; scroll-snap-align:center; margin-top:0 !important; }
+    .u2-slide { flex:0 0 calc(100% - 28px); scroll-snap-align:center; margin-top:0 !important; }   /* เห็นขอบการ์ดถัดไป ~18px = รู้ว่าปัดได้ */
+    .u2-tabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:2px -20px 0; padding:2px 20px; }
+    .u2-tabs::-webkit-scrollbar { display:none; }
+    .u2-tabs button { flex:none; display:flex; align-items:center; gap:6px; height:36px; padding:0 12px 0 4px; border-radius:99px; border:1.5px solid #ffffffcc; background:#ffffffb8; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); font:inherit; font-size:.85rem; font-weight:700; color:var(--text); cursor:pointer; transition:background .2s,color .2s,border-color .2s; }
+    .u2-tabs button .av { width:28px; height:28px; border-radius:50%; background:#fff; display:grid; place-items:center; overflow:hidden; font-size:1rem; }
+    .u2-tabs button .av img { width:100%; height:100%; object-fit:cover; }
+    .u2-tabs button.p { padding-left:12px; }
+    .u2-tabs button.on { background:#1E5A47; border-color:#1E5A47; color:#fff; }
+    .u2-tabs button.p.on { background:#6D44D6; border-color:#6D44D6; }
+    @media (prefers-reduced-motion:reduce) { .u2-tabs button { transition:none; } }
     .u2-slide.fam { background-image:radial-gradient(circle at 15% 25%,#ffffff22 2px,transparent 3px),radial-gradient(circle at 70% 15%,#ffffff22 2px,transparent 3px),linear-gradient(150deg,#5B3AA8,#8B5CF6) !important; box-shadow:0 10px 20px #5B3AA840; }
     .u2-kid { display:flex; align-items:center; gap:8px; font-size:.95rem; }
     .u2-kav { width:34px; height:34px; border-radius:50%; background:#ffffff26; display:grid; place-items:center; font-size:1.2rem; border:2px solid #ffffff55; }
@@ -647,6 +656,24 @@
     .u-chip { border:2px solid var(--border); border-radius:999px; padding:6px 12px; font:inherit; font-size:.9rem; font-weight:600; background:#fff; color:var(--text); cursor:pointer; }
     .u-chip.on { border-color:#FF5A36; background:#FFF0EB; color:#FF5A36; }
     .u-dur { display:flex; gap:8px; }
+    .u-dur[hidden] { display:none; }
+    /* ตั้งค่าเพิ่มเติม: แถวแบบเมนูตั้งค่า แตะแล้วกางเป็นแถบเลือก (แทน dropdown) */
+    .u-more { margin-top:14px; border:2px solid var(--border); border-radius:16px; background:#fff; overflow:hidden; }
+    .u-more summary { list-style:none; display:flex; align-items:center; gap:10px; padding:10px 12px; cursor:pointer; min-height:52px; }
+    .u-more summary::-webkit-details-marker { display:none; }
+    .u-more summary:focus-visible { outline:3px solid #FF7A45; outline-offset:-3px; border-radius:14px; }
+    .u-more .ic { width:34px; height:34px; border-radius:11px; background:#FFF0EB; display:grid; place-items:center; flex:none; }
+    .u-more .tx { flex:1; min-width:0; line-height:1.25; } .u-more .tx b { display:block; font-size:.92rem; } .u-more .tx small { color:var(--text-muted); font-size:.78rem; }
+    .u-more .val { flex:none; font-weight:800; font-size:.85rem; color:#E2502C; background:#FFF0EB; border-radius:99px; padding:4px 10px; }
+    .u-more .chev { flex:none; width:10px; height:10px; border-right:2.5px solid var(--text-muted); border-bottom:2.5px solid var(--text-muted); transform:rotate(45deg) translate(-2px,-2px); transition:transform .25s; }
+    .u-more[open] .chev { transform:rotate(225deg) translate(-2px,-2px); }
+    .u-more[open] summary { border-bottom:1.5px dashed var(--border); }
+    .u-seg { position:relative; display:grid; grid-template-columns:repeat(var(--n),1fr); margin:12px 12px 6px; padding:4px; background:#F2F7F5; border-radius:14px; }
+    .u-seg::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / var(--n)); border-radius:11px; background:linear-gradient(135deg,#FF5A36,#FF7A45); box-shadow:0 3px 8px #FF5A3640; transform:translateX(calc(var(--i) * 100%)); transition:transform .28s cubic-bezier(.3,1.3,.5,1); }
+    .u-seg button { position:relative; z-index:1; border:0; background:none; font:inherit; font-size:.82rem; font-weight:700; color:var(--text-muted); padding:9px 0; min-height:40px; cursor:pointer; transition:color .2s; }
+    .u-seg button.on { color:#fff; }
+    .u-hint { margin:0 12px 12px; font-size:.78rem; color:var(--text-muted); line-height:1.5; }
+    @media (prefers-reduced-motion:reduce) { .u-seg::before, .u-more .chev { transition:none; } }
     .u-dur label { flex:1; text-align:center; border:2px solid var(--border); border-radius:12px; padding:6px 4px; background:#fff; }
     .u-dur input { width:100%; border:none; text-align:center; font:inherit; font-size:1.4rem; font-weight:700; background:transparent; color:var(--text); padding:0; }
     .u-dur span { font-size:.75rem; color:var(--text-muted); }
@@ -3979,14 +4006,18 @@ function showCreateUrgent() {
     '<label class="u-flabel">ภารกิจ</label><input id="u-title" class="u-in" maxlength="60" placeholder="เช่น เก็บของเล่นในห้องนั่งเล่น">' +
     '<label class="u-flabel">ไอคอน</label><div class="u-chips" id="u-icons">' + URG_ICONS.map(function (i) { return '<button type="button" class="u-chip' + (i === '⚡' ? ' on' : '') + '" onclick="urgPickIcon(this,\'' + i + '\')">' + i + '</button>'; }).join('') + '</div>' +
     '<label class="u-flabel">ดาวรางวัล</label><div style="display:flex;align-items:center;gap:10px"><button type="button" class="u-chip" onclick="urgStep(-1)">−</button><b id="u-stars" style="font-size:1.4rem;min-width:56px;text-align:center">⭐ 5</b><button type="button" class="u-chip" onclick="urgStep(1)">+</button></div>' +
-    '<label class="u-flabel">เวลาทำ (เริ่มนับเมื่อลูกเห็นป้าย)</label>' +
-    '<div class="u-dur"><label><input id="u-d" type="number" min="0" max="7" value="0" inputmode="numeric"><span>วัน</span></label><label><input id="u-h" type="number" min="0" max="23" value="0" inputmode="numeric"><span>ชั่วโมง</span></label><label><input id="u-m" type="number" min="0" max="59" value="30" inputmode="numeric"><span>นาที</span></label></div>' +
-    '<div class="u-chips" style="margin-top:8px">' + [[0, 0, 10, '10 นาที'], [0, 0, 30, '30 นาที'], [0, 1, 0, '1 ชม.'], [0, 3, 0, '3 ชม.'], [1, 0, 0, '1 วัน']].map(function (q) {
-      return '<button type="button" class="u-chip" style="font-size:.8rem;padding:4px 10px" onclick="urgQuick(' + q[0] + ',' + q[1] + ',' + q[2] + ')">' + q[3] + '</button>'; }).join('') + '</div>' +
+    '<label class="u-flabel">ลูกมีเวลาทำ <small style="font-weight:400;color:var(--text-muted)">· เริ่มนับเมื่อลูกเห็น</small></label>' +
+    '<div class="u-chips" id="u-durs">' + [[0, 0, 10, '10 นาที'], [0, 0, 30, '30 นาที'], [0, 1, 0, '1 ชม.'], [0, 3, 0, '3 ชม.'], [1, 0, 0, '1 วัน']].map(function (q) {
+      return '<button type="button" class="u-chip' + (q[2] === 30 ? ' on' : '') + '" onclick="urgDurPick(this,' + q[0] + ',' + q[1] + ',' + q[2] + ')">' + q[3] + '</button>'; }).join('') +
+      '<button type="button" class="u-chip" onclick="urgDurPick(this)">✏️ กำหนดเอง</button></div>' +
+    '<div class="u-dur" id="u-custom" hidden style="margin-top:8px"><label><input id="u-d" type="number" min="0" max="7" value="0" inputmode="numeric"><span>วัน</span></label><label><input id="u-h" type="number" min="0" max="23" value="0" inputmode="numeric"><span>ชั่วโมง</span></label><label><input id="u-m" type="number" min="0" max="59" value="30" inputmode="numeric"><span>นาที</span></label></div>' +
     '<label class="u-flabel">ส่งให้</label><div class="u-chips" id="u-kids">' + kids.map(function (k) {
       var on = window.__urgForm.kids.indexOf(k.member_id) >= 0;
       return '<button type="button" class="u-chip' + (on ? ' on' : '') + '" onclick="urgPickKid(this,\'' + k.member_id + '\')">' + avHtml(k.avatar, k.member_id) + ' ' + esc(k.name) + '</button>'; }).join('') + '</div>' +
-    '<label class="u-flabel">ถ้าลูกยังไม่เปิดดู ปิดรับภายใน</label><select id="u-open" class="u-in"><option value="3">3 ชั่วโมง</option><option value="6">6 ชั่วโมง</option><option value="12">12 ชั่วโมง</option><option value="24" selected>24 ชั่วโมง</option><option value="48">2 วัน</option></select>' +
+    '<details class="u-more"><summary><span class="ic">⏳</span><span class="tx"><b>ตั้งค่าเพิ่มเติม</b><small>ปิดรับถ้าลูกไม่เปิดดูภายใน</small></span><span class="val" id="u-open-v">24 ชม.</span><span class="chev" aria-hidden="true"></span></summary>' +
+      '<div class="u-seg" role="radiogroup" aria-label="ปิดรับถ้าลูกไม่เปิดดูภายใน" style="--n:5;--i:3">' + [[3, '3 ชม.'], [6, '6 ชม.'], [12, '12 ชม.'], [24, '24 ชม.'], [48, '2 วัน']].map(function (o, k) {
+        return '<button type="button" role="radio" aria-checked="' + (o[0] === 24) + '"' + (o[0] === 24 ? ' class="on"' : '') + ' onclick="urgOpen(this,' + o[0] + ',' + k + ',\'' + o[1] + '\')">' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="u-hint">ถ้าลูกไม่เปิดดูภารกิจภายในเวลานี้ ระบบจะปิดภารกิจให้เอง และแจ้งคุณ</p><input type="hidden" id="u-open" value="24"></details>' +
     '<button class="u-btn red" id="u-create-btn" style="margin-top:16px" onclick="doCreateUrgent()">⚡ ส่งภารกิจด่วน</button>' +
     '<p style="text-align:center;font-size:.8rem;color:var(--text-muted);margin-top:8px">ลูกจะได้แจ้งเตือนทันที (ถ้าเปิดแจ้งเตือนในเครื่องไว้)</p>');
   window.__urgStars = 5;
@@ -3995,6 +4026,17 @@ function urgPickIcon(b, i) { document.querySelectorAll('#u-icons .u-chip').forEa
 function urgPickKid(b, id) { var a = window.__urgForm.kids, i = a.indexOf(id); if (i >= 0) { a.splice(i, 1); b.classList.remove('on'); } else { a.push(id); b.classList.add('on'); } }
 function urgStep(n) { window.__urgStars = Math.max(1, Math.min(100, (window.__urgStars || 5) + n)); document.getElementById('u-stars').textContent = '⭐ ' + window.__urgStars; }
 function urgQuick(d, h, m) { document.getElementById('u-d').value = d; document.getElementById('u-h').value = h; document.getElementById('u-m').value = m; }
+// เลือกเวลาทำ: ปุ่มลัดตั้งค่าในช่องที่ซ่อนไว้ · "กำหนดเอง" = โชว์ช่อง วัน/ชม./นาที
+function urgDurPick(b, d, h, m) {
+  document.querySelectorAll('#u-durs .u-chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+  var c = document.getElementById('u-custom'); c.hidden = d !== undefined;
+  if (d !== undefined) urgQuick(d, h, m); else { var f = document.getElementById('u-h'); if (f) f.focus(); }
+}
+function urgOpen(b, v, k, label) {
+  var seg = b.parentNode; seg.style.setProperty('--i', k);
+  seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  document.getElementById('u-open').value = v; document.getElementById('u-open-v').textContent = label;
+}
 function doCreateUrgent() {
   var f = window.__urgForm, btn = document.getElementById('u-create-btn');
   var data = { title: document.getElementById('u-title').value, icon: f.icon, stars: window.__urgStars,
@@ -4618,15 +4660,24 @@ function ui2Kids(d, dl, mascot) {
   });
   slides.push('<div class="u2-hero u2-slide fam th-' + esc(THEME.id || '') + ui2CardBg('family') + '><small>' + PSTAR + ' ดาวม่วงของครอบครัว</small><div class="u2-big">' + dl.wallet.purple + ' <span>ดวง</span></div>' + ui2Goal(dl.goal) + '</div>');
   if (U2.i >= slides.length) U2.i = 0;
-  return '<div class="u2-car" id="u2-car" onscroll="ui2Dots(this)">' + slides.join('') + '</div>' +
+  // แถบชื่อบนการ์ด (แบบแอปธนาคาร: บัญชีเรียงเป็นแท็บ) · แตะ = เลื่อนไปการ์ดนั้น · ปัดการ์ดแล้วแท็บเปลี่ยนตาม
+  var tabs = kids.map(function (c, i) { return '<button type="button" class="' + (i === U2.i ? 'on' : '') + '" onclick="ui2Go(' + i + ')"><span class="av">' + avHtml(c.avatar, c.member_id) + '</span>' + esc(c.name) + '</button>'; });
+  tabs.push('<button type="button" class="p' + (U2.i === kids.length ? ' on' : '') + '" onclick="ui2Go(' + kids.length + ')">' + PSTAR + ' ดาวม่วง</button>');
+  return '<div class="u2-tabs" id="u2-tabs" role="tablist">' + tabs.join('') + '</div>' +
+    '<div class="u2-car" id="u2-car" onscroll="ui2Dots(this)">' + slides.join('') + '</div>' +
     '<div class="u2-dots" id="u2-dots">' + slides.map(function (_, i) { return '<i class="' + (i === U2.i ? 'on' : '') + (i === slides.length - 1 ? ' p' : '') + '" onclick="ui2Go(' + i + ')"></i>'; }).join('') + '</div>';
 }
+// การ์ดกว้างไม่เต็มจอ (เห็นขอบการ์ดถัดไป) → หาใบที่อยู่กลางจอจากตำแหน่งจริงของแต่ละใบ
+function ui2Left(el, i) { var s = el.children[i]; return s ? s.offsetLeft - (el.clientWidth - s.offsetWidth) / 2 : 0; }
 function ui2Dots(el) {
-  var i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i === U2.i) return; U2.i = i;
+  var mid = el.scrollLeft + el.clientWidth / 2, i = 0, best = 1e9;
+  [].forEach.call(el.children, function (s, k) { var d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (d < best) { best = d; i = k; } });
+  if (i === U2.i) return; U2.i = i;
   document.querySelectorAll('#u2-dots i').forEach(function (d, k) { d.classList.toggle('on', k === i); });
+  document.querySelectorAll('#u2-tabs button').forEach(function (b, k) { b.classList.toggle('on', k === i); if (k === i && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); });
 }
-function ui2Go(i) { var el = document.getElementById('u2-car'); if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' }); }
-function ui2Restore() { var el = document.getElementById('u2-car'); if (el && U2.i) el.scrollLeft = U2.i * el.clientWidth; }
+function ui2Go(i) { var el = document.getElementById('u2-car'); if (el) el.scrollTo({ left: ui2Left(el, i), behavior: 'smooth' }); }
+function ui2Restore() { var el = document.getElementById('u2-car'); if (el) el.scrollLeft = ui2Left(el, U2.i); }
 // ดาวม่วงของครอบครัวอยู่ที่หัวจอเสมอ (แตะ = ไปการ์ดกระเป๋าครอบครัว)
 function ui2Chip(n) {
   var top = document.querySelector('#screen-parent-home .top-strip'); if (!top) return;

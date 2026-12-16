@@ -4,6 +4,7 @@
 
 กฎสำคัญ:
 - ตอบ KC เป็นภาษาไทย วิเคราะห์ผลกระทบและถามก่อนแก้ ทำ mock หน้าจอให้ดูก่อนเขียน UI (ส่ง mock เป็นไฟล์ HTML เปิดดูได้เลย ไม่ใช่ภาพนิ่ง)
+- mock ต้องเป็น element จริงที่จะขึ้นบนแอป: ใช้ CSS/class จริงของแอป (ดีที่สุด = แก้บน branch แล้วจับ DOM จากแอปที่รันในเครื่องใส่ iframe · base href ชี้ production ให้ภาพโหลด) และออกแบบด้วย skill frontend-design · ห้ามวาดใหม่ด้วย CSS ที่ไม่เหมือนแอป
 - push เข้า `main` = deploy production ทันที และมีครอบครัวจริงใช้งานอยู่ · ก่อนถาม KC ว่าจะ deploy ให้เช็กคนออนไลน์ตาม `HANDOFF.md` หัวข้อ 10.1 แล้วรายงานด้วย
 - migration ต้อง apply บน production ก่อน push โค้ดที่ใช้
 - ฟังก์ชัน `/api` ใหม่ต้องเพิ่มทั้ง `PUBLIC_API` (src/core.js) และ `MEMBER_ARG` (src/index.js)
