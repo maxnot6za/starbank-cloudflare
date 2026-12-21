@@ -656,9 +656,16 @@
     .u2-goal button.q { background:#1F3B35aa; color:#fff; box-shadow:none; }
     .u2-dots { display:flex; justify-content:center; gap:6px; margin:2px 0 0; }
     .u2-dots i { width:7px; height:7px; border-radius:9px; background:#1E5A4733; cursor:pointer; transition:width .2s; } .u2-dots i.on { width:20px; background:#1E5A47; } .u2-dots i.p.on { background:#8B5CF6; }
-    body.ui2 #parent-family-name, body.ui2 #parent-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:34vw; }
+    body.ui2 #parent-family-name, body.ui2 #parent-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    /* แถบหัวผู้ปกครอง: ชื่อหดแทนปุ่ม → ปุ่มตั้งค่าไม่ล้นออกนอกแถบ (iPhone SE ถึง Pro Max · แก้ 21 ธ.ค.) */
+    body.ui2 #screen-parent-home .top-strip > div:first-child { flex:1; min-width:0; }
+    body.ui2 #screen-parent-home .top-strip > div:first-child > div { min-width:0; }
+    body.ui2 #screen-parent-home .top-strip > div:last-child { flex:none; margin-left:8px; }
     body.ui2 .top-strip > div:last-child { gap:5px !important; } body.ui2 .top-strip .hdr-btn, body.ui2 .top-strip .music-btn { width:38px; height:38px; min-width:0; }
     .u2-pp { border:0; border-radius:99px; background:#F1ECFF; color:#5B3AA8; font:inherit; font-weight:800; font-size:.82rem; padding:0 10px; height:36px; white-space:nowrap; box-shadow:0 2px 6px #0001; cursor:pointer; }
+    /* ป้ายดาวม่วงสองบรรทัด: คำเล็กบน ตัวเลขล่าง (กว้างเท่าป้าย "★ 96") */
+    .u2-pp { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1.05; padding:0 11px; height:38px; }
+    .u2-pp small { font-size:.6rem; font-weight:700; opacity:.8; }
     body.ui2 #screen-parent-home > .fold-h, body.ui2 #parent-children-list { display:none !important; }
     .u2-big { font-size:2.3rem; font-weight:800; margin:0 0 8px; display:flex; align-items:baseline; gap:8px; } .u2-big span { font-size:.95rem; opacity:.75; font-weight:600; }
     .u2-mascot { position:absolute; right:-4px; top:-14px; width:96px; filter:drop-shadow(0 6px 8px #0003); animation:u2bob 3s ease-in-out infinite; pointer-events:none; }
@@ -4938,7 +4945,7 @@ function ui2Chip(n) {
   var c = document.getElementById('u2-pp');
   if (!c) { c = document.createElement('button'); c.id = 'u2-pp'; c.type = 'button'; c.className = 'u2-pp'; c.onclick = function () { ui2Go(document.querySelectorAll('#u2-car .u2-slide').length - 1); };
     var right = top.lastElementChild; right.insertBefore(c, right.firstChild); }
-  c.innerHTML = PSTAR + ' <span style="font-weight:600">ดาวม่วง</span> ' + n; c.setAttribute('aria-label', 'ดาวม่วงของบ้าน ' + n + ' · แตะดูรายละเอียด');
+  c.innerHTML = '<small>ดาวม่วง</small><span>' + PSTAR + ' ' + n + '</span>'; c.setAttribute('aria-label', 'ดาวม่วงของบ้าน ' + n + ' · แตะดูรายละเอียด');
 }
 // ปุ่มทางลัด: ธีมมีภาพไอคอน (theme.json → icons.add / gift / weekly) = ใช้ภาพขนาดเดียวกับปุ่มภารกิจด่วน · ไม่มี = อีโมจิในกล่อง
 // ภาพพื้นการ์ดตามธีม (theme.json → card.kid / card.family) · ไม่มี = สี+ลายจากโค้ด · ปิดท้ายด้วย " (ต่อ class)
