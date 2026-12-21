@@ -9,6 +9,9 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   const { mf, db } = await start({ port: 0 }); await seedFamily(db);
   // ผู้ปกครองยังไม่เห็น: ภารกิจประจำวัน + มีอะไรใหม่ (+ สรุปสัปดาห์ถูกปิดใน routes) → 2 อัน
   await db.prepare("UPDATE Members SET quest_seen = '', news_seen = 1, tree_seen = '9999'").run();
+  // popup ภารกิจประจำวันจะข้ามวันที่มีงานรอผู้ปกครอง (รีวิว UX รอบ 3) → เคลียร์งานค้างของ fixture ก่อน
+  await db.prepare("UPDATE Submissions SET status = 'approved' WHERE status = 'pending'").run();
+  await db.prepare("UPDATE Redemptions SET acknowledged_at = '2026-01-01T00:00:00Z', kid_seen_at = '2026-01-01T00:00:00Z' WHERE acknowledged_at IS NULL OR acknowledged_at = ''").run();
   const base = String(await mf.ready).replace(/\/$/, '');
   const br = await chromium.launch(), errors = [];
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 } });

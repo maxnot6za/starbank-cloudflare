@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>⭐ ธนาคารดาว</title>
 <meta name="description" content="ทำภารกิจ สะสมดาว แลกรางวัล — แอปของครอบครัวเรา">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -89,7 +89,7 @@
       background:var(--card); border-radius:var(--radius); padding:20px;
       box-shadow:var(--shadow); margin-bottom:16px;
     }
-    .card h3 { font-size:1rem; margin-bottom:12px; color:var(--gold); }
+    .card h3 { font-size:1rem; margin-bottom:12px; color:#1E5A47; }   /* เดิมสีทอง #FFC24B บนพื้นอ่อน = 1.5:1 อ่านไม่ออก */
 
     /* === STAR DISPLAY === */
     .star-hero {
@@ -112,10 +112,11 @@
       display:inline-flex; align-items:center; justify-content:center; gap:8px;
       padding:14px 24px; font-size:1rem; font-weight:600; width:100%;
     }
-    .btn-primary { background:var(--primary); color:#fff; }
-    .btn-primary:hover { background:var(--primary-dark); }
-    .btn-gold { background:linear-gradient(135deg,#FF6B6B,#E5484D); color:#FFFFFF; }
-    .btn-success { background:var(--success); color:#fff; }
+    /* ปุ่มทึบ: พื้นเข้มพอให้ตัวขาวผ่าน WCAG AA 4.5:1 (รีวิว UX รอบ 3) */
+    .btn-primary { background:#C93A42; color:#fff; }
+    .btn-primary:hover { background:#B23038; }
+    .btn-gold { background:linear-gradient(135deg,#D0384A,#C2333B); color:#FFFFFF; }
+    .btn-success { background:#1E7A62; color:#fff; }
     .btn-line { background:#06C755; color:#fff; text-decoration:none; border-radius:16px; }
     .pin-dots { display:flex; justify-content:center; gap:14px; margin:14px 0 18px; }
     .pin-dots span { width:18px; height:18px; border-radius:50%; border:2px solid var(--primary); transition:background .15s; }
@@ -176,6 +177,12 @@
     .rj-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
     .install-card { margin-top:20px; background:linear-gradient(135deg,#FFF4D6,#FFFFFF); border:2px solid var(--gold); }
     .install-card h3 { margin-bottom:6px; }
+    .install-card.row { margin-top:14px; padding:0; border:1.5px solid #FFE1A0; background:#ffffffd9; }
+    .install-card.row button { display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px; background:none; border:0; font:inherit; color:var(--text); text-align:left; cursor:pointer; border-radius:inherit; }
+    .install-card.row b { display:block; font-size:.92rem; } .install-card.row small { display:block; color:var(--text-muted); font-size:.78rem; }
+    .install-card.row .go { margin-left:auto; color:var(--text-muted); font-size:1.2rem; }
+    .wl-who .wl-q { background:#fff; padding:2px 10px; border-radius:99px; box-shadow:0 2px 6px #0001; z-index:3; color:var(--text); }
+    #join-code-input:placeholder-shown { letter-spacing:normal !important; font-size:1rem !important; font-weight:600 !important; }
     .guide-tabs { display:flex; gap:8px; margin:6px 0 14px; }
     .guide-tabs button { flex:1; padding:10px; border-radius:14px; border:2px solid var(--border); background:#fff; font:700 0.95rem inherit; color:var(--text); cursor:pointer; }
     .guide-tabs button.on { background:var(--primary); border-color:var(--primary); color:#fff; }
@@ -188,7 +195,7 @@
     .gico svg { width:18px; height:18px; }
     .qr-box { display:flex; justify-content:center; padding:12px; background:#fff; border-radius:18px; margin:10px auto; max-width:260px; }
     .qr-box svg { width:100%; height:auto; }
-    .btn-danger { background:var(--danger); color:#fff; }
+    .btn-danger { background:#C2333B; color:#fff; }
     .btn-danger:disabled { opacity:.35; cursor:not-allowed; }
     .del-link { display:block; width:100%; margin-top:18px; padding:8px; background:none; border:0; color:var(--danger); font:inherit; font-weight:700; font-size:0.88rem; cursor:pointer; }
     .del-opt { display:block; width:100%; text-align:left; border:2px solid var(--border); background:#fff; border-radius:16px; padding:12px 14px; margin-bottom:10px; font:inherit; color:inherit; cursor:pointer; }
@@ -393,6 +400,16 @@
     }
     /* === ICON PICKER === */
     .icon-picker { display:flex; flex-wrap:wrap; gap:6px; max-height:180px; overflow-y:auto; padding:4px; }
+    /* ฟอร์มในหน้าต่าง: ไอคอนแถวเดียวเลื่อนซ้าย-ขวา · ปุ่มบันทึกติดขอบล่าง · ลบเป็นลิงก์เล็กท้ายฟอร์ม (รีวิว UX รอบ 3) */
+    .modal .icon-picker { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; max-height:none; padding-bottom:8px; }
+    .modal .icon-picker button { flex:none; }
+    .modal .btn-save { position:sticky; bottom:0; z-index:5; box-shadow:0 -12px 14px 4px #ffffffee; }
+    .num-step { display:flex; align-items:center; gap:10px; }
+    .num-step input { width:84px; text-align:center; font-weight:700; font-size:1.2rem; padding:8px; -moz-appearance:textfield; }
+    .num-step input::-webkit-outer-spin-button, .num-step input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    .num-step .u-chip { width:44px; height:44px; padding:0; font-size:1.2rem; }
+    .sum-empty { text-align:center; padding:16px; margin-bottom:10px; } .sum-empty b { display:block; font-size:.98rem; } .sum-empty p { margin:2px 0 12px; color:var(--text-muted); font-size:.85rem; } .sum-empty .btn { width:auto; padding:8px 16px; }
+    .form-del { display:block; margin:4px auto 16px; background:none; border:0; font:inherit; color:#C2333B; font-weight:700; font-size:.9rem; text-decoration:underline; cursor:pointer; }
     .icon-picker button {
       width:42px; height:42px; font-size:1.3rem; border-radius:10px;
       background:var(--bg); border:2px solid transparent; display:flex;
@@ -578,7 +595,7 @@
     .wk-days{display:flex;gap:4px;align-items:flex-end;height:64px;margin:14px 0 4px;padding:0 4px}.wk-days div{flex:1;background:#BFE7D8;border-radius:6px 6px 2px 2px;min-height:3px}.wk-days div.t{background:#2A9479}
     .wk-dl{display:flex;gap:4px;padding:0 4px;font-size:.7rem;color:var(--text-muted)}.wk-dl span{flex:1;text-align:center}
     .wk-sec{font-weight:800;font-size:.85rem;margin:14px 2px 6px}
-    .wk-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-radius:12px;margin-bottom:6px;font-size:.88rem}.wk-row .n{margin-left:auto;font-weight:800;white-space:nowrap}.wk-row.low{background:#FFF4EC}.wk-row.low .n{color:#E0451F}
+    .wk-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-radius:12px;margin-bottom:6px;font-size:.88rem}.wk-row .n{margin-left:auto;font-weight:800;white-space:nowrap}.wk-row.low{background:#FFF4EC}.wk-row.low .n{color:#4A675F}
     .wk-praise{background:#FFF8E1;border-radius:14px;padding:10px 12px;font-size:.85rem;margin-top:12px}
     #urg-fab .b{position:absolute;top:-6px;right:-4px;background:#E5484D;color:#fff;border-radius:99px;min-width:22px;height:22px;padding:0 5px;font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
     .pg-h{font-weight:800;font-size:.85rem;margin:10px 2px 6px}.pg-h.u{color:#E0451F}.pg-h.n{color:var(--text-muted)}
@@ -587,7 +604,7 @@
     .urg-ontime{display:inline-block;background:#E3F5EE;color:#1F7A5C;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:700;margin-right:4px}
     .rh-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
     .rh-row.urg{border-left:4px solid #FF5A36;background:#FFF6F2;border-radius:8px;padding:10px 8px;margin:4px 0}
-    #set-root .sg { display:none; } #set-root[data-g="sum"] .sg[data-g="sum"], #set-root[data-g="acc"] .sg[data-g="acc"], #set-root[data-g="ntf"] .sg[data-g="ntf"], #set-root[data-g="look"] .sg[data-g="look"], #set-root[data-g="me"] .sg[data-g="me"] { display:block; animation:wlIn .22s ease-out; }
+    #set-root .sg { display:none; } #set-root[data-g="sum"] .sg[data-g="sum"], #set-root[data-g="acc"] .sg[data-g="acc"], #set-root[data-g="kid"] .sg[data-g="kid"], #set-root[data-g="ntf"] .sg[data-g="ntf"], #set-root[data-g="look"] .sg[data-g="look"], #set-root[data-g="me"] .sg[data-g="me"] { display:block; animation:wlIn .22s ease-out; }
     #set-root:not([data-g=""]) .sg-menu, #set-root:not([data-g=""]) > .card { display:none; }
     .sg-head { display:flex; align-items:center; gap:8px; justify-content:center; position:relative; margin-bottom:12px; } .sg-head h2 { margin:0; }
     .sg-back { position:absolute; left:0; width:40px; height:40px; border-radius:50%; border:1.5px solid var(--border); background:#fff; font:inherit; font-size:1.4rem; line-height:1; color:var(--text); cursor:pointer; display:none; }
@@ -603,8 +620,10 @@
     body.ui2 #screen-parent-home.active { display:flex; flex-direction:column; }
     body.ui2 #screen-parent-home > * { order:5; }
     body.ui2 #screen-parent-home > .top-strip { order:0; } body.ui2 #parent-daily { order:1; }
-    body.ui2 #screen-parent-home > .section-title:not(.fold-h), body.ui2 #parent-pending-home { order:2; }
-    body.ui2 #screen-parent-home > .fold-h, body.ui2 #parent-children-list { order:3; }
+    body.ui2 #screen-parent-home > .section-title:not(.fold-h), body.ui2 #parent-pending-home, body.ui2 #redemption-alert-box, body.ui2 #pend-box { order:2; }
+    body.ui2 #parent-daily-more { order:3; }
+    body.ui2 #screen-parent-home > .fold-h, body.ui2 #parent-children-list { order:4; }
+    body.ui2 #pend-box > .section-title { margin-top:14px; }
     body.ui2 #parent-avatar { width:46px; height:46px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:1.6rem !important; border:3px solid #fff; box-shadow:0 3px 8px #0001; }
     body.ui2 .section-title { font-size:1.02rem; }
     .u2-hero { position:relative; margin-top:6px; background:linear-gradient(150deg,#1E5A47,#2A7A5F); border-radius:26px; padding:16px 18px 14px; color:#fff; border:3px solid #fff; box-shadow:0 10px 20px #1E5A4740;
@@ -618,13 +637,13 @@
     .u2-hero > * { position:relative; z-index:1; }
     .u2-hero.u2-slide.has-img { background-image:linear-gradient(90deg,#0000002e,transparent 55%),var(--cbg) !important; background-size:cover,cover !important; background-position:center,right bottom !important; overflow:hidden; }
     .u2-hero.has-img::after { display:none; }
-    .u2-hero.has-img .u2-goal { background:#0000001a; }
+    .u2-hero.has-img .u2-goal { background:#0E3B30e0; }
     .u2-car { display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; margin:2px -20px 0; padding:10px 20px 6px; scroll-padding:0 20px; }
     .u2-car::-webkit-scrollbar { display:none; }
     .u2-slide { flex:0 0 calc(100% - 28px); scroll-snap-align:center; margin-top:0 !important; }   /* เห็นขอบการ์ดถัดไป ~18px = รู้ว่าปัดได้ */
-    .u2-tabs { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:2px -20px 0; padding:2px 20px; }
+    .u2-tabs { display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; margin:2px 0 0; padding:3px; width:max-content; max-width:100%; background:#ffffffc7; border:1.5px solid #fff; border-radius:99px; }
     .u2-tabs::-webkit-scrollbar { display:none; }
-    .u2-tabs button { flex:none; display:flex; align-items:center; gap:6px; height:36px; padding:0 12px 0 4px; border-radius:99px; border:1.5px solid #ffffffcc; background:#ffffffb8; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); font:inherit; font-size:.85rem; font-weight:700; color:var(--text); cursor:pointer; transition:background .2s,color .2s,border-color .2s; }
+    .u2-tabs button { flex:none; display:flex; align-items:center; gap:6px; height:34px; padding:0 12px 0 4px; border-radius:99px; border:1.5px solid transparent; background:transparent; font:inherit; font-size:.85rem; font-weight:700; color:var(--text); cursor:pointer; transition:background .2s,color .2s,border-color .2s; }
     .u2-tabs button .av { width:28px; height:28px; border-radius:50%; background:#fff; display:grid; place-items:center; overflow:hidden; font-size:1rem; }
     .u2-tabs button .av img { width:100%; height:100%; object-fit:cover; }
     .u2-tabs button.p { padding-left:12px; }
@@ -726,8 +745,8 @@ body.ui2 #pend-box .section-title{margin:0 0 6px;background:none;box-shadow:none
 .u2-pr:first-child{border-top:0}.u2-pr .av{font-size:1.5rem}.u2-pr .tx{flex:1;min-width:0}
 .u2-pr .tx b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .u2-pr .tx small{color:var(--text-muted);font-size:.76rem}
-.u2-pr button{width:38px;height:38px;border-radius:50%;border:0;font-size:1.1rem;font-weight:800;color:#fff;flex:none;cursor:pointer}
-.u2-pr .ok{background:var(--success)}.u2-pr .no{background:#fff;color:var(--danger);border:2px solid #f3c4c4}
+.u2-pr button{height:38px;padding:0 12px;border-radius:99px;border:0;font-size:.85rem;font-weight:800;color:#fff;flex:none;cursor:pointer;white-space:nowrap}
+.u2-pr .ok{background:#1E7A62}.u2-pr .no{background:#fff;color:#C2333B;border:2px solid #f3c4c4}
 .u2-pall{display:block;width:100%;margin-top:6px;padding:9px;border:0;border-radius:12px;background:#0000000a;font-weight:700;color:var(--text);cursor:pointer}
 #splash{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none;background:linear-gradient(#ffffffc0,#ffffff60 55%,transparent);opacity:0;animation:spIn .3s .3s forwards;transition:opacity .4s}
 #splash.out{opacity:0 !important;animation:none}
@@ -758,6 +777,15 @@ body.booting .screen,body.booting #nav-parent,body.booting #nav-child,body.booti
 body.ui2k #screen-child-home .star-hero,body.ui2k #screen-child-home .stats-grid,body.ui2k #screen-child-home>.section-title{display:none}
 #k2-hero:empty{display:none}
 .k2-goal{display:flex;flex-direction:column;gap:6px;background:#0000001f;border-radius:14px;padding:10px 12px;color:#fff;margin-top:6px;max-width:66%}
+#screen-child-rewards .bal-card{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:12px 16px;box-shadow:var(--shadow);margin:4px 0 14px}
+#screen-child-rewards .bal-card .ic{font-size:1.7rem}#screen-child-rewards .bal-card b{font-size:2rem;line-height:1;color:#1E5A47}#screen-child-rewards .bal-card span:last-child{color:var(--text-muted);font-size:.88rem}
+.reward-item{position:relative}.ri-prog{position:absolute;left:16px;right:16px;bottom:8px;height:6px;border-radius:9px;background:#F1E6C8;overflow:hidden}.ri-prog i{display:block;height:100%;background:#E0A81E}
+.hist-seg{display:flex;background:#ffffffc7;border:1.5px solid #fff;border-radius:99px;padding:3px;margin:4px 0 12px}
+.hist-seg button{flex:1;border:0;border-radius:99px;background:transparent;font:inherit;font-weight:700;font-size:.9rem;padding:8px 0;color:var(--text-muted);cursor:pointer}
+.hist-seg button.on{background:#1E5A47;color:#fff}
+.mi-title .if-ok{color:#9A6200;font-size:.85em;font-weight:600}
+.k2-goal.row{flex-direction:row;align-items:center;gap:8px;padding:7px 12px;max-width:calc(100% - 72px);width:max-content}
+.k2-goal.row small{white-space:nowrap}.k2-goal.row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .k2-goal small{font-size:.76rem;opacity:.92}.k2-goal b{font-size:.92rem}
 .k2-bar{height:8px;border-radius:9px;background:#ffffff40;overflow:hidden}.k2-bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD66B,#FFB020);border-radius:9px}
 .k2-tree{display:flex;align-items:center;gap:10px;margin-top:14px;padding:14px 14px 14px 6px;border-radius:24px;background:linear-gradient(160deg,#E4F4EC,#FFFFFF 70%);box-shadow:0 4px 14px #0000000f}
@@ -830,7 +858,7 @@ body.kc-lock{overflow:hidden}
 .k2-fixc button{border:0;border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,#FF5A5A,#FF7A45);color:#fff;font-weight:800;font-family:inherit;font-size:.95rem;cursor:pointer;flex:none}
 .k2-wait{flex:none;background:#EEF5F1;border-radius:99px;padding:8px 12px;font-weight:800;font-size:.85rem;color:var(--text-muted)}
 @media (prefers-reduced-motion:reduce){.kc.lift,.kc-body,.kc-sub,.kc-hist,.kc-ov{transition:none}.kc.open .kc-a,.kc.open .kc-big .st{animation:none;opacity:1;transform:none}}
-.u2-more{flex:none;font-size:.78rem;font-weight:800;opacity:.85}
+.u2-more{flex:none;font-size:.78rem;font-weight:800;background:#fff;color:#1E5A47;border-radius:99px;padding:5px 11px;white-space:nowrap}
 .u2-fixbox{background:#fff;border-radius:18px;padding:4px 14px;margin-bottom:12px;box-shadow:0 0 0 2px #FFC24B}
 /* ทัวร์ + การ์ดฟีเจอร์ใน "มีอะไรใหม่" */
 .tr-hole{position:fixed;z-index:400;border-radius:22px;pointer-events:none;box-shadow:0 0 0 9999px #0b231fb3;transition:all .45s cubic-bezier(.3,1.2,.4,1)}
@@ -886,7 +914,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 @keyframes gtCf{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .gt-h{margin:6px 0 2px;opacity:0;animation:gtIn .4s 1.9s forwards}.gt-t{font-size:1.25rem;font-weight:900;opacity:0;animation:gtIn .4s 2.05s forwards}.gt-s{color:var(--text-muted);opacity:0;animation:gtIn .4s 2.2s forwards}
 @keyframes gtIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.rd-give{flex:none;border:0;border-radius:99px;padding:8px 12px;background:var(--success);color:#fff;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
+.rd-give{flex:none;border:0;border-radius:99px;padding:8px 12px;background:#1E7A62;color:#fff;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
 .redemption-item{display:flex;align-items:center;gap:10px}
 @media (prefers-reduced-motion:reduce){.pp-card,.pp-box,.pp-lid,.pp-peek,.pp-st,.prep-bar i,.gt-ray{animation:none}.pp-peek{opacity:1;transform:none}.gt-box{display:none}.gt-item,.gt-h,.gt-t,.gt-s{animation:none;opacity:1;transform:translateX(-50%)}.gt-h,.gt-t,.gt-s{transform:none}}
 </style>
@@ -956,6 +984,13 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     .shop-top h2 { flex:1; font-size:1.25rem; }
     .shop-tabs { display:flex; gap:6px; margin-bottom:12px; }
     .shop-tabs { flex-wrap:wrap; }
+    /* ร้านค้า: แท็บแถวเดียวเลื่อนได้ ติดด้านบนตอนเลื่อนดูของ · การ์ดอธิบายสั้นลง (รีวิว UX รอบ 3) */
+    .screen .shop-root .shop-tabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; position:sticky; top:0; z-index:6; margin:0 -20px 12px; padding:8px 20px; background:#EEF8F4f2; }
+    .screen .shop-root .shop-tabs::-webkit-scrollbar { display:none; }
+    .screen .shop-root .shop-tabs button { flex:none; padding:8px 14px; }
+    .shop-intro.short { align-items:center; padding:8px 12px; } .shop-intro.short .si-tx { font-size:.84rem; line-height:1.45; }
+    .shop-want { position:absolute; top:8px; right:8px; width:38px; height:38px; border-radius:50%; background:#fff; border:2px solid #E3D6FF; font-size:1.05rem; display:grid; place-items:center; box-shadow:0 2px 6px #0002; z-index:2; cursor:pointer; }
+    .shop-want.on { background:#F4EEFF; border-color:#B89BFF; }
     .shop-tabs button { flex:1 1 30%; border:0; border-radius:14px; padding:8px 0; background:#fff; color:var(--text-muted); font:inherit; font-weight:700; font-size:.85rem; cursor:pointer; box-shadow:var(--shadow); }
     .shop-tabs button.on { background:var(--mint); color:#fff; }
     .shop-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
@@ -1132,7 +1167,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     @keyframes hugH { 0% { opacity:0; transform:translateY(0) scale(.6) } 20% { opacity:1 } 100% { opacity:0; transform:translateY(-26px) scale(1.1) } }
     @media (prefers-reduced-motion: reduce) { #avatar-strip .strip-egg .hug-b, #avatar-strip .strip-egg .hug-want i { animation:none !important; } #avatar-strip .strip-egg .hug-want i { opacity:1; } }
     #avatar-strip .strip-egg .ed { position:absolute; top:-4px; right:-4px; width:12px; height:12px; border-radius:50%; background:#E84545; border:2px solid #fff; }
-    #avatar-strip .strip-sign { position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:6; pointer-events:auto; background:#fffe; border:0; border-radius:99px; padding:4px 12px; font:inherit; font-size:.72rem; font-weight:600; color:var(--mint-dark,#1F6F5C); box-shadow:0 1px 4px rgba(0,0,0,.15); white-space:nowrap; cursor:pointer; }
+    #avatar-strip .strip-sign { position:absolute; left:50%; top:auto; bottom:6px;   /* วางบนพื้น ไม่ทับหน้าต่าง (รีวิว UX รอบ 3) */ transform:translateX(-50%); z-index:6; pointer-events:auto; background:#fffe; border:0; border-radius:99px; padding:4px 12px; font:inherit; font-size:.72rem; font-weight:600; color:var(--mint-dark,#1F6F5C); box-shadow:0 1px 4px rgba(0,0,0,.15); white-space:nowrap; cursor:pointer; }
     .egg-hb { height:12px; border-radius:9px; background:#FFE6EC; overflow:hidden; margin:8px 0 4px; } .egg-hb i { display:block; height:100%; background:linear-gradient(90deg,#FF8E8E,#FF5A7A); }
     /* เอฟเฟคกอดไข่: ยุบ-เด้ง + หัวใจพุ่งรอบไข่ + "+1" ลอย + แถบอุ่นเด้ง */
     .eh-wrap { position:relative; transform-origin:50% 90%; }
@@ -1245,6 +1280,13 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     #avatar-strip.zk { right:auto; width:calc(100vw / var(--room-k)); height:96px; transform:scale(var(--room-k)); transform-origin:left bottom; }
     #avatar-strip.on { display:block; }
     body.strip-away #avatar-strip.on { display:none; }
+    /* ผู้ปกครอง: ห้องย่อเป็นแถบเดียวเป็นค่าเริ่มต้น ไม่บังงานที่รอ (รีวิว UX รอบ 3) · แตะเพื่อเปิดเต็ม เครื่องนี้จำไว้ */
+    body.strip-mini { --strip-h:50px; }
+    body.strip-mini #avatar-strip.on > * { visibility:hidden; }
+    #room-bar, #room-min { display:none; }
+    body.has-strip.strip-mini:not(.strip-away) #room-bar { display:flex; position:fixed; left:12px; right:12px; bottom:calc(var(--nav-h) + 6px); height:38px; z-index:91; align-items:center; gap:8px; max-width:456px; margin:0 auto; background:#FFF8EC; border:1.5px solid #E9D3AE; border-radius:14px; padding:0 12px; font:inherit; font-size:.85rem; font-weight:700; color:#5B3B1A; cursor:pointer; box-shadow:0 2px 8px #0000001a; }
+    #room-bar .hint { color:#8A6A45; font-weight:600; } #room-bar .eg { margin-left:auto; background:#fff; border-radius:99px; padding:2px 9px; font-size:.78rem; color:#7A4E12; }
+    body.has-strip.strip-full:not(.strip-away) #room-min { display:grid; place-items:center; position:fixed; right:8px; bottom:calc(var(--nav-h) + var(--strip-h) - 34px); width:30px; height:30px; z-index:92; border-radius:50%; border:1.5px solid #E9D3AE; background:#FFF8ECee; color:#5B3B1A; font-size:.8rem; cursor:pointer; }
     body.has-strip.strip-away .screen { padding-bottom:calc(var(--nav-h) + 36px); }
     body.has-strip.strip-away #urg-fab { bottom:calc(var(--nav-h) + 14px); }
     #avatar-strip .sa-actor { bottom:4px; }
@@ -1290,9 +1332,6 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     <p class="subtitle">สะสมดาว แลกรางวัล</p>
   </div>
 
-  <!-- ติดตั้งแอปลงมือถือ (ซ่อนเมื่อเปิดจากไอคอนบนหน้าจอโฮมแล้ว) -->
-  <div class="card install-card" id="install-card" hidden></div>
-
   <!-- เลือกก่อนว่าเป็นใคร แล้วแสดงเฉพาะส่วนนั้น (รีวิว UX ข้อ 2) -->
   <div class="wl-who" role="tablist" aria-label="ฉันเป็น" style="--i:0">
     <span class="wl-q">ฉันเป็น…</span>
@@ -1327,6 +1366,10 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     <button class="btn btn-primary" onclick="kidStart()">ถัดไป</button>
   </div>
 
+  <!-- ติดตั้งแอปลงมือถือ (ซ่อนเมื่อเปิดจากไอคอนบนหน้าจอโฮมแล้ว) · อยู่ใต้ฟอร์มเป็นแถวเดียว ให้ปุ่มเข้าสู่ระบบอยู่จอแรก (รีวิว UX รอบ 3)
+       ยกเว้นเปิดในแอป LINE → ย้ายขึ้นบนสุด เพราะต้องออกไปเปิดใน Safari/Chrome ก่อน -->
+  <div class="card install-card" id="install-card" hidden></div>
+
   <div id="auto-login-status" style="display:none;text-align:center;padding:20px;color:var(--text-muted)">
     ⏳ กำลังเข้าสู่ระบบ...
   </div>
@@ -1359,7 +1402,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
     </div>
 
     <div class="form-group">
-      <label>เลือกอวาตาร์</label>
+      <label>เลือกรูปโปรไฟล์</label>
       <div class="avatar-pick" id="avatar-pick"></div>
     </div>
 
@@ -1408,7 +1451,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 <!-- ==================== CHILD: LUCKY WHEEL ==================== -->
 <div id="screen-child-wheel" class="screen">
   <div class="top-strip" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-    <button type="button" class="wheel-back" onclick="closeWheel()" aria-label="กลับหน้าหลัก">←</button>
+    <button type="button" class="wheel-back" onclick="closeWheel()" aria-label="กลับหน้าหลัก">‹</button>
     <div style="flex:1;font-weight:800;font-size:1.1rem">กงล้อดาวนำโชค 🎡</div>
     <div class="wheel-left" id="wheel-spins-left">เหลือ 0 ครั้ง</div>
   </div>
@@ -1426,19 +1469,22 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 <!-- ==================== CHILD: REWARDS ==================== -->
 <div id="screen-child-rewards" class="screen">
   <div class="section-title">🎁 แลกรางวัล</div>
-  <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:16px">ดาวของฉัน: <strong id="reward-balance">0</strong> ⭐</p>
+  <div class="bal-card"><span class="ic">⭐</span><b id="reward-balance">0</b><span>ดาวของหนู</span></div>
   <div id="child-rewards-list"></div>
 </div>
 
 <!-- ==================== CHILD: HISTORY ==================== -->
 <div id="screen-child-history" class="screen">
-  <div class="section-title">📜 ประวัติภารกิจ</div>
+  <div class="section-title">📜 ประวัติ</div>
+  <!-- สลับดู ภารกิจ | แลกรางวัล แทนการเลื่อนลงไปท้ายหน้า (รีวิว UX รอบ 3) -->
+  <div class="hist-seg" role="tablist"><button type="button" role="tab" class="on" aria-selected="true" onclick="histTab(0)">ภารกิจ</button><button type="button" role="tab" aria-selected="false" onclick="histTab(1)">แลกรางวัล</button></div>
+  <div class="hist-pane" data-i="0">
   <div id="child-history-list"></div>
-
-  <div class="section-title" style="margin-top:20px">🎁 ประวัติแลกรางวัล</div>
-  <div id="child-redemption-list"></div>
-
   <div id="child-wheel-history"></div>
+  </div>
+  <div class="hist-pane" data-i="1" hidden>
+  <div id="child-redemption-list"></div>
+  </div>
 </div>
 
 <!-- ==================== PARENT: HOME ==================== -->
@@ -1459,18 +1505,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 
   <div id="parent-daily"></div>
 
-  <div class="section-title fold-h" onclick="foldToggle('kids')">
-    <span class="fh-t">👧 สมาชิกเด็ก</span>
-    <span class="fold-sum" id="fold-sum-kids"></span>
-    <button type="button" class="fold-tg" data-fold-tg="kids" aria-label="พับ/กาง">−</button>
-  </div>
-  <div id="parent-children-list" class="fold-body" data-fold="kids"></div>
-
-  <!-- ภารกิจด่วน: ปุ่มลอย ⚡ (ลากได้) · การ์ดที่กำลังนับเวลาเก็บไว้ใน #parent-urgent (ซ่อน) แล้วโชว์ในหน้ารายละเอียดตอนแตะปุ่ม -->
-  <div id="parent-urgent" hidden></div>
-  <button type="button" id="urg-fab" aria-label="ภารกิจด่วน" hidden>⚡</button>
-  <div id="parent-gifts"></div>
-
+  <!-- งานที่รอผู้ปกครองอยู่ใต้การ์ดดาวเลย (รีวิว UX รอบ 3) · ปุ่มลัด + ภารกิจประจำวันอยู่ใน #parent-daily-more -->
   <div id="redemption-alert-box" style="display:none;background:#FFF8E6;border:2px solid var(--gold);border-radius:var(--radius);padding:16px;margin-bottom:16px;animation:pulse-border 2s ease-in-out infinite">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       <span style="font-size:1.4rem">🎁</span>
@@ -1488,6 +1523,20 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
   </div>
   <div id="parent-pending-home"></div>
   </div>
+  <div id="parent-daily-more"></div>
+
+  <div class="section-title fold-h" onclick="foldToggle('kids')">
+    <span class="fh-t">👧 สมาชิกเด็ก</span>
+    <span class="fold-sum" id="fold-sum-kids"></span>
+    <button type="button" class="fold-tg" data-fold-tg="kids" aria-label="พับ/กาง">−</button>
+  </div>
+  <div id="parent-children-list" class="fold-body" data-fold="kids"></div>
+
+  <!-- ภารกิจด่วน: ปุ่มลอย ⚡ (ลากได้) · การ์ดที่กำลังนับเวลาเก็บไว้ใน #parent-urgent (ซ่อน) แล้วโชว์ในหน้ารายละเอียดตอนแตะปุ่ม -->
+  <div id="parent-urgent" hidden></div>
+  <button type="button" id="urg-fab" aria-label="ภารกิจด่วน" hidden>⚡</button>
+  <div id="parent-gifts"></div>
+
 </div>
 
 <!-- ==================== PARENT: MISSIONS ==================== -->
@@ -1495,7 +1544,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
     <div class="section-title" style="margin:0">📋 จัดการภารกิจ</div>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-sm" style="background:linear-gradient(135deg,#FF5A36,#FF7A45);color:#fff" onclick="showCreateUrgent()">⚡ ด่วน</button>
+      <button class="btn btn-sm" style="background:#fff;color:#B23A1E;border:2px solid #F6B59C" onclick="showCreateUrgent()">⚡ ด่วน</button>
       <button class="btn btn-sm btn-primary" onclick="showAddMission()">+ เพิ่ม</button>
     </div>
   </div>
@@ -1561,7 +1610,7 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 <!-- ==================== PARENT: DAILY SUMMARY ==================== -->
 <div id="screen-parent-summary" class="screen">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:8px">
-    <button type="button" class="wheel-back" onclick="parentNav('home')" aria-label="กลับหน้าหลัก">←</button>
+    <button type="button" class="wheel-back" onclick="parentNav('home')" aria-label="กลับหน้าหลัก">‹</button>
     <div class="section-title" style="margin:0;flex:1;white-space:nowrap">📊 สรุปประจำวัน</div>
     <select id="summary-days" onchange="loadDailySummary()" style="width:auto;flex:none;padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.85rem">
       <option value="7">7 วัน</option>
@@ -1578,6 +1627,8 @@ body.touring .pf-cam,body.touring .pf-dot,body.touring .pf-it,body.touring .pf-x
 
 <!-- ตัวละครของครอบครัวเดินด้านล่างของจอ (แสดงเมื่อมีคนใช้อวาตาร์จากร้านค้า) -->
 <div id="avatar-strip" aria-hidden="true"></div>
+<button type="button" id="room-bar" onclick="roomOpen(true)" aria-label="เปิดห้องของบ้าน"></button>
+<button type="button" id="room-min" onclick="roomOpen(false)" aria-label="ย่อห้องของบ้าน">▼</button>
 <div id="tree-pop" role="dialog" aria-label="ครบ 5 วันแล้ว">
   <div class="tp-tag">🎄 ภารกิจต้นคริสต์มาส</div>
   <canvas class="tp-anim" width="660" height="600"></canvas>
@@ -1837,8 +1888,8 @@ function kid2Quest(dl) {
   var q = all.filter(function (x) { return x.status === 'done'; })[0] || all.filter(function (x) { return x.status === 'active'; })[0] || all[0];
   var nd = all.filter(function (x) { return x.status !== 'active'; }).length;
   return '<div class="u2-promo" onclick="kid2Quests()"><div style="flex:1;min-width:0"><b>' + q.icon + ' ภารกิจประจำวัน</b><small>' + esc(q.title) + ' · ได้ ' + PSTAR + ' ' + q.reward + '</small>' +
-    (q.status === 'done' ? '<button class="u2-pill" onclick="event.stopPropagation();claimQuestNow(this,\'' + escJs(q.quest_id) + '\')">รับ +' + q.reward + ' ' + PSTAR + '</button>' : '<span class="u2-pill">ดูภารกิจทั้งหมด · ' + nd + '/' + all.length + ' เสร็จ</span>') +
-    '</div><div class="u2-num">' + (q.status === 'claimed' ? '✓' : Math.min(q.progress, q.target) + '/' + q.target) + '<small>วันนี้</small></div></div>';
+    (q.status === 'done' ? '<button class="u2-pill" onclick="event.stopPropagation();claimQuestNow(this,\'' + escJs(q.quest_id) + '\')">รับ +' + q.reward + ' ' + PSTAR + '</button>' : '<span class="u2-pill">ภารกิจประจำวันเสร็จ ' + nd + '/' + all.length + ' ข้อ ›</span>') +
+    '</div><div class="u2-num">' + (q.status === 'claimed' ? '✓' : Math.min(q.progress, q.target) + '/' + q.target) + '<small>ข้อนี้</small></div></div>';
 }
 function kid2Quests() {
   var dl = dashboardData && dashboardData.daily; if (!dl) return;
@@ -1849,7 +1900,11 @@ function kid2Goal(d) {
   var bal = d.stats.balance, rs = (d.rewards || []).filter(function (r) { return Number(r.quantity) > 0; }).sort(function (a, b) { return a.stars_cost - b.stars_cost; });
   if (!rs.length) return '';
   var next = rs.filter(function (r) { return Number(r.stars_cost) > bal; })[0];
-  if (!next) return '<div class="k2-goal"><small>🎁 แลกได้แล้ว!</small><b>' + esc(rs[rs.length - 1].title) + '</b></div>';
+  if (!next) {
+    // ของชิ้นนี้แลกไปแล้วและพ่อแม่กำลังเตรียม → บอกตามจริง ไม่ขึ้น "แลกได้แล้ว!" ซ้ำ (รีวิว UX รอบ 3)
+    var top = rs[rs.length - 1], prep = ((d.rewardState && d.rewardState.preparing) || []).some(function (r) { return r.title === top.title; });
+    return '<div class="k2-goal row"><small>' + (prep ? '🎁 กำลังเตรียม:' : '🎁 แลกได้แล้ว!') + '</small><b>' + esc(top.title) + '</b></div>';
+  }
   var pct = Math.max(4, Math.min(100, Math.round(bal / next.stars_cost * 100)));
   return '<div class="k2-goal"><small>🎯 เป้าหมาย: ' + esc(next.title) + '</small><div class="k2-bar"><i style="width:' + pct + '%"></i></div><b>อีก ' + (next.stars_cost - bal) + ' ดาว!</b></div>';
 }
@@ -1890,7 +1945,7 @@ function kid2Home(d) {
   }).join('') + '</div>' : '<div class="k2-box"><h3>📋 ภารกิจวันนี้</h3><div class="u2-pe">📭 ยังไม่มีภารกิจ</div></div>';
   kid2Order();
 }
-// ลำดับหน้าหลักเด็ก: ภารกิจด่วน (จับเวลา) → การ์ดดาว → ภารกิจแก้ตัว → ภารกิจวันนี้ → ของขวัญ → รางวัลที่รอ → ภารกิจประจำวัน → กิจกรรม (รีวิว UX ข้อ 21)
+// ลำดับหน้าหลักเด็ก: ภารกิจด่วน (จับเวลา) → การ์ดดาว → ภารกิจเก็บดาวคืน → ภารกิจวันนี้ → ของขวัญ → รางวัลที่รอ → ภารกิจประจำวัน → กิจกรรม (รีวิว UX ข้อ 21)
 function kid2Order() {
   var prev = document.querySelector('#screen-child-home > .top-strip');
   ['child-urgent', 'k2-hero', 'k2-fix', 'child-missions-list', 'child-gifts', 'k2-prep', 'child-daily', 'k2-socks', 'child-wheel-card', 'kid-push-slot'].forEach(function (id) {
@@ -1992,6 +2047,7 @@ function renderChildRewards(d) {
           onclick="confirmRedeem('${r.reward_id}','${escJs(r.title)}',${Number(r.stars_cost) || 0})">
           แลก
         </button>` : `<span class="ri-need">${Number(r.quantity) > 0 ? 'อีก ' + (Number(r.stars_cost) - d.stats.balance) + ' ⭐' : 'หมดแล้ว'}</span>`}
+        ${!canRedeem && Number(r.quantity) > 0 ? `<div class="ri-prog" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, Math.round(d.stats.balance / Number(r.stars_cost) * 100)))}%"></i></div>` : ''}
       </div>`;
   }).join('');
 }
@@ -2035,6 +2091,10 @@ function doRedeem(rewardId) {
     .redeemReward(rewardId, currentMember.memberId, currentMember.familyId);
 }
 
+function histTab(i) {
+  document.querySelectorAll('#screen-child-history .hist-seg button').forEach(function (b, k) { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); });
+  document.querySelectorAll('#screen-child-history .hist-pane').forEach(function (p) { p.hidden = Number(p.dataset.i) !== i; });
+}
 function renderChildHistory(d) {
   renderWheelHistory(d);
   const list = document.getElementById('child-history-list');
@@ -2051,7 +2111,7 @@ function renderChildHistory(d) {
         const x = s._ded || s._fixok, ts = new Date(s._t).toLocaleDateString('th-TH', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
         return s._ded ? `<div class="mission-item"><div class="mi-info" style="flex:1"><div class="mi-title">➖ โดนหักดาว (−${x.stars} ⭐)</div>
           <div class="mi-desc">${esc(x.reason)} · ${esc(x.by_name)} · ${ts}</div></div><span class="tag tag-rejected">➖ หักดาว</span></div>`
-          : `<div class="mission-item"><div class="mi-info" style="flex:1"><div class="mi-title">💪 แก้ตัวสำเร็จ (+${x.stars} ⭐)</div>
+          : `<div class="mission-item"><div class="mi-info" style="flex:1"><div class="mi-title">💪 เก็บดาวคืนสำเร็จ (+${x.stars} ⭐)</div>
           <div class="mi-desc">${esc(x.fix.title)} · ${ts}</div></div><span class="tag tag-approved">💪 ได้คืน</span></div>`;
       }
       if (s._gift) {
@@ -2061,7 +2121,8 @@ function renderChildHistory(d) {
       }
       const tagClass = s.status === 'approved' ? 'tag-approved' : s.status === 'rejected' ? 'tag-rejected' : 'tag-pending';
       const tagText = s.status === 'approved' ? '✅ อนุมัติ' : s.status === 'rejected' ? '❌ ไม่อนุมัติ' : '⏳ รอ';
-      const starsText = s.status === 'approved' && s.stars_earned ? ` (+${s.stars_earned} ⭐)` : '';
+      const pm = s.status === 'pending' && (d.missions || []).find(m => String(m.mission_id) === String(s.mission_id));
+      const starsText = s.status === 'approved' && s.stars_earned ? ` (+${s.stars_earned} ⭐)` : pm ? ` <span class="if-ok">(+${Number(pm.base_stars) * (Number(pm.multiplier) || 1)} ⭐ ถ้าผ่าน)</span>` : '';
       const timeStr = s.submitted_at ? new Date(s.submitted_at).toLocaleDateString('th-TH', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
       return `
         <div class="mission-item">
@@ -2231,7 +2292,7 @@ function renderPendingItem(s) {
       </div>
       <div class="pi-actions">
         <button class="btn btn-sm btn-success" style="flex:1" onclick="doReview('${s.submission_id}','approved')">✅ อนุมัติ</button>
-        <button class="btn btn-sm btn-danger" style="flex:1" onclick="doReview('${s.submission_id}','rejected')">❌ ไม่อนุมัติ</button>
+        <button class="btn btn-sm btn-danger" style="flex:1" onclick="doReview('${s.submission_id}','rejected')">ไม่อนุมัติ</button>
       </div>
     </div>`;
 }
@@ -2249,7 +2310,7 @@ function doReview(subId, status, reason) {
       openModal('<h2>' + TW('board') + 'จะเริ่มใหม่</h2>' +
         '<p style="text-align:center;color:var(--text-muted);line-height:1.6;margin-bottom:18px">ถ้าไม่อนุมัติภารกิจนี้ ' + TW('board') + 'ของ <strong style="color:var(--text)">' + esc(imp.childName) + '</strong> ' +
         '(' + TW('add') + 'แล้ว ' + imp.run + '/5 ' + TW('unit') + (imp.pending ? ' · รออนุมัติอีก ' + imp.pending + ' วัน' : '') + ') จะกลับไปเริ่มนับใหม่<br>ลองให้ลูกทำใหม่แทนไหม?</p>' +
-        '<div style="display:flex;gap:10px"><button type="button" class="btn btn-outline" style="flex:1" onclick="closeModal()">กลับไปก่อน</button>' +
+        '<div style="display:flex;gap:10px"><button type="button" class="btn btn-outline" style="flex:1" onclick="closeModal()">ยกเลิก</button>' +
         '<button type="button" class="btn btn-danger" style="flex:1" onclick="closeModal();reallyReview(\'' + subId + '\',\'rejected\',window.__rejReason)">ไม่อนุมัติ</button></div>');
     })
     .withFailureHandler(function() { reallyReview(subId, status, reason); })
@@ -2264,7 +2325,7 @@ function rejReason(subId) {
     '<div class="rj-chips" id="rj-chips">' + REJ_REASONS.map(function (r, i) { return '<button type="button" class="u-chip' + (i ? '' : ' on') + '" onclick="rejPick(this)">' + r + '</button>'; }).join('') +
       '<button type="button" class="u-chip" onclick="rejPick(this,1)">ไม่ระบุ</button></div>' +
     '<input type="text" id="rj-text" class="u-in" maxlength="80" placeholder="หรือพิมพ์เอง เช่น ยังเหลือการบ้านคณิต" oninput="if(this.value.trim())rejPick(null)">' +
-    '<div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="btn btn-outline" style="flex:1" onclick="closeModal()">กลับไปก่อน</button>' +
+    '<div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="btn btn-outline" style="flex:1" onclick="closeModal()">ยกเลิก</button>' +
     '<button type="button" class="btn btn-danger" style="flex:1" onclick="rejGo(\'' + subId + '\')">ไม่อนุมัติ</button></div>');
 }
 function rejPick(b, none) {
@@ -2294,12 +2355,13 @@ function renderReviewHistory(d) {
   (d.urgent || []).forEach(function (g) { g.kids.forEach(function (k) {
     if (k.status === 'expired' || k.status === 'declined' || k.status === 'cancelled') items.push({ urg: k, g: g, t: k.ended_at || g.created_at });
   }); });
-  // ➖ หักดาว / 💪 แก้ตัวสำเร็จ
+  // ➖ หักดาว / 💪 เก็บดาวคืนสำเร็จ
   ((d.deds && d.deds.recent) || []).forEach(function (x) {
     items.push({ ded: x, t: x.created_at });
     if (x.fix && x.fix.state === 'done') items.push({ fixok: x, t: x.fix.done_at });
   });
   items.sort(function (a, b) { return new Date(b.t) - new Date(a.t); });
+  var oneKid = (d.children || []).length === 1;   // ลูกคนเดียว → ไม่ต้องขึ้นชื่อซ้ำทุกแถว
   if (items.length === 0) {
     list.innerHTML = '<div class="empty-state"><div class="es-icon">📋</div>ยังไม่มีประวัติ</div>';
     return;
@@ -2310,7 +2372,7 @@ function renderReviewHistory(d) {
       return '<div class="rh-row"><span style="font-size:1.3rem">' + avHtml(x.child_avatar, x.child_id) + '</span><div style="flex:1;min-width:0">' +
         (r.ded ? '<div style="font-weight:600;color:#C8322F">➖ หัก ' + x.stars + ' ดาว — ' + esc(x.child_name) + '</div><div style="font-size:0.8rem;color:var(--text-muted)">' + esc(x.reason) + ' · ' + esc(x.by_name) + ' · ' + ts +
           (x.fix ? ' · 💪 ' + esc(x.fix.title) + ' (' + ({ open: 'รอทำ', pending: 'รออนุมัติ', done: 'ได้คืนแล้ว', expired: 'หมดเวลา' }[x.fix.state] || '') + ')' : '') + '</div>'
-          : '<div style="font-weight:600;color:#23966F">💪 ' + esc(x.child_name) + ' แก้ตัวสำเร็จ +' + x.stars + ' ดาว</div><div style="font-size:0.8rem;color:var(--text-muted)">' + esc(x.fix.title) + ' · ' + ts + '</div>') +
+          : '<div style="font-weight:600;color:#23966F">💪 ' + esc(x.child_name) + ' เก็บดาวคืนสำเร็จ +' + x.stars + ' ดาว</div><div style="font-size:0.8rem;color:var(--text-muted)">' + esc(x.fix.title) + ' · ' + ts + '</div>') +
         '</div></div>';
     }
     if (r.urg) {
@@ -2328,7 +2390,7 @@ function renderReviewHistory(d) {
     return '<div class="rh-row' + (us ? ' urg' : '') + '">' +
       '<span style="font-size:1.3rem">' + avHtml(r.child_avatar, r.child_id) + '</span>' +
       '<div style="flex:1;min-width:0">' +
-        '<div style="font-weight:600">' + (us ? '<span class="urg-tag">⚡ ด่วน</span>' : '') + esc(r.child_name) + ' — ' + esc(us ? String(r.mission_title).replace(/^⚡\s*/, '') : r.mission_title) + '</div>' +
+        '<div style="font-weight:600">' + (us ? '<span class="urg-tag">⚡ ด่วน</span>' : '') + (oneKid ? '' : esc(r.child_name) + ' — ') + esc(us ? String(r.mission_title).replace(/^⚡\s*/, '') : r.mission_title) + '</div>' +
         '<div style="font-size:0.8rem;color:var(--text-muted)">' +
           statusIcon + ' ' + statusText + starText + (us && urgOnTime(us) ? ' · ' + urgOnTime(us).replace(/<[^>]+>/g, '').replace('✓ ', '').trim() : '') +
           ' · โดย ' + avHtml(r.reviewer_avatar, r.reviewed_by) + ' ' + esc(r.reviewer_name) +
@@ -2398,8 +2460,8 @@ function ui2Pending(list) {
     var t = s.submitted_at ? new Date(s.submitted_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     return '<div class="u2-pr' + (u ? ' urg' : '') + '"><span class="av">' + (c ? avHtml(c.avatar, c.member_id) : '👤') + '</span><div class="tx"><b>' +
       (u ? '<span class="urg-tag">⚡ ด่วน</span>' : '') + esc(String(s.mission_title).replace(/^⚡\s*/, '')) + '</b><small>' + esc(c ? c.name : '?') + ' · ' + (u ? urgOnTime(u) : '') + t + subStarsTag(s) + '</small></div>' +
-      '<button class="ok" data-sfx="ok" aria-label="อนุมัติ" onclick="doReview(\'' + s.submission_id + '\',\'approved\')">✓</button>' +
-      '<button class="no" data-sfx="no" aria-label="ไม่อนุมัติ" onclick="doReview(\'' + s.submission_id + '\',\'rejected\')">✕</button></div>';
+      '<button class="ok" data-sfx="ok" onclick="doReview(\'' + s.submission_id + '\',\'approved\')">✓ อนุมัติ</button>' +
+      '<button class="no" data-sfx="no" onclick="doReview(\'' + s.submission_id + '\',\'rejected\')">ไม่อนุมัติ</button></div>';
   }).join('') + (all.length > 3 ? '<button class="u2-pall" onclick="parentNav(\'approvals\')">ดูทั้งหมด (' + all.length + ') ›</button>' : '');
 }
 function pendingGroups(list, max) {
@@ -2448,19 +2510,61 @@ function renderParentRedemptionHistory(d) {
         '<div style="font-weight:600">' + esc(r.child_name) + ' แลก "' + esc(r.reward_title) + '"</div>' +
         '<div style="font-size:0.8rem;color:var(--text-muted)">⭐ ' + r.stars_spent + ' ดาว · ' + timeStr + ' · ' + ackText + '</div>' +
       '</div>' +
+      (r.acknowledged_at ? '' : '<button type="button" class="rd-give" onclick="giveReward(\'' + escJs(r.redemption_id) + '\',this)">✓ มอบแล้ว</button>') +
     '</div>';
   }).join('');
 }
 
 // === ADD / EDIT MISSION ===
+// ช่องตัวเลขแบบ − ค่า + (กดง่ายบนมือถือ · ยังพิมพ์เองได้) — แบบเดียวกับฟอร์มภารกิจด่วน (รีวิว UX รอบ 3)
+function numStep(id, val, min, max) {
+  return '<div class="num-step"><button type="button" class="u-chip" aria-label="ลด" onclick="numBump(\'' + id + '\',-1)">−</button>' +
+    '<input type="number" id="' + id + '" value="' + val + '" min="' + min + '"' + (max ? ' max="' + max + '"' : '') + ' inputmode="numeric">' +
+    '<button type="button" class="u-chip" aria-label="เพิ่ม" onclick="numBump(\'' + id + '\',1)">+</button></div>';
+}
+function numBump(id, d) {
+  var i = document.getElementById(id); if (!i) return;
+  var v = (Number(i.value) || 0) + d, lo = Number(i.min), hi = i.max ? Number(i.max) : Infinity;
+  i.value = Math.max(isNaN(lo) ? 0 : lo, Math.min(hi, v));
+}
+// ลบภารกิจ/รางวัล: ซ่อนทันที + แถบ "เลิกทำ" 5 วินาที แล้วค่อยลบจริง (เซิร์ฟเวอร์ซ่อนด้วย is_active อยู่แล้ว)
+var DELQ = null;
+function delQueue(kind, id) {
+  if (DELQ) delFlush();
+  closeModal();
+  var list = kind === 'mission' ? dashboardData.missions : dashboardData.rewards, key = kind === 'mission' ? 'mission_id' : 'reward_id';
+  var item = (list || []).find(function (x) { return String(x[key]) === String(id); });
+  document.querySelectorAll('[onclick*="' + (kind === 'mission' ? 'showEditMission' : 'showEditReward') + '(\'' + id + '\')"]').forEach(function (e) { e.style.display = 'none'; });
+  var bar = document.getElementById('sub-undo'); if (!bar) { bar = document.createElement('div'); bar.id = 'sub-undo'; bar.className = 'sub-undo'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  bar.innerHTML = '<span class="tx">🗑 ลบ <b>' + esc(item ? item.title : (kind === 'mission' ? 'ภารกิจ' : 'รางวัล')) + '</b> แล้ว</span><button type="button" onclick="delUndo()">เลิกทำ</button><i></i>';
+  bar.classList.remove('on'); void bar.offsetWidth; bar.classList.add('on');
+  DELQ = { kind: kind, id: id, t: setTimeout(delFlush, 5000) };
+}
+function delUndo() {
+  if (!DELQ) return; clearTimeout(DELQ.t); var q = DELQ; DELQ = null;
+  var bar = document.getElementById('sub-undo'); if (bar) bar.classList.remove('on');
+  document.querySelectorAll('[onclick*="(\'' + q.id + '\')"]').forEach(function (e) { e.style.display = ''; });
+  toast('เลิกลบแล้ว');
+}
+function delFlush() {
+  if (!DELQ) return; var q = DELQ; DELQ = null; clearTimeout(q.t);
+  var bar = document.getElementById('sub-undo'); if (bar) bar.classList.remove('on');
+  google.script.run
+    .withSuccessHandler(function () { loadParentDashboard(); })
+    .withFailureHandler(function () { toast('ลบไม่สำเร็จ ลองอีกครั้ง'); loadParentDashboard(); })
+    [q.kind === 'mission' ? 'webDeleteMission' : 'webDeleteReward'](q.id, currentMember.memberId);
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') delFlush(); });
+window.addEventListener('pagehide', delFlush);
+
 function showAddMission() {
   openModal(`
     <h2>➕ เพิ่มภารกิจ</h2>
     <div class="form-group"><label>ชื่อภารกิจ</label><input type="text" id="m-title" placeholder="เช่น อ่านหนังสือ 30 นาที"></div>
     <div class="form-group"><label>รายละเอียด (ไม่บังคับ)</label><input type="text" id="m-desc" placeholder="คำอธิบายเพิ่มเติม"></div>
-    <div class="form-group"><label>จำนวนดาว</label><input type="number" id="m-stars" min="1" max="100" value="1"></div>
+    <div class="form-group"><label>จำนวนดาว</label>${numStep('m-stars', 1, 1, 100)}</div>
     <div class="form-group"><label>ไอคอน</label><div class="icon-picker" id="m-icon-pick"></div></div>
-    <button class="btn btn-primary" onclick="doAddMission()">บันทึก</button>
+    <button class="btn btn-primary btn-save" onclick="doAddMission()">บันทึก</button>
   `);
   renderIconPicker('m-icon-pick', MISSION_ICONS, '⭐');
 }
@@ -2486,19 +2590,20 @@ function showEditMission(missionId) {
     <h2>✏️ แก้ไขภารกิจ</h2>
     <div class="form-group"><label>ชื่อ</label><input type="text" id="em-title" value="${esc(m.title)}"></div>
     <div class="form-group"><label>รายละเอียด</label><input type="text" id="em-desc" value="${esc(m.description || '')}"></div>
-    <div class="form-group"><label>ดาว</label><input type="number" id="em-stars" value="${m.base_stars}" min="1" max="100"></div>
+    <div class="form-group"><label>ดาว</label>${numStep('em-stars', m.base_stars, 1, 100)}</div>
     <div class="form-group">
-      <label>ตัวคูณ Event (ปกติ = 1)</label>
+      <label>โบนัสช่วงอีเวนต์</label>
       <select id="em-mult">
         <option value="1" ${m.multiplier==1?'selected':''}>x1 (ปกติ)</option>
         <option value="2" ${m.multiplier==2?'selected':''}>x2 ดาวสองเท่า!</option>
         <option value="3" ${m.multiplier==3?'selected':''}>x3 ดาวสามเท่า!</option>
         <option value="5" ${m.multiplier==5?'selected':''}>x5 พิเศษสุด!</option>
       </select>
+      <div class="hint">ปกติเลือก x1 · ช่วงอีเวนต์จะให้ดาวเพิ่มเป็น 2–5 เท่า</div>
     </div>
     <div class="form-group"><label>ไอคอน</label><div class="icon-picker" id="em-icon-pick"></div></div>
-    <button class="btn btn-primary" onclick="doEditMission('${missionId}')" style="margin-bottom:10px">บันทึก</button>
-    <button class="btn btn-outline" style="color:var(--danger);border-color:var(--danger)" onclick="doDeleteMission('${missionId}')">🗑 ลบภารกิจ</button>
+    <button type="button" class="form-del" onclick="doDeleteMission('${missionId}')">ลบภารกิจนี้</button>
+    <button class="btn btn-primary btn-save" onclick="doEditMission('${missionId}')">บันทึก</button>
   `);
   renderIconPicker('em-icon-pick', MISSION_ICONS, m.icon || '⭐');
 }
@@ -2521,13 +2626,7 @@ function doEditMission(id) {
     .webSaveMission(currentMember.familyId, currentMember.memberId, data);
 }
 
-function doDeleteMission(id) {
-  closeModal(); toast('กำลังลบ...', 5000);
-  google.script.run
-    .withSuccessHandler(() => { toast('ลบภารกิจแล้ว'); loadParentDashboard(); })
-    .withFailureHandler(e => toast('เกิดข้อผิดพลาด'))
-    .webDeleteMission(id, currentMember.memberId);
-}
+function doDeleteMission(id) { delQueue('mission', id); }
 
 // === ADD / EDIT REWARD ===
 function showAddReward() {
@@ -2535,8 +2634,8 @@ function showAddReward() {
     <h2>➕ เพิ่มรางวัล</h2>
     <div class="form-group"><label>ชื่อรางวัล</label><input type="text" id="r-title" placeholder="เช่น บัตร Roblox 200 บาท"></div>
     <div class="form-group"><label>รายละเอียด</label><input type="text" id="r-desc" placeholder="คำอธิบาย"></div>
-    <div class="form-group"><label>ราคา (ดาว)</label><input type="number" id="r-cost" min="1" value="10"></div>
-    <div class="form-group"><label>จำนวน</label><input type="number" id="r-qty" min="1" value="1"></div>
+    <div class="form-group"><label>ราคา (ดาว)</label>${numStep('r-cost', 10, 1)}</div>
+    <div class="form-group"><label>จำนวน</label>${numStep('r-qty', 1, 1)}</div>
     <div class="form-group">
       <label>ประเภท</label>
       <select id="r-type" onchange="document.getElementById('r-secret-group').style.display=this.value==='digital'?'block':'none'">
@@ -2550,7 +2649,7 @@ function showAddReward() {
       <div class="hint">เด็กจะเห็นรหัสนี้เมื่อกดแลกสำเร็จ</div>
     </div>
     <div class="form-group"><label>ไอคอน</label><div class="icon-picker" id="r-icon-pick"></div></div>
-    <button class="btn btn-primary" onclick="doAddReward()">บันทึก</button>
+    <button class="btn btn-primary btn-save" onclick="doAddReward()">บันทึก</button>
   `);
   renderIconPicker('r-icon-pick', REWARD_ICONS, '🎁');
 }
@@ -2578,8 +2677,8 @@ function showEditReward(rewardId) {
     <h2>✏️ แก้ไขรางวัล</h2>
     <div class="form-group"><label>ชื่อ</label><input type="text" id="er-title" value="${esc(r.title)}"></div>
     <div class="form-group"><label>รายละเอียด</label><input type="text" id="er-desc" value="${esc(r.description || '')}"></div>
-    <div class="form-group"><label>ราคา (ดาว)</label><input type="number" id="er-cost" value="${r.stars_cost}" min="1"></div>
-    <div class="form-group"><label>จำนวน</label><input type="number" id="er-qty" value="${r.quantity}" min="0"></div>
+    <div class="form-group"><label>ราคา (ดาว)</label>${numStep('er-cost', r.stars_cost, 1)}</div>
+    <div class="form-group"><label>จำนวน</label>${numStep('er-qty', r.quantity, 0)}</div>
     <div class="form-group">
       <label>ประเภท</label>
       <select id="er-type" onchange="document.getElementById('er-secret-group').style.display=this.value==='digital'?'block':'none'">
@@ -2592,8 +2691,8 @@ function showEditReward(rewardId) {
       <input type="text" id="er-secret" value="${esc(r.secret_data || '')}">
     </div>
     <div class="form-group"><label>ไอคอน</label><div class="icon-picker" id="er-icon-pick"></div></div>
-    <button class="btn btn-primary" onclick="doEditReward('${rewardId}')" style="margin-bottom:10px">บันทึก</button>
-    <button class="btn btn-outline" style="color:var(--danger);border-color:var(--danger)" onclick="doDeleteReward('${rewardId}')">🗑 ลบรางวัล</button>
+    <button type="button" class="form-del" onclick="doDeleteReward('${rewardId}')">ลบรางวัลนี้</button>
+    <button class="btn btn-primary btn-save" onclick="doEditReward('${rewardId}')">บันทึก</button>
   `);
   renderIconPicker('er-icon-pick', REWARD_ICONS, r.icon || '🎁');
 }
@@ -2617,13 +2716,7 @@ function doEditReward(id) {
     .webSaveReward(currentMember.familyId, currentMember.memberId, data);
 }
 
-function doDeleteReward(id) {
-  closeModal(); toast('กำลังลบ...', 5000);
-  google.script.run
-    .withSuccessHandler(() => { toast('ลบรางวัลแล้ว'); loadParentDashboard(); })
-    .withFailureHandler(e => toast('เกิดข้อผิดพลาด'))
-    .webDeleteReward(id, currentMember.memberId);
-}
+function doDeleteReward(id) { delQueue('reward', id); }
 
 // === SETTINGS ===
 function toggleNotifySub(enabled) {
@@ -2699,7 +2792,8 @@ function showSettings() {
     <div class="sg-menu">
       <button type="button" class="sg-row" onclick="openFamilyProfiles()"><span class="ic">👨‍👩‍👧</span><span class="tx"><b>สมาชิกครอบครัว</b><small>รูปโปรไฟล์ ชื่อ สีประจำตัว วันเกิด</small></span><span class="go" aria-hidden="true">›</span></button>
       <button type="button" class="sg-row" onclick="setsGo('sum')"><span class="ic">📊</span><span class="tx"><b>สรุป</b><small>สรุปสัปดาห์ · สรุปรายวัน</small></span><span class="go" aria-hidden="true">›</span></button>
-      <button type="button" class="sg-row" onclick="setsGo('acc')"><span class="ic">🔐</span><span class="tx"><b>การเข้าระบบและเครื่อง</b><small>PIN/QR ของลูก · LINE/รหัสผ่าน · เพิ่มเด็ก · เชิญผู้ปกครอง · เครื่องที่เข้าระบบ</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="setsGo('kid')"><span class="ic">🧒</span><span class="tx"><b>ลูกเข้าระบบ</b><small>PIN · QR · เพิ่มเด็ก</small></span><span class="go" aria-hidden="true">›</span></button>
+      <button type="button" class="sg-row" onclick="setsGo('acc')"><span class="ic">🔐</span><span class="tx"><b>บัญชีผู้ปกครองและเครื่อง</b><small>LINE/รหัสผ่าน · เชิญผู้ปกครอง · เครื่องที่เข้าระบบ</small></span><span class="go" aria-hidden="true">›</span></button>
       <button type="button" class="sg-row" onclick="setsGo('ntf')"><span class="ic">🔔</span><span class="tx"><b>แจ้งเตือน</b><small>เปิดในเครื่องนี้ · เรื่องที่จะแจ้ง</small></span><span class="go" aria-hidden="true">›</span></button>
       <button type="button" class="sg-row" onclick="setsGo('look')"><span class="ic">🎨</span><span class="tx"><b>หน้าตาและกิจกรรม</b><small>ธีม · เสียงปุ่ม · กงล้อดาวนำโชค</small></span><span class="go" aria-hidden="true">›</span></button>
       <button type="button" class="sg-row" onclick="wnOpenAll()"><span class="ic">✨</span><span class="tx"><b>มีอะไรใหม่</b><small>ดูฟีเจอร์ล่าสุด และลองใช้ตามขั้นตอน</small></span><span class="go" aria-hidden="true">›</span></button>
@@ -2711,6 +2805,7 @@ function showSettings() {
     <button type="button" class="set-link" onclick="closeModal();showWeekly()"><span style="font-size:1.3rem">🗓️</span><span style="flex:1;text-align:left">สรุปสัปดาห์<small>7 วันที่ผ่านมา เทียบกับสัปดาห์ก่อน</small></span>›</button>
     <button type="button" class="set-link" onclick="closeModal();openSummary()"><span style="font-size:1.3rem">📊</span><span style="flex:1;text-align:left">สรุปรายวัน<small>ลูกทำอะไรไปบ้างวันนี้</small></span>›</button>
     </div>
+    <div class="sg" data-g="kid"><div id="access-kid-slot"><div class="loading">⏳ กำลังโหลด...</div></div></div>
     <div class="sg" data-g="acc"><div id="access-slot"><div class="loading">⏳ กำลังโหลด...</div></div></div>
     <div class="sg" data-g="ntf">
     <div id="push-slot"></div>
@@ -2759,7 +2854,7 @@ function showSettings() {
 }
 
 // ตั้งค่าแบ่งหมวด: เมนูหลัก → หน้าย่อย (รีวิว UX ข้อ 19) · ทุกหมวดอยู่ในหน้าต่างเดียว ซ่อน/แสดงด้วย data-g
-var SET_TITLES = { sum: '📊 สรุป', acc: '🔐 การเข้าระบบและเครื่อง', ntf: '🔔 แจ้งเตือน', look: '🎨 หน้าตาและกิจกรรม', me: '👤 บัญชีของฉัน' };
+var SET_TITLES = { sum: '📊 สรุป', kid: '🧒 ลูกเข้าระบบ', acc: '🔐 บัญชีผู้ปกครองและเครื่อง', ntf: '🔔 แจ้งเตือน', look: '🎨 หน้าตาและกิจกรรม', me: '👤 บัญชีของฉัน' };
 function setsGo(g) {
   var r = document.getElementById('set-root'); if (!r) return;
   r.setAttribute('data-g', g || ''); document.getElementById('sg-title').textContent = SET_TITLES[g] || '⚙️ ตั้งค่า';
@@ -3050,11 +3145,23 @@ function renderDailySummary(data) {
   }
   var thaiDays = ['อา','จ','อ','พ','พฤ','ศ','ส'];
   var thaiMonths = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  var html = '';
+  var html = '', run = [];
+  // วันว่างติดกันหลายวัน → รวมเป็นการ์ดเดียว (รีวิว UX รอบ 3)
+  var dateTx = function (dd) { return thaiDays[dd.getDay()] + ' ' + dd.getDate() + ' ' + thaiMonths[dd.getMonth()]; };
+  var flushRun = function () {
+    if (!run.length) return;
+    if (run.length === 1) { html += run[0].html; run = []; return; }
+    var a = run[run.length - 1], b = run[0];
+    html += '<div class="card sum-empty"><b>' + run.length + ' วันที่ไม่มีกิจกรรม</b><p>' + dateTx(a.d) + ' ถึง ' + (b.idx === 0 ? 'วันนี้' : b.idx === 1 ? 'เมื่อวาน' : dateTx(b.d)) + '</p>' +
+      '<button type="button" class="btn btn-sm btn-primary" onclick="showCreateUrgent()">⚡ ส่งภารกิจด่วน</button></div>';
+    run = [];
+  };
   data.forEach(function(day, idx) {
     var d = new Date(day.date + 'T00:00:00');
     var dayLabel = idx === 0 ? 'วันนี้' : idx === 1 ? 'เมื่อวาน' : thaiDays[d.getDay()] + ' ' + d.getDate() + ' ' + thaiMonths[d.getMonth()];
     var totalEarned = day.children.reduce(function(s, c) { return s + c.earned; }, 0);
+    var emptyDay = totalEarned === 0 && day.children.every(function(c) { return c.missions === 0 && !c.spent; });
+    var outer = html; html = '';
 
     html += '<div class="card" style="padding:14px;margin-bottom:10px">';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">';
@@ -3085,22 +3192,14 @@ function renderDailySummary(data) {
       });
     }
     html += '</div>';
+    var card = html; html = outer;
+    if (emptyDay) run.push({ html: card, d: d, idx: idx });
+    else { flushRun(); html += card; }
   });
+  flushRun();
   container.innerHTML = html;
 }
 
-function copyChildLink(memberId, childName) {
-  const link = WEB_APP_URL + '?auto=' + memberId;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(link).then(() => {
-      toast('📎 คัดลอกลิงก์ของ ' + childName + ' แล้ว!');
-    }).catch(() => {
-      prompt('คัดลอกลิงก์นี้ส่งให้เด็ก:', link);
-    });
-  } else {
-    prompt('คัดลอกลิงก์นี้ส่งให้เด็ก:', link);
-  }
-}
 
 // สำหรับข้อความที่อยู่ใน onclick="fn('...')" — กันชื่อที่มี ' หรือ " ทำปุ่มพัง
 function escJs(s) {
@@ -3111,7 +3210,7 @@ function esc(s) {
   if (!s) return '';
   const d = document.createElement('div');
   d.textContent = String(s);
-  return d.innerHTML;
+  return d.innerHTML.replace(/"/g, '&quot;');   // ใช้ใน value="…" ได้ (ชื่อที่มี " เคยถูกตัด)
 }
 
 // ===================================================================
@@ -3716,7 +3815,8 @@ themeEffect(THEME.effect);
 // เปิด/ปิดด้วยปุ่มกระดิ่ง · จำค่าแยกเครื่อง · ออกจากแอป/ล็อกจอ = หยุด กลับมา = เล่นต่อ
 var MUSIC_KEY = 'starbank_music_muted';
 var bgAudio = null, musicWanted = false, musicUnlocked = false, musicArmed = false;
-function musicMuted() { try { return localStorage.getItem(MUSIC_KEY) === '1'; } catch(e) { return false; } }
+// ค่าเริ่มต้น = ปิด (รีวิว UX รอบ 3) · เปิดเองจากปุ่มลำโพง แล้วเครื่องนั้นจำไว้ ('0')
+function musicMuted() { try { return localStorage.getItem(MUSIC_KEY) !== '0'; } catch(e) { return true; } }
 function setMusicMuted(v) { try { localStorage.setItem(MUSIC_KEY, v ? '1' : '0'); } catch(e) {} }
 
 function musicAudio() {
@@ -4334,7 +4434,7 @@ function gfConfirm() {
     '<p style="line-height:1.8;font-size:1.05rem">จะส่ง <b style="color:#E5484D;font-size:1.3rem">⭐ ' + f.stars.toLocaleString() + ' ดาว</b><br>ให้ <b>' + kids.map(function (k) { return esc(k.name); }).join(', ') + '</b>' +
     (kids.length > 1 ? '<br><span class="u-sub">(คนละ ' + f.stars.toLocaleString() + ' ดาว)</span>' : '') + '<br>ยืนยันใช่ไหม?</p>' +
     '<div style="display:flex;gap:10px;margin-top:14px"><button class="u-btn ghost" style="flex:1" onclick="gfBack()">ยกเลิก</button>' +
-    '<button class="u-btn mint" style="flex:1" id="gf-ok" onclick="gfSend()">ตกลง</button></div></div>');
+    '<button class="u-btn mint" style="flex:1" id="gf-ok" onclick="gfSend()">ส่งของขวัญ</button></div></div>');
 }
 function gfBack() { var f = window.__gfSaved; showSendGift(null, f.reason); window.__gf = f; document.getElementById('gf-stars').value = f.stars; document.getElementById('gf-msg').value = f.message || '';
   document.querySelectorAll('#gf-reasons .u-chip').forEach(function (x) { x.classList.toggle('on', x.getAttribute('onclick').indexOf("'" + f.reason + "'") >= 0); });
@@ -4400,10 +4500,10 @@ function giveReward(id, b) {
     .giveReward(currentMember.memberId, id);
 }
 // ===================================================================
-// การ์ดลูก (ผู้ปกครอง) + หักดาว + ภารกิจแก้ตัว
+// การ์ดลูก (ผู้ปกครอง) + หักดาว + ภารกิจเก็บดาวคืน
 //   แตะการ์ดลูกในหน้าหลัก → การ์ด "ยก" ขึ้นจากที่เดิม (FLIP) ข้างหลังเบลอ → ให้ของขวัญ / หักดาว / QR
 //   หักดาว: เหตุผล (พิมพ์เอง) + จำนวน (ไม่เกินที่มี) + แก้ตัวได้ดาวคืน (เวลา 30น./1ชม./3ชม./1วัน/เลือกเอง) · ยกเลิกได้ใน 5 นาที
-//   ลูก: ป๊อปอัปแจ้งทันที (ประเภท "ต้องเห็นทันที") + การ์ดภารกิจแก้ตัวในหน้าหลัก
+//   ลูก: ป๊อปอัปแจ้งทันที (ประเภท "ต้องเห็นทันที") + การ์ดภารกิจเก็บดาวคืนในหน้าหลัก
 // ===================================================================
 var KC = { el: null, ov: null, from: null, slide: null, kid: null };
 var FIX_ICONS = ['💪', '🤗', '🧹', '🙏', '📚', '🎨', '🧸', '💛'];
@@ -4415,7 +4515,7 @@ function kcRecent(id) {
   (d.gifts || []).forEach(function (g) { if (g.child_id === id && g.status === 'opened') out.push({ t: t(g.opened_at), ic: '🎁', tx: 'ของขวัญ ' + g.reason_label, n: g.stars }); });
   ((d.deds && d.deds.recent) || []).forEach(function (x) { if (x.child_id !== id) return;
     out.push({ t: t(x.created_at), ic: '➖', tx: x.reason, n: -x.stars });
-    if (x.fix && x.fix.state === 'done') out.push({ t: t(x.fix.done_at), ic: '💪', tx: 'แก้ตัวสำเร็จ · ' + x.fix.title, n: x.stars }); });
+    if (x.fix && x.fix.state === 'done') out.push({ t: t(x.fix.done_at), ic: '💪', tx: 'เก็บดาวคืนสำเร็จ · ' + x.fix.title, n: x.stars }); });
   return out.sort(function (a, b) { return b.t - a.t; }).slice(0, 3);
 }
 function kcTop(c) {
@@ -4496,8 +4596,8 @@ function ddForm() {
     '<b class="dd-h">➖ หักดาว</b>' +
     '<label class="u-flabel" for="dd-reason">หักเพราะอะไร</label><textarea id="dd-reason" class="u-in" rows="2" maxlength="80" style="resize:none" placeholder="เช่น พูดไม่สุภาพกับพี่"></textarea>' +
     '<div class="dd-n"><span class="u-flabel" style="margin:0;flex:1">จำนวนดาว <small>(มี ' + f.max + ')</small></span><button type="button" class="u-chip" onclick="ddStep(-1)" aria-label="ลด">−</button><b id="dd-stars">' + f.stars + '</b><button type="button" class="u-chip" onclick="ddStep(1)" aria-label="เพิ่ม">+</button></div>' +
-    '<div class="dd-fix' + (f.fix ? '' : ' off') + '" id="dd-fix"><label class="dd-ck"><input type="checkbox" id="dd-fixon"' + (f.fix ? ' checked' : '') + ' onchange="ddFix(this.checked)"> 💪 ให้แก้ตัวได้ดาวคืน</label>' +
-      '<div class="dd-fb"><div style="display:flex;gap:8px"><button type="button" class="u-chip dd-ic" id="dd-icon" onclick="ddIcon()" aria-label="เปลี่ยนไอคอน">' + f.icon + '</button><input id="dd-title" class="u-in" style="flex:1" maxlength="60" placeholder="ภารกิจแก้ตัว เช่น ขอโทษพี่"></div>' +
+    '<div class="dd-fix' + (f.fix ? '' : ' off') + '" id="dd-fix"><label class="dd-ck"><input type="checkbox" id="dd-fixon"' + (f.fix ? ' checked' : '') + ' onchange="ddFix(this.checked)"> 💪 ให้ทำภารกิจเก็บดาวคืน</label>' +
+      '<div class="dd-fb"><div style="display:flex;gap:8px"><button type="button" class="u-chip dd-ic" id="dd-icon" onclick="ddIcon()" aria-label="เปลี่ยนไอคอน">' + f.icon + '</button><input id="dd-title" class="u-in" style="flex:1" maxlength="60" placeholder="ภารกิจเก็บดาวคืน เช่น ขอโทษพี่"></div>' +
       '<span class="u-flabel" style="margin:6px 0 0">ทำได้ภายใน</span><div class="u-chips" id="dd-time">' + [[30, '30 นาที'], [60, '1 ชม.'], [180, '3 ชม.'], [1440, '1 วัน'], [0, '⏰ เลือกเวลา']].map(function (t) {
         return '<button type="button" class="u-chip' + (t[0] === f.minutes && !f.until ? ' on' : '') + '" onclick="ddTime(this,' + t[0] + ')">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<input type="datetime-local" id="dd-until" class="u-in" style="display:none;margin-top:6px" onchange="window.__dd.until=this.value"></div></div>' +
@@ -4521,7 +4621,7 @@ function ddSend() {
   var data = { childId: f.childId, stars: f.stars, reason: reason };
   if (f.fix) {
     var title = (document.getElementById('dd-title').value || '').trim();
-    if (!title) { toast('ตั้งชื่อภารกิจแก้ตัวก่อนนะ'); document.getElementById('dd-title').focus(); return; }
+    if (!title) { toast('ตั้งชื่อภารกิจเก็บดาวคืนก่อนนะ'); document.getElementById('dd-title').focus(); return; }
     if (!f.minutes && !f.until) { toast('เลือกเวลาก่อนนะ'); return; }
     data.fix = { title: title, icon: f.icon };
     if (f.minutes) data.fix.minutes = f.minutes; else data.fix.until = new Date(f.until).toISOString();
@@ -4544,7 +4644,7 @@ function ddUndo(id) {
     .withFailureHandler(function (e) { if (b) { b.disabled = false; b.textContent = '↩️ ยกเลิกการหัก (ภายใน 5 นาที)'; } toast(e.message, 4000); })
     .undoDeduction(currentMember.memberId, id);
 }
-// เวลาที่เหลือของภารกิจแก้ตัว
+// เวลาที่เหลือของภารกิจเก็บดาวคืน
 function fixLeft(until) {
   var t = new Date(until).getTime(), left = t - Date.now(), d = new Date(t), hm = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
   if (left <= 0) return { tx: 'หมดเวลาแล้ว', red: true };
@@ -4554,10 +4654,10 @@ function fixLeft(until) {
   if (d.toDateString() === tm.toDateString()) return { tx: 'ถึง พรุ่งนี้ ' + hm + ' น.' };
   return { tx: 'ถึง ' + d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + hm + ' น.' };
 }
-// ---- ผู้ปกครอง: ภารกิจแก้ตัวรออนุมัติ ----
+// ---- ผู้ปกครอง: ภารกิจเก็บดาวคืนรออนุมัติ ----
 function fixRows(list) {
   return (list || []).map(function (x) {
-    return '<div class="u2-pr fix"><span class="av">' + avHtml(x.child_avatar, x.child_id) + '</span><div class="tx"><b><span class="fix-tag">💪 แก้ตัว</span>' + esc(x.fix.title) + '</b>' +
+    return '<div class="u2-pr fix"><span class="av">' + avHtml(x.child_avatar, x.child_id) + '</span><div class="tx"><b><span class="fix-tag">💪 เก็บดาวคืน</span>' + esc(x.fix.title) + '</b>' +
       '<small>' + esc(x.child_name) + ' · อนุมัติแล้วได้ ⭐ ' + x.stars + ' คืน</small></div>' +
       '<button type="button" class="ok" data-sfx="ok" aria-label="อนุมัติ" onclick="fixReview(\'' + x.ded_id + '\',true,this)">✓</button>' +
       '<button type="button" class="no" data-sfx="no" aria-label="ไม่อนุมัติ" onclick="fixReview(\'' + x.ded_id + '\',false,this)">✕</button></div>';
@@ -4569,7 +4669,7 @@ function fixReview(id, ok, b) {
     .withFailureHandler(function (e) { if (b) b.disabled = false; toast(e.message, 4000); })
     .reviewFix(currentMember.memberId, id, ok);
 }
-// ---- ลูก: ป๊อปอัปโดนหักดาว (ต้องเห็นทันที) + การ์ดภารกิจแก้ตัว ----
+// ---- ลูก: ป๊อปอัปโดนหักดาว (ต้องเห็นทันที) + การ์ดภารกิจเก็บดาวคืน ----
 var DED = { shown: {} };
 function kidDedPop(d) {
   var x = d.deds && d.deds.unseen && d.deds.unseen.find(function (u) { return !DED.shown[u.ded_id]; });
@@ -4578,7 +4678,7 @@ function kidDedPop(d) {
   var f = x.fix;
   openModalOver('<div class="ded-pop"><div class="ded-face">🥺</div><h2>โดนหักดาว</h2><div class="ded-n">⭐ −' + x.stars + '</div>' +
     '<div class="ded-why">เพราะ <b>' + esc(x.reason) + '</b><br><small>โดย ' + esc(x.by_name) + ' · เหลือ ⭐ ' + d.stats.balance + '</small></div>' +
-    (f && (f.state === 'open' || f.state === 'pending') ? '<div class="ded-fix"><b>💪 แก้ตัวได้นะ!</b><div><span>' + esc(f.icon) + '</span><div>' + esc(f.title) + '<br><small>ทำแล้วได้ ⭐ ' + x.stars + ' คืน · ' + fixLeft(f.until).tx + '</small></div></div></div>' : '') +
+    (f && (f.state === 'open' || f.state === 'pending') ? '<div class="ded-fix"><b>💪 เก็บดาวคืนได้นะ!</b><div><span>' + esc(f.icon) + '</span><div>' + esc(f.title) + '<br><small>ทำแล้วได้ ⭐ ' + x.stars + ' คืน · ' + fixLeft(f.until).tx + '</small></div></div></div>' : '') +
     '<p class="ded-cheer">ไม่เป็นไรนะ ทุกคนผิดพลาดได้ ลองใหม่กัน 💛</p>' +
     '<div style="display:flex;margin-top:12px"><button type="button" class="dq-btn g" onclick="closeModal()">เข้าใจแล้ว</button></div></div>',
     function () { google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () {}).dedSeen(currentMember.memberId, x.ded_id);
@@ -4589,7 +4689,7 @@ function kidFixCards(d) {
   var fx = (d.deds && d.deds.fixes) || [];
   box.innerHTML = fx.map(function (x) {
     var f = x.fix, lf = fixLeft(f.until), pend = f.state === 'pending';
-    return '<div class="k2-fixc"><span class="ic">' + esc(f.icon) + '</span><div class="tx"><small class="' + (lf.red && !pend ? 'red' : '') + '">💪 ภารกิจแก้ตัว · <span data-fix-until="' + esc(f.until) + '">' + lf.tx + '</span></small>' +
+    return '<div class="k2-fixc"><span class="ic">' + esc(f.icon) + '</span><div class="tx"><small class="' + (lf.red && !pend ? 'red' : '') + '">💪 ภารกิจเก็บดาวคืน · <span data-fix-until="' + esc(f.until) + '">' + lf.tx + '</span></small>' +
       '<b>' + esc(f.title) + '</b><small class="m">ทำแล้วได้ ⭐ ' + x.stars + ' คืน</small></div>' +
       (pend ? '<span class="k2-wait">⏳ รออนุมัติ</span>' : '<button type="button" data-sfx="send" onclick="fixSend(\'' + x.ded_id + '\',this)">ส่ง!</button>') + '</div>';
   }).join('');
@@ -4785,15 +4885,16 @@ function ui2Goal(g) {
   return '<div class="u2-goal"><div style="flex:1;min-width:0">🎯 เป้าหมาย <b>' + esc(x.name) + '</b> · ' + (x.left ? 'อีก ' + x.left : 'พอซื้อแล้ว!') +
     '<div class="u2-bar"><b style="width:' + Math.min(100, x.have / x.price * 100) + '%"></b></div></div><button onclick="goShop()">ไปร้าน ›</button></div>';
 }
+var UI2_SPLIT = '<!--ui2-split-->';   // การ์ดดาว | ปุ่มลัด+ภารกิจประจำวัน (แยกให้ "รออนุมัติ" อยู่ระหว่างกลาง)
 function ui2Top(d, dl) {
   var m = (THEME.mascot || THEME_DEFAULT.mascot || {}), mascot = m.yay ? themeUrl(m.yay) : '';
   var urgArt = THEME.urgentBtn ? '<img src="' + themeUrl(THEME.urgentBtn) + '" alt="">' : '⚡';
   var q = dl.parents, all = (dl.parents ? [dl.parents] : []).concat(dl.kids), nd = all.filter(function (x) { return x.status !== 'active'; }).length;
   var promo = q ? '<div class="u2-promo" onclick="ui2Quests()"><div style="flex:1;min-width:0"><b>' + q.icon + ' ภารกิจประจำวัน</b><small>' + esc(q.title) + ' · ได้ ' + PSTAR + ' ' + q.reward + '</small>' +
-      (q.status === 'done' ? '<button class="u2-pill" onclick="event.stopPropagation();claimQuestNow(this,\'' + escJs(q.quest_id) + '\')">รับ +' + q.reward + ' ' + PSTAR + '</button>' : '<span class="u2-pill">ดูภารกิจทั้งหมด · ' + nd + '/' + all.length + ' เสร็จ</span>') +
-      '</div><div class="u2-num">' + (q.status === 'claimed' ? '✓' : Math.min(q.progress, q.target) + '/' + q.target) + '<small>วันนี้</small></div></div>' : '';
+      (q.status === 'done' ? '<button class="u2-pill" onclick="event.stopPropagation();claimQuestNow(this,\'' + escJs(q.quest_id) + '\')">รับ +' + q.reward + ' ' + PSTAR + '</button>' : '<span class="u2-pill">ภารกิจประจำวันเสร็จ ' + nd + '/' + all.length + ' ข้อ ›</span>') +
+      '</div><div class="u2-num">' + (q.status === 'claimed' ? '✓' : Math.min(q.progress, q.target) + '/' + q.target) + '<small>ข้อนี้</small></div></div>' : '';
   ui2Chip(dl.wallet.purple);
-  return ui2Kids(d, dl, mascot) +
+  return ui2Kids(d, dl, mascot) + UI2_SPLIT +
     '<div class="u2-acts">' +
       '<button class="u2-act u" data-sfx="urgent" onclick="showCreateUrgent()"><i>' + urgArt + '</i><span class="u2-lb">ภารกิจด่วน</span></button>' +
       ui2Act('a', 'add', '📝', 'เพิ่มภารกิจ', 'showAddMission()') + ui2Act('b', 'gift', '🎁', 'ส่งของขวัญ', 'ui2Gift()') + ui2Act('c', 'weekly', '🗓️', 'สรุปสัปดาห์', 'showWeekly()') + '</div>' + promo + (window.socksCard ? socksCard(d.socks) : '');
@@ -4919,6 +5020,9 @@ function renderDaily(d) {
     if (ui2On()) html = ui2Top(d, dl);
   }
   if (!isKid && ui2On()) setTimeout(ui2Restore, 0);
+  var more = !isKid && document.getElementById('parent-daily-more'), cut = html.indexOf(UI2_SPLIT);
+  if (more) { more.innerHTML = cut >= 0 ? html.slice(cut + UI2_SPLIT.length) : ''; ppSprites(more); feReplace(more); }
+  if (cut >= 0) html = html.slice(0, cut);
   el.innerHTML = html;
   if (window.socksPill) socksPill();
   ppSprites(el);
@@ -5269,6 +5373,8 @@ function maybeQuestPopup(d) {
   if (m.role === 'child') return;   // เด็กดูภารกิจประจำวันจากการ์ดในหน้าหลักพอ ไม่เด้งทุกวัน (รีวิว UX ข้อ 23 · KC ยืนยัน 16 ธ.ค.)
   var key = m.memberId + '|' + dl.date;
   if (__dqPopped[key]) return;
+  // มีงานรอผู้ปกครอง (รออนุมัติ / ลูกแลกรางวัล) → ไม่เด้งทับ การ์ดภารกิจประจำวันอยู่ในหน้าหลักแล้ว (รีวิว UX รอบ 3)
+  if ((d.pending || []).length || (d.recentRedemptions || []).length) { __dqPopped[key] = true; return; }
   var ov = document.getElementById('modal-overlay');
   if (popBusy()) {
     setTimeout(function () { if (dashboardData) maybeQuestPopup(dashboardData); }, 1500);   // รอหน้าต่างอื่นปิดก่อน
@@ -5351,7 +5457,7 @@ function ppGoalLabel(g) {
 function ppGoalBar(g) {
   if (!g) return '';
   if (g.none) return '<button type="button" class="pp-bar" onclick="goShop()"><span class="pic">💜</span><span class="gt">' +
-    (currentMember.role === 'child' ? '<b>อยากได้อะไร?</b> แตะเลือกในร้าน' : '<b>ลูกยังไม่ได้เลือกของที่อยากได้</b> · ลูกกด 💜 อยากได้ ในร้าน แล้วจะขึ้นตรงนี้') + '</span></button>';
+    (currentMember.role === 'child' ? '<b>อยากได้อะไร?</b> กด 🤍 บนของชิ้นนั้น พ่อแม่จะเห็น' : '<b>ลูกยังไม่ได้เลือกของที่อยากได้</b> · ลูกกด 💜 อยากได้ ในร้าน แล้วจะขึ้นตรงนี้') + '</span></button>';
   var row = function (x) {
     var pic = x.art ? '<img src="' + decorUrl(x.art) + '" alt="">' : '<span data-pp-sprite="' + esc(x.sprite) + '" style="width:26px;height:26px">' + (x.kind === 'pet' ? '🐾' : '🧸') + '</span>';
     return '<button type="button" class="pp-bar" onclick="goShop()"><span class="pic">' + pic + '</span><span class="gt"><b>' + esc(x.name) + '</b>' + ppGoalLabel(x) + ' · ' +
@@ -5412,7 +5518,7 @@ var WHATS_NEW = [
     ['🎨', 'สีประจำตัว', 'เลือกสีให้แต่ละคน ดูง่ายว่าใครเป็นใคร'],
     ['👨‍👩‍👧', 'แก้ชื่อและวันเกิดได้', 'ตั้งค่า → สมาชิกครอบครัว']] },
   { v: 7, date: '18 พ.ย.', items: [
-    ['➖', 'หักดาวได้แล้ว', 'แตะการ์ดลูก → หักดาว ใส่เหตุผล และตั้งภารกิจแก้ตัวให้ลูกได้ดาวคืน', 'tour:deduct'],
+    ['➖', 'หักดาวได้แล้ว', 'แตะการ์ดลูก → หักดาว ใส่เหตุผล และตั้งภารกิจเก็บดาวคืนให้ลูกได้ดาวคืน', 'tour:deduct'],
     ['🎁', 'ของขวัญกับ QR ย้ายที่', 'อยู่ในการ์ดลูกแล้ว (แตะการ์ดลูกในหน้าหลัก)']] },
   { v: 6, date: '15 พ.ย.', items: [
     ['🏠', 'หน้าหลักโฉมใหม่!', 'ปัดการ์ดดาวซ้าย-ขวา ดูดาวของลูกแต่ละคน และดาวม่วงของครอบครัว'],
@@ -5458,7 +5564,7 @@ var TOURS = {
     { el: '.u2-slide[data-kid]', tap: true, wait: 1300, title: '👆 แตะการ์ดลูก', text: 'ดูดาว ประวัติล่าสุด และเมนูของลูกคนนี้' },
     { el: '.kc-a.minus', tap: true, wait: 700, radius: 20, title: '➖ หักดาวอยู่ตรงนี้', text: 'ของขวัญกับ QR ก็ย้ายมาอยู่ในการ์ดนี้ด้วย' },
     { el: '#dd-reason', radius: 16, title: '✏️ บอกเหตุผล', text: 'ลูกจะเห็นเหตุผลนี้ทันที · หักได้ไม่เกินดาวที่ลูกมี' },
-    { el: '#dd-fix', radius: 18, title: '💪 ภารกิจแก้ตัว', text: 'ลูกทำแล้วส่งมา · กดอนุมัติแล้วลูกได้ดาวคืน' },
+    { el: '#dd-fix', radius: 18, title: '💪 ภารกิจเก็บดาวคืน', text: 'ลูกทำแล้วส่งมา · กดอนุมัติแล้วลูกได้ดาวคืน' },
     { el: '#dd-go', radius: 18, title: '✅ ยังไม่หักจริงนะ', text: 'ดาวจะถูกหักเมื่อกดปุ่มนี้เท่านั้น · กดผิดยกเลิกได้ใน 5 นาที' }
   ], done: function () { if (typeof kcClose === 'function') kcClose(); } }
 };
@@ -5613,8 +5719,8 @@ function wkRender() {
     '<div class="wk-days">' + k.perDay.map(function (n, i) { return '<div class="' + (i === 6 ? 't' : '') + '" style="height:' + Math.round(n / mx * 100) + '%" title="' + n + '"></div>'; }).join('') + '</div>' +
     '<div class="wk-dl">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = new Date(new Date(r.start + 'T00:00:00Z').getTime() + i * 86400000); return '<span>' + ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][d.getUTCDay()] + '</span>'; }).join('') + '</div>' +
     (k.top.length ? '<div class="wk-sec">💪 ทำบ่อยสุด</div>' + k.top.map(function (x) { return '<div class="wk-row">' + esc(x.icon) + ' ' + esc(x.title) + '<span class="n">' + (x.days === 7 ? 'ทุกวัน' : x.n + ' ครั้ง') + '</span></div>'; }).join('') : '') +
-    (k.low.length ? '<div class="wk-sec">😴 ยังไม่ค่อยได้ทำ</div>' + k.low.map(function (x) { return '<div class="wk-row low">' + esc(x.icon) + ' ' + esc(x.title) + '<span class="n">ยังไม่ได้ทำ</span></div>'; }).join('') : '') +
-    (k.dedN ? '<div class="wk-sec">➖ หักดาว</div><div class="wk-row low">' + k.dedN + ' ครั้ง · ⭐ ' + k.dedStars + ' ดาว' + (k.dedBack ? '<span class="n" style="color:#23966F">💪 แก้ตัวคืน ' + k.dedBack + '</span>' : '') + '</div>' : '') +
+    (k.low.length ? '<div class="wk-sec">😴 สัปดาห์นี้ยังไม่ได้ทำ</div>' + k.low.map(function (x) { return '<div class="wk-row low">' + esc(x.icon) + ' ' + esc(x.title) + '<span class="n">ยังไม่ได้ทำ</span></div>'; }).join('') : '') +
+    (k.dedN ? '<div class="wk-sec">➖ หักดาว</div><div class="wk-row low">' + k.dedN + ' ครั้ง · ⭐ ' + k.dedStars + ' ดาว' + (k.dedBack ? '<span class="n" style="color:#23966F">💪 เก็บคืน ' + k.dedBack + '</span>' : '') + '</div>' : '') +
     (praise ? '<div class="wk-praise">💬 <b>ชวนชม:</b> "' + esc(praise) + '"</div>' : '') +
     '<div style="display:flex;margin-top:14px"><button class="dq-btn g" onclick="closeModal()">ปิด</button></div>';
 }
@@ -5718,21 +5824,22 @@ function renderShop() {
   if (b) { b.style.display = wishCount ? 'inline-flex' : 'none'; b.textContent = wishCount; }
   root.innerHTML = (dashboardData && dashboardData.daily ? '<div style="margin-bottom:6px">' + ppGoalBar(dashboardData.daily.goal) + '</div>' : '') + '<div class="shop-top"><h2>🛍️ ร้านค้า</h2>' + (Number(d.wallet.gold) > 0 ? '<span class="wallet-pill">' + COIN + ' ' + d.wallet.gold + '</span>' : '') + '<span class="wallet-pill">' + PSTAR + ' ดาวม่วง ' + d.wallet.purple + '</span></div>' +
     (d.coupons && d.coupons.length ? '<div class="cp-bar"><b>🎟️ คูปองของครอบครัว</b><br>' + couponPills(d.coupons) + (d.canBuy ? '' : '<div style="font-size:.75rem;color:var(--text-muted);margin-top:4px">ผู้ปกครองใช้ตอนซื้อของ</div>') + '</div>' : '') +
-    (shopIntroOn() ? '<div class="shop-intro" id="shop-intro"><div class="si-ic">' + PSTAR + '</div><div class="si-tx"><b>ดาวม่วงคืออะไร?</b>' +
-      (d.canBuy ? 'ดาวของทั้งบ้าน ได้จาก<b>ภารกิจประจำวัน</b> (ผู้ปกครองกับลูกช่วยกันทำ) · ใช้ซื้อตัวละคร สัตว์เลี้ยง ของแต่งห้อง · <b>ไม่หักดาวของลูก</b>'
-                : 'ดาวของทั้งบ้าน ได้จาก<b>ภารกิจประจำวัน</b> · พ่อแม่ใช้ซื้อของในร้านให้ · <b>ไม่ใช่ดาวที่หนูใช้แลกรางวัล</b> · อยากได้อะไรกด 💜') +
+    (shopIntroOn() ? '<div class="shop-intro short" id="shop-intro"><div class="si-ic">' + PSTAR + '</div><div class="si-tx"><b>ดาวม่วงคืออะไร?</b> ' +
+      (d.canBuy ? 'ดาวของทั้งบ้าน ใช้แต่งห้อง ไม่หักดาวของลูก' : 'ดาวของทั้งบ้าน ไม่ใช่ดาวที่หนูใช้แลกรางวัล') +
       '</div><button type="button" class="si-ok" onclick="shopIntroDone()">เข้าใจแล้ว</button></div>' : '') +
-    (d.firstDiscount ? '<div class="shop-sale">🎉 ซื้อชิ้นแรกของครอบครัว ลด ' + d.discountPct + '% · เลือกได้ทุกอย่างในร้าน</div>' : '') +
-    '<button type="button" class="inv-card" onclick="openInventory()"><span style="font-size:1.6rem">🎒</span><span style="flex:1"><b>ของของครอบครัว</b><small>ตัวละคร ' + cnt('avatar') + ' · สัตว์เลี้ยง ' + cnt('pet') + ' · ผนัง ' + cnt('wall') + ' · พื้น ' + cnt('floor') + ' · ตกแต่ง ' + cnt('decor') + ' · ฐานไข่ ' + cnt('nest') + '</small>' + (nNew ? '<span class="inv-newb">✨ ของใหม่ ' + nNew + ' ชิ้น ยังไม่ได้วาง</span>' : '') + '</span><span class="inv-go">' + (d.canBuy ? 'จัดการ ›' : d.canDecor ? 'จัดห้อง ›' : 'ดู ›') + '</span></button>' +
+    (d.firstDiscount ? '<div class="shop-sale">🎉 ชิ้นแรกของบ้าน ลด ' + d.discountPct + '%</div>' : '') +
+    '<button type="button" class="inv-card" onclick="openInventory()"><span style="font-size:1.6rem">🎒</span><span style="flex:1"><b>ของในบ้าน</b><small>ตัวละคร ' + cnt('avatar') + ' · สัตว์เลี้ยง ' + cnt('pet') + ' · ผนัง ' + cnt('wall') + ' · พื้น ' + cnt('floor') + ' · ตกแต่ง ' + cnt('decor') + ' · ฐานไข่ ' + cnt('nest') + '</small>' + (nNew ? '<span class="inv-newb">✨ ของใหม่ ' + nNew + ' ชิ้น ยังไม่ได้วาง</span>' : '') + '</span><span class="inv-go">' + (d.canBuy ? 'จัดการ ›' : d.canDecor ? 'จัดห้อง ›' : 'ดู ›') + '</span></button>' +
     '<div class="shop-tabs">' + tabs.map(function (t) { return '<button class="' + (SHOP.tab === t[0] ? 'on' : '') + '" onclick="shopTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>' +
     '<div class="shop-grid">' + items.map(function (it) {
       var tag = it.assigned_to ? '<span class="shop-tag">' + esc(it.assigned_to.name) + ' ใช้อยู่</span>' : it.inUse === true ? '<span class="shop-tag">' + (it.kind === 'decor' || it.kind === 'pet' ? 'อยู่ในห้อง' : 'ใช้อยู่') + '</span>' : it.owned ? '<span class="shop-tag">' + (it.free ? 'ฟรี' : 'มีแล้ว') + '</span>' : it.egg ? '<span class="shop-tag" style="background:' + (it.tier === 'rare' ? 'linear-gradient(90deg,#B98CFF,#FFC24B);color:#fff' : '#FFC24B;color:#1F3B35') + '">🥚 ' + (it.tier === 'rare' ? 'ไข่หายาก' : 'จากไข่') + '</span>' : '';
-      var wish = !it.owned && (it.iWish || (d.canBuy && it.wishedBy.length)) ? '<span class="shop-tag w">💜 ' + (d.canBuy ? esc(it.wishedBy.join(', ')) + ' อยากได้' : 'อยากได้') + '</span>' : '';
-      return '<button type="button" class="shop-item" onclick="openShopItem(\'' + it.id + '\')">' + tag + wish +
+      var wish = !it.owned && (d.canBuy || it.egg) && (it.iWish || (d.canBuy && it.wishedBy.length)) ? '<span class="shop-tag w">💜 ' + (d.canBuy ? esc(it.wishedBy.join(', ')) + ' อยากได้' : 'อยากได้') + '</span>' : '';
+      // ลูก: ปุ่ม 🤍/💜 บนการ์ด กดอยากได้ได้เลยไม่ต้องเปิดดู (รีวิว UX รอบ 3)
+      var heart = !d.canBuy && !it.owned && !it.egg ? '<span class="shop-want' + (it.iWish ? ' on' : '') + '" role="button" tabindex="0" aria-label="' + (it.iWish ? 'ยกเลิกอยากได้ ' : 'อยากได้ ') + esc(it.name) + '" onclick="event.stopPropagation();shopWish(this,\'' + it.id + '\')" onkeydown="if(event.key===\'Enter\'){event.stopPropagation();shopWish(this,\'' + it.id + '\')}">' + (it.iWish ? '💜' : '🤍') + '</span>' : '';
+      return '<button type="button" class="shop-item" onclick="openShopItem(\'' + it.id + '\')">' + tag + wish + heart +
         shopArt(it) + '<b>' + esc(it.name) + '</b>' + shopPrice(it) + '</button>';
     }).join('') + (items.length < 2 ? '<div class="shop-soon">✨ ' + (SHOP.tab === 'decor' ? 'ของตกแต่ง' : SHOP.tab === 'pet' ? 'สัตว์เลี้ยงตัวใหม่' : SHOP.tab === 'floor' ? 'พื้นแบบใหม่' : SHOP.tab === 'wall' ? 'ผนังแบบใหม่' : SHOP.tab === 'nest' ? 'ฐานไข่แบบใหม่' : 'ตัวละครใหม่') + ' เร็ว ๆ นี้</div>' : '') + '</div>' +
     '<div class="shop-note">' + (d.canBuy ? (SHOP.tab === 'avatar' ? 'ซื้อแล้วเลือกได้ว่าให้ใครในบ้านใช้ ตัวละครจะเดินอยู่ด้านล่างจอของทุกคนในครอบครัว' : SHOP.tab === 'pet' ? 'สัตว์เลี้ยงเป็นของทั้งบ้าน · อยู่ในห้องได้พร้อมกัน 2 ตัว · เดินเล่นนิดหน่อยแล้วนั่งเล่น/งีบหลับ' : 'ผนัง พื้น และของตกแต่งจะอยู่ด้านล่างจอของทุกคนในครอบครัว')
-      : 'ผู้ปกครองเป็นคนซื้อ · กด "อยากได้" ให้พ่อแม่รู้ได้นะ 💜') + '</div>';   // เหรียญทองยังไม่มีที่มา → ซ่อน (โชว์เมื่อมียอด > 0)
+      : 'ผู้ปกครองเป็นคนซื้อ · กด 🤍 บนของที่อยากได้ ให้พ่อแม่รู้ได้นะ') + '</div>';   // เหรียญทองยังไม่มีที่มา → ซ่อน (โชว์เมื่อมียอด > 0)
   feReplace(root); ppSprites(root);
   if (!spriteReady()) return;
   root.querySelectorAll('.shop-stage[data-sprite]').forEach(function (st) {
@@ -5854,7 +5961,7 @@ function renderInventory() {
     body = mine.length ? mine.map(function (it) {
       var taken = !d.canBuy && it.assigned_to && String(it.assigned_to.member_id) !== String(currentMember.memberId);   // ลูก: ตัวที่คนอื่นใส่อยู่ = จาง
       return '<div class="inv-row"' + (taken ? ' style="opacity:.6"' : '') + '><div class="inv-ic" data-sprite="' + it.sprite + '"></div><div class="inv-t">' + esc(it.name) +
-        (d.canBuy ? '<small' + (it.assigned_to ? '>อวาตาร์ของ ' + esc(it.assigned_to.name) : ' style="color:var(--danger)">ยังไม่ได้ให้ใคร') + '</small>' : kidAvatarNote(it)) + '</div>' +
+        (d.canBuy ? '<small' + (it.assigned_to ? '>ตัวละครของ ' + esc(it.assigned_to.name) : ' style="color:var(--danger)">ยังไม่ได้ให้ใคร') + '</small>' : kidAvatarNote(it)) + '</div>' +
         (d.canBuy ? '<button class="inv-btn' + (it.assigned_to ? ' g' : '') + '" onclick="INV.open=false;window.__invBack=true;openShopItem(\'' + it.id + '\')">' + (it.assigned_to ? 'เปลี่ยนคน' : 'ให้ใครดี?') + '</button>' : kidAvatarBtns(it)) + '</div>';
     }).join('') + (d.canBuy ? '' : '<div style="font-size:.78rem;color:var(--text-muted);margin-top:6px">เลือกได้เฉพาะตัวที่ยังไม่มีใครใส่ · ตัวละครเด็กใส่ให้ตัวเอง · ตัวละครผู้ปกครองใส่ให้พ่อแม่ได้</div>')
       : '<div class="shop-soon" style="box-shadow:none">ยังไม่มีตัวละคร · ซื้อได้ที่ร้านค้า</div>';
@@ -5878,7 +5985,7 @@ function renderInventory() {
   } else {
     body = roomEditorHtml(d, mine, edit) + (edit ? roomNestPick() : '');
   }
-  openModal('<h2>🎒 ของของครอบครัว</h2><div class="shop-tabs">' + SHOP_KINDS.map(function (t) { return '<button class="' + (k === t[0] ? 'on' : '') + '" onclick="invTab(\'' + t[0] + '\')">' + t[1] + (d.items.some(function (i) { return i.isNew && i.kind === t[0]; }) ? '<i class="inv-dot"></i>' : '') + '</button>'; }).join('') + '</div>' +
+  openModal('<h2>🎒 ของในบ้าน</h2><div class="shop-tabs">' + SHOP_KINDS.map(function (t) { return '<button class="' + (k === t[0] ? 'on' : '') + '" onclick="invTab(\'' + t[0] + '\')">' + t[1] + (d.items.some(function (i) { return i.isNew && i.kind === t[0]; }) ? '<i class="inv-dot"></i>' : '') + '</button>'; }).join('') + '</div>' +
     (k !== 'avatar' ? stageByHtml(d.stage) : '') + '<div>' + body + '</div>' + (k !== 'decor' ? stagePreview(d.stage) : '') +
     (edit ? '' : '<div style="font-size:.8rem;color:var(--text-muted);text-align:center;margin-top:10px">ผู้ปกครองเป็นคนจัดการ · ดูได้อย่างเดียว</div>') +
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="dq-btn g" onclick="INV.open=false;closeModal()">ปิด</button>' +
@@ -6161,9 +6268,25 @@ function eggPityPop() {
     '<div style="text-align:center;font-size:1.05rem">อนุมัติไปแล้ว <b>' + done + '</b> ภารกิจ · <b style="color:#E5487A">อีกไม่เกิน ' + p.left + ' ภารกิจ ได้ไข่แน่นอน!</b></div></div>' +
     '<div style="display:flex;margin-top:10px"><button class="dq-btn g" onclick="closeModal()">เข้าใจแล้ว</button></div>');
 }
+// ผู้ปกครองย่อห้องไว้เป็นค่าเริ่มต้น (รีวิว UX รอบ 3) · ลูกเห็นห้องเต็มเสมอ
+function roomIsOpen() { try { return localStorage.getItem('sb_room_open') === '1'; } catch (e) { return false; } }
+function roomMiniApply(egg) {
+  // มีไข่กำลังฟัก (ต้องกอด/ฟัก) → เปิดเต็มเสมอ ไม่ให้พลาดไข่
+  var parent = !!currentMember && currentMember.role === 'parent', mini = parent && !roomIsOpen() && !(egg && egg.current);
+  document.body.classList.toggle('strip-mini', mini);
+  document.body.classList.toggle('strip-full', parent && roomIsOpen());
+  var b = document.getElementById('room-bar'), p = egg && !egg.current && egg.pity;
+  if (b) b.innerHTML = '🏠 ห้องของบ้าน <span class="hint">แตะเพื่อเปิด ▲</span>' + (p ? '<span class="eg">🥚 อีก ' + p.left + ' ภารกิจ</span>' : '');
+}
+function roomOpen(on) {
+  try { localStorage.setItem('sb_room_open', on ? '1' : '0'); } catch (e) {}
+  roomMiniApply(dashboardData && dashboardData.egg);
+  if (on && dashboardData) { STRIP.key = ''; stripUpdate(dashboardData.avatars || [], dashboardData.stage, dashboardData.egg); }
+}
 function stripUpdate(avatars, stage, egg) {
   var el = document.getElementById('avatar-strip');
   if (!el) return;
+  roomMiniApply(egg);
   STRIP.k = roomKApply();
   var list = (avatars || []).slice().sort(function (a, b) { return a.sprite < b.sprite ? -1 : 1; });
   var cur = egg && egg.current, decor = (stage && stage.decor) || [];
@@ -6344,7 +6467,7 @@ function showNewParent(info) {
     '<p style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin-bottom:14px">ยังไม่มีครอบครัวในระบบ สร้างใหม่ได้เลย</p>' +
     '<div class="form-group"><label>ชื่อครอบครัว</label><input type="text" id="np-family" placeholder=\'เช่น "บ้านสุขสันต์"\'></div>' +
     '<div class="form-group"><label>ชื่อของคุณ</label><input type="text" id="np-name" value="' + esc(info.lineName) + '"></div>' +
-    '<div class="form-group"><label>เลือกอวาตาร์</label><div class="avatar-pick" id="np-avatar"></div></div>' +
+    '<div class="form-group"><label>เลือกรูปโปรไฟล์</label><div class="avatar-pick" id="np-avatar"></div></div>' +
     '<button class="btn btn-primary" id="np-btn" onclick="doNewParent()">สร้างครอบครัว</button>' +
     '<p style="font-size:0.8rem;color:var(--text-muted);margin-top:14px;text-align:center">💡 ถ้าครอบครัวมีอยู่ในแอปแล้ว ให้ผู้ปกครองคนนั้นกด ⚙️ ตั้งค่า → "เชิญผู้ปกครอง" แล้วส่งลิงก์ให้คุณแทน</p>');
   selectedAvatar = '';
@@ -6380,7 +6503,7 @@ function kidPick(i) {
   var c = kidCtx.family.children[i];
   if (!c.hasPin) {
     openModal('<h2>' + avHtml(c.avatar, c.member_id) + ' ' + esc(c.name) + '</h2><p style="text-align:center;line-height:1.7">ยังไม่มี PIN<br>ให้พ่อแม่เปิดแอป → ⚙️ ตั้งค่า<br>แล้วกด <b>ตั้ง PIN</b> หรือ <b>QR</b> ให้หนูนะ</p>' +
-      '<button class="btn btn-outline" style="margin-top:14px" onclick="closeModal()">ตกลง</button>');
+      '<button class="btn btn-outline" style="margin-top:14px" onclick="closeModal()">ปิด</button>');
     return;
   }
   kidCtx.child = c; kidCtx.pin = '';
@@ -6416,7 +6539,7 @@ function pinKey(k) {
 // ---------- ผู้ปกครอง: จัดการการเข้าระบบในตั้งค่า ----------
 function loadAccess() {
   authApi('familyAccess').then(renderAccess).catch(function (e) {
-    var el = document.getElementById('access-slot'); if (el) el.innerHTML = '<div class="empty">โหลดไม่สำเร็จ: ' + esc(e.message) + '</div>';
+    ['access-slot', 'access-kid-slot'].forEach(function (id) { var el = document.getElementById(id); if (el) el.innerHTML = '<div class="empty">โหลดไม่สำเร็จ: ' + esc(e.message) + '</div>'; });
   });
 }
 
@@ -6455,9 +6578,12 @@ function renderAccess(a) {
     return '<div class="acc-row"><div style="font-size:1.4rem">' + avHtml(d.avatar, d.member_id) + '</div><div class="nm"><div>' + esc(d.name) + ' · ' + esc(d.device || '') + '</div><div>' + (d.current ? 'เครื่องนี้' : 'ใช้ล่าสุด ' + timeAgo(d.lastSeen)) + '</div></div>' +
       (d.current ? '' : '<button class="chip-btn" style="color:var(--danger)" onclick="revokeDevice(\'' + d.id + '\')">ออกจากระบบ</button>') + '</div>';
   }).join('');
-  el.innerHTML = myLoginCard(a) +
-    '<div class="card" style="box-shadow:none;background:var(--bg)"><h3>🧒 เด็ก · การเข้าระบบ</h3>' + kids +
+  // แยกหน้า: ลูกเข้าระบบ (PIN/QR/เพิ่มเด็ก) กับ บัญชีผู้ปกครองและเครื่อง (รีวิว UX รอบ 3)
+  var ks = document.getElementById('access-kid-slot');
+  if (ks) ks.innerHTML = '<div class="card" style="box-shadow:none;background:var(--bg)"><h3>🧒 เด็ก · การเข้าระบบ</h3>' + kids +
     '<button class="btn btn-outline btn-sm" style="width:100%;margin-top:10px" onclick="showAddChild()">➕ เพิ่มเด็ก</button></div>' +
+    '<p style="font-size:0.8rem;color:var(--text-muted);margin-top:4px">ลูกเข้าระบบด้วยรหัสครอบครัว + PIN หรือสแกน QR</p>';
+  el.innerHTML = myLoginCard(a) +
     '<div class="card" style="box-shadow:none;background:var(--bg)"><h3>👨‍👩‍👧 ผู้ปกครอง</h3>' + parents +
     '<button class="btn btn-outline btn-sm" style="width:100%;margin-top:10px" onclick="showInviteLink(\'\',\'\')">💌 เชิญผู้ปกครองเพิ่ม</button></div>' +
     '<div class="card" style="box-shadow:none;background:var(--bg)"><h3>📱 เครื่องที่เข้าระบบอยู่</h3>' + devices +
@@ -6528,7 +6654,7 @@ function showSetPin(id, name) {
 function showAddChild() {
   openModal('<h2>➕ เพิ่มเด็ก</h2>' +
     '<div class="form-group"><label>ชื่อ</label><input type="text" id="ac-name" placeholder="ชื่อเล่น"></div>' +
-    '<div class="form-group"><label>เลือกอวาตาร์</label><div class="avatar-pick" id="ac-avatar"></div></div>' +
+    '<div class="form-group"><label>เลือกรูปโปรไฟล์</label><div class="avatar-pick" id="ac-avatar"></div></div>' +
     '<div class="form-group"><label>PIN 4 หลัก (ใช้เข้าแอป)</label><input type="tel" id="ac-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="text-align:center;letter-spacing:12px;font-size:1.4rem;font-weight:700"></div>' +
     '<button class="btn btn-primary" id="ac-btn" onclick="doAddChild()">เพิ่ม</button>' +
     '<button class="btn btn-outline" style="margin-top:10px" onclick="showSettings()">ย้อนกลับ</button>');
@@ -6828,6 +6954,17 @@ function renderInstallCard() {
   if (!el) return;
   if (isStandalone() || !isMobileDevice()) { el.hidden = true; return; }
   el.hidden = false;
+  var who = document.querySelector('#screen-welcome .wl-who');
+  if (!inLineApp()) {
+    // แถวเดียวใต้ฟอร์ม · แตะแล้วติดตั้ง (Android) หรือเปิดวิธีติดตั้ง
+    el.classList.add('row');
+    var after = document.getElementById('wl-k'); if (after && el.previousElementSibling !== after) after.after(el);
+    el.innerHTML = '<button type="button" onclick="' + (deferredInstall ? 'doInstall()' : 'showInstallGuide()') + '"><span style="font-size:1.4rem">📲</span>' +
+      '<span><b>ติดตั้งแอปลงมือถือ</b><small>ได้ไอคอนดาวบนหน้าจอ เปิดเต็มจอ และรับแจ้งเตือน</small></span><span class="go" aria-hidden="true">›</span></button>';
+    return;
+  }
+  el.classList.remove('row');
+  if (who && el.nextElementSibling !== who) who.before(el);
   var btn;
   if (inLineApp()) {
     btn = '<p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">ตอนนี้เปิดอยู่ในแอป LINE · ติดตั้งแอปต้องเปิดใน ' + (isIOS() ? 'Safari' : 'Chrome') + ' ก่อน</p>' +
@@ -6957,7 +7094,7 @@ function showRegister(mode, invite, info) {
     '<form onsubmit="return doRegister(event)" autocomplete="on">' +
     (mode === 'new' ? '<div class="form-group"><label>ชื่อครอบครัว</label><input id="rg-family" placeholder=\'เช่น "บ้านสุขสันต์"\'></div>' : '') +
     (claim ? '' : '<div class="form-group"><label>ชื่อเล่น (แสดงในแอป)</label><input id="rg-name" placeholder="เช่น แม่ปุ๋ย"></div>' +
-      '<div class="form-group"><label>อวาตาร์</label><div class="avatar-pick" id="rg-avatar"></div></div>') +
+      '<div class="form-group"><label>รูปโปรไฟล์</label><div class="avatar-pick" id="rg-avatar"></div></div>') +
     '<div class="form-group"><label>ชื่อผู้ใช้</label><input id="rg-user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="เช่น mompui" oninput="unameCheck(this)"><div class="field-hint" id="rg-user-h">ภาษาอังกฤษหรือตัวเลข 4–20 ตัว</div></div>' +
     PW_FIELD('rg-pass', 'รหัสผ่าน', 'new-password') +
     '<button type="submit" class="btn btn-dark" id="rg-btn">สร้างบัญชี</button></form>' +

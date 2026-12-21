@@ -13,7 +13,8 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   for (const [who, id, vp] of [['ลูก', C, { width: 390, height: 844 }], ['ผู้ปกครอง iPad', P1, { width: 820, height: 1180 }]]) {
     const ctx = await br.newContext({ viewport: vp });
     await ctx.addCookies([{ name: 'sb_s', value: await sessionFor(db, id), url: base }]);
-    await ctx.addInitScript(() => { try { localStorage.setItem('sb_ui2', '1'); } catch (e) {} });
+    // ผู้ปกครอง: ห้องย่อเป็นค่าเริ่มต้น (รีวิว UX รอบ 3) → เปิดห้องก่อนดูป้ายไข่ในห้อง
+    await ctx.addInitScript(open => { try { localStorage.setItem('sb_ui2', '1'); if (open) localStorage.setItem('sb_room_open', '1'); } catch (e) {} }, id === P1);
     const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message)); await routes(p);
     await p.goto(base + '/'); await p.waitForSelector('#avatar-strip .egg-pity', { timeout: 15000 }); await p.waitForTimeout(1200);
     await p.evaluate(() => { while (MODAL.stack.length) MODAL.stack.pop(); closeModal(); }); await p.waitForTimeout(400);

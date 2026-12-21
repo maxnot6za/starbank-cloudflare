@@ -57,7 +57,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   ok(!(await kid.locator('.k2-fixc').count()), 'ลูก: การ์ดแก้ตัวหายไป');
   await kid.evaluate(() => childNav('history')); await kid.waitForTimeout(800);
   const h = await kid.textContent('#child-history-list');
-  ok(/โดนหักดาว/.test(h) && /แก้ตัวสำเร็จ/.test(h), 'ประวัติลูก: หักดาว + แก้ตัวสำเร็จ');
+  ok(/โดนหักดาว/.test(h) && /เก็บดาวคืนสำเร็จ/.test(h), 'ประวัติลูก: หักดาว + แก้ตัวสำเร็จ');
   ok(!errors.length, 'ไม่มี JS error', errors);
   await br.close(); await mf.dispose(); console.log(fails ? fails + ' ไม่ผ่าน' : 'ผ่านทั้งหมด'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

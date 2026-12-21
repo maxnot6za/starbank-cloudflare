@@ -37,7 +37,7 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   ok(!/ไม่มีรายละเอียด/.test(await p.textContent('#screen-parent-missions')), 'ภารกิจ: ไม่โชว์ "ไม่มีรายละเอียด"');
   await p.click('#pnav-shop'); await p.waitForSelector('.shop-top'); await p.waitForTimeout(500);
   ok(!(await p.locator('.shop-top .coin').count()) && /ดาวม่วง/.test(await p.textContent('.shop-top')), 'ร้าน: ไม่โชว์เหรียญทองตอนยอด 0 · ป้ายดาวม่วง');
-  ok(!(await p.locator('.top-strip .music-btn svg.li').count()) || /M155\.51/.test(await p.innerHTML('#screen-parent-home .music-btn')), 'ปุ่มเพลงในหัวจอเป็นลำโพง');
+  ok(!(await p.locator('.top-strip .music-btn svg.li').count()) || /M155\.51|M53\.92/.test(await p.innerHTML('#screen-parent-home .music-btn')), 'ปุ่มเพลงในหัวจอเป็นลำโพง');
   await p.evaluate(() => { closeModal(); openSummary(); }); await p.waitForTimeout(1500);
   const sm = await p.textContent('#screen-parent-summary');
   ok(!/\d{4}-\d{2}-\d{2}/.test(sm), 'สรุปรายวัน: ไม่มีวันที่แบบ 2026-12-16', sm.slice(0, 120));
