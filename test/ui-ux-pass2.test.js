@@ -69,7 +69,7 @@ const C2 = 'kid2kid2kid2';
 
   // 19: ตั้งค่า
   await p.click('#pnav-home'); await p.evaluate(() => showSettings()); await p.waitForSelector('.sg-row');
-  ok(await p.locator('.sg-row').count() === 8 && !(await p.isVisible('#theme-slot')), '19: ตั้งค่าเปิดมาเป็นเมนู 8 หมวด');
+  ok(await p.locator('.sg-row').count() === 9 && !(await p.isVisible('#theme-slot')), '19: ตั้งค่าเปิดมาเป็นเมนู 9 หมวด (แยก ลูกเข้าระบบ ออกมาในรีวิว UX รอบ 3)');
   await p.click('.sg-row:has-text("หน้าตาและกิจกรรม")'); await p.waitForTimeout(300);
   ok(await p.isVisible('#theme-slot') && !(await p.isVisible('.sg-menu')) && /หน้าตา/.test(await p.textContent('#sg-title')), '19: เข้าหมวด → เห็นเฉพาะหมวดนั้น');
   await p.click('.sg-back'); await p.waitForTimeout(200);

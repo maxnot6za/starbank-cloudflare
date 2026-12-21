@@ -441,7 +441,7 @@ export function createCore(S) {
       .reduce((sum, r) => sum + Number(r.stars_spent || 0), 0);
     return earned + getWheelStars_(childId) + getGiftStars_(childId) - spent - dedHeld_(childId);
   }
-  // ดาวที่โดนหักอยู่ (ยังไม่ได้คืนจากภารกิจแก้ตัว)
+  // ดาวที่โดนหักอยู่ (ยังไม่ได้คืนจากภารกิจเก็บดาวคืน)
   function dedHeld_(childId) {
     return getAllRows_('Deductions').filter(function(x) { return String(x.child_id) === String(childId) && x.status === 'active' && x.fix_status !== 'done'; })
       .reduce(function(sum, x) { return sum + Number(x.stars || 0); }, 0);
@@ -1426,7 +1426,7 @@ export function createCore(S) {
   }
 
   // ==========================================
-  // หักดาว + ภารกิจแก้ตัว — ผู้ปกครองหัก (ต้องมีเหตุผล · ไม่ติดลบ · ยกเลิกได้ใน 5 นาที)
+  // หักดาว + ภารกิจเก็บดาวคืน — ผู้ปกครองหัก (ต้องมีเหตุผล · ไม่ติดลบ · ยกเลิกได้ใน 5 นาที)
   //   แก้ตัว: ลูกส่ง → ผู้ปกครองอนุมัติ → ได้ดาวคืน · ไม่อนุมัติ = ส่งใหม่ได้ถ้ายังไม่หมดเวลา
   //   ไม่นับในต้นไม้/ไข่/ภารกิจประจำวัน
   // ==========================================
@@ -1465,9 +1465,9 @@ export function createCore(S) {
       fix_title: '', fix_icon: '', fix_until: '', fix_status: '', fix_sent_at: '', fix_by: '', fix_done_at: '' };
     if (fix) {
       var title = String(fix.title || '').trim().slice(0, 60);
-      if (!title) throw new Error('ตั้งชื่อภารกิจแก้ตัวก่อนนะ');
+      if (!title) throw new Error('ตั้งชื่อภารกิจเก็บดาวคืนก่อนนะ');
       var until = fix.until ? new Date(fix.until).getTime() : now + Math.round(Number(fix.minutes)) * 60000;
-      if (!(until > now + 60000)) throw new Error('เวลาทำภารกิจแก้ตัวต้องอยู่ในอนาคต');
+      if (!(until > now + 60000)) throw new Error('เวลาทำภารกิจเก็บดาวคืนต้องอยู่ในอนาคต');
       if (until > now + 31 * 86400000) throw new Error('ตั้งเวลาได้ไม่เกิน 31 วัน');
       row.fix_title = title; row.fix_icon = String(fix.icon || '💪').slice(0, 8); row.fix_until = msIso_(until); row.fix_status = 'open';
     }
@@ -1489,18 +1489,18 @@ export function createCore(S) {
   }
   function submitFix(childId, dedId) {
     var kid = requireChild_(childId), d = findDed_(kid.family_id, dedId);
-    if (String(d.child_id) !== String(childId)) throw new Error('ไม่พบภารกิจแก้ตัวนี้');
+    if (String(d.child_id) !== String(childId)) throw new Error('ไม่พบภารกิจเก็บดาวคืนนี้');
     var st = dedFixState_(d, nowMs_());
-    if (st === 'expired') throw new Error('หมดเวลาภารกิจแก้ตัวแล้ว');
+    if (st === 'expired') throw new Error('หมดเวลาภารกิจเก็บดาวคืนแล้ว');
     if (st === 'pending') throw new Error('ส่งไปแล้ว รอผู้ปกครองอนุมัตินะ');
-    if (st !== 'open') throw new Error('ภารกิจแก้ตัวนี้จบแล้ว');
+    if (st !== 'open') throw new Error('ภารกิจเก็บดาวคืนนี้จบแล้ว');
     updateRow_('Deductions', 'ded_id', d.ded_id, { fix_status: 'pending', fix_sent_at: msIso_(nowMs_()) });
     if (S.events) S.events.push({ type: 'fix_sent', familyId: String(kid.family_id), childName: kid.name, title: d.fix_title });
     return { sent: true };
   }
   function reviewFix(memberId, dedId, ok) {
     var parent = requireParent_(memberId), d = findDed_(parent.family_id, dedId);
-    if (d.fix_status !== 'pending') throw new Error('ไม่มีภารกิจแก้ตัวรออนุมัติ');
+    if (d.fix_status !== 'pending') throw new Error('ไม่มีภารกิจเก็บดาวคืนรออนุมัติ');
     if (ok) updateRow_('Deductions', 'ded_id', d.ded_id, { fix_status: 'done', fix_by: String(memberId), fix_done_at: msIso_(nowMs_()) });
     else updateRow_('Deductions', 'ded_id', d.ded_id, { fix_status: 'open', fix_sent_at: '' });
     return { ok: !!ok, balance: getStarBalance_(d.child_id) };

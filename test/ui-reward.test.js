@@ -24,11 +24,11 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   const pb = await kid.$eval('#k2-prep .prep-bar', b => ({ h: b.clientHeight, i: b.firstElementChild.clientHeight }));
   ok(pb.h === 8 && pb.i === 8, 'การ์ดกำลังจัดเตรียม: หลอดวิ่งสูง 8px ตามเดิม', pb);
   const par = await open(P1);
-  await par.waitForSelector('.rd-give', { timeout: 15000 }); await par.waitForTimeout(800);
-  ok(await par.locator('.rd-give').count() === 2, 'ผู้ปกครอง: ปุ่ม ✓ ให้แล้ว แยกทีละรางวัล');
+  await par.waitForSelector('#redemption-alert-list .rd-give', { timeout: 15000 }); await par.waitForTimeout(800);
+  ok(await par.locator('#redemption-alert-list .rd-give').count() === 2, 'ผู้ปกครอง: ปุ่ม ✓ ให้แล้ว แยกทีละรางวัล');
   await par.evaluate(() => { while (MODAL.stack.length) MODAL.stack.pop(); closeModal(); });
   await par.locator('.redemption-item:has-text("Roblox") .rd-give').click(); await par.waitForTimeout(1500);
-  ok(await par.locator('.rd-give').count() === 1, 'ให้ 1 อย่าง → เหลือ 1 รายการ');
+  ok(await par.locator('#redemption-alert-list .rd-give').count() === 1, 'ให้ 1 อย่าง → เหลือ 1 รายการ');
   await kid.waitForSelector('.gt-pop', { timeout: 8000 }); await kid.waitForTimeout(2600);
   ok(/ได้รับรางวัลแล้ว/.test(await kid.textContent('.gt-pop')) && /Roblox/.test(await kid.textContent('.gt-pop')) && /จาก พ่อ/.test(await kid.textContent('.gt-pop')), 'ลูกเห็นป๊อปอัปทันที: ได้รับรางวัล + ชื่อ + จากใคร');
   await kid.click('.gt-pop .dq-btn.g'); await kid.waitForTimeout(1300);

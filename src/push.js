@@ -194,7 +194,7 @@ export async function notifyApp(env, origin, events) {
     } else if (ev.type === 'urgent_declined') {
       payload = { title: `😴 ${ev.childName}: ไว้คราวหน้านะ ยุ่งอยู่`, body: `ภารกิจด่วน ${ev.icon} ${ev.title}`, tag: 'urgent-' + ev.urgentId, url: '/#urgent', kind: 'urgent', badge };
     } else if (ev.type === 'fix_sent') {
-      payload = { title: `💪 ${ev.childName} ส่งภารกิจแก้ตัว`, body: `${ev.title} · อนุมัติแล้วลูกได้ดาวคืน`, tag: 'fix-' + Date.now(), url: '/#approvals', kind: 'submit', badge };
+      payload = { title: `💪 ${ev.childName} ส่งภารกิจเก็บดาวคืน`, body: `${ev.title} · อนุมัติแล้วลูกได้ดาวคืน`, tag: 'fix-' + Date.now(), url: '/#approvals', kind: 'submit', badge };
     } else if (ev.type === 'shop_wish') {
       payload = { title: `💜 ${ev.childName} อยากได้ ${ev.itemName}`, body: 'แตะเพื่อดูในร้านค้า', tag: 'wish-' + ev.itemName, url: '/#shop', kind: 'shop', badge };
     } else if (ev.type === 'urgent_expired') {

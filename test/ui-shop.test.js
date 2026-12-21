@@ -10,6 +10,9 @@ const ok = (c, l, x) => { console.log(c ? '✓' : '✗', l, x === undefined ? ''
   const { mf, db } = await start({ port: 0 });
   await seedFamily(db);
   await db.prepare('UPDATE Families SET purple = 40 WHERE family_id = ?').bind(FAM).run();
+  // popup ภารกิจประจำวันจะข้ามวันที่มีงานรอผู้ปกครอง (รีวิว UX รอบ 3) → เคลียร์งานค้างของ fixture ก่อน
+  await db.prepare("UPDATE Submissions SET status = 'approved' WHERE status = 'pending'").run();
+  await db.prepare("UPDATE Redemptions SET acknowledged_at = '2026-01-01T00:00:00Z', kid_seen_at = '2026-01-01T00:00:00Z' WHERE acknowledged_at IS NULL OR acknowledged_at = ''").run();
   const base = String(await mf.ready).replace(/\/$/, '');
   const browser = await chromium.launch();
   const errors = [];
